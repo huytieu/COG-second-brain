@@ -7,18 +7,50 @@ All notable changes to COG (Cognition + Obsidian + Git) will be documented in th
 ### Added
 
 #### Notes can live outside the repository
+Contributed by [@barcx](https://github.com/barcx) ([#47](https://github.com/huytieu/COG-second-brain/pull/47)).
+
 The numbered note folders (`00-inbox/` … `06-templates/`) can now live in any folder. The framework stays in the repository, so `git add -A` there no longer reaches the notes.
 
 - `cog.local.yaml` (ignored by Git, never overwritten by updates) holds `vault_path`. Without it, the vault is the repository root, as before. `cog.local.yaml.example` documents the key.
 - `CLAUDE.md`, `AGENTS.md`, `GEMINI.md`, `.cursorrules` and every Kiro power carry one path rule: vault paths resolve against `vault_path`; framework paths stay in the repository; a missing or unreadable vault stops the agent instead of falling back to the repository folders.
 - `/onboarding` asks where the notes should live on first run, writes `cog.local.yaml`, creates the folder tree, copies the People CRM templates, and, after you confirm, grants Claude Code access through `permissions.additionalDirectories`. It refuses `/`, the home folder, drive roots and system folders as the vault path. In update mode it can move an existing vault, asking before any delete.
 - `cog-update.sh` reads `vault_path`. A leading `~/` is expanded, and the absolute path of the repository itself counts as `.`. With an external vault, the People CRM templates are copied into it without a prompt, only when missing, never overwritten.
+- `docs/AGENT-SUPPORT.md` documents the vault location, and `tests/test-vault-location.sh` covers it.
+
+#### Updater path safety, trust boundaries, and a test suite
+Contributed by [@imMamdouhaboammar](https://github.com/imMamdouhaboammar) ([#24](https://github.com/huytieu/COG-second-brain/pull/24)).
+
+`cog-update.sh` overwrites framework files inside a user's vault, so it now refuses the inputs that could make that write land somewhere else.
+
+- Backups refuse a destination that already exists or is a symlink, and directories are created only after the nearest existing ancestor is confirmed inside the checkout.
+- Every framework path is checked before a write: no absolute paths, no `..` components, no symlink anywhere in the chain, and the parent directory must resolve inside the physical checkout root. Writes go through `mktemp` and `mv`. The upstream executable bit is preserved and compared, so a lost `+x` counts as drift.
+- `ensure_remote` refuses to fetch when the existing `cog-upstream` remote no longer matches the trusted URL. `COG_UPSTREAM_URL` exists for the deliberate case.
+- An updater that replaces itself restarts once to load the new file list, then rebuilds the plugin mirror and runs the validator.
+- A failed plugin-mirror rebuild fails the update. Validator findings after an update print as warnings, because a private skill in your vault can fail the parity checks and the update has already been applied. `./cog-update.sh --validate` and CI fail on any finding.
+- `scripts/validate-agent-surface.sh` is rewritten. It checks parity between the Claude, Antigravity, Cursor, and Agent Plugins surfaces, `FRAMEWORK_FILES` coverage, and version alignment across every manifest, `COG-VERSION`, and `.github/MARKETPLACE.md`.
+- `checkpoint.sh` validates the result token and removes tab and newline characters from ledger fields. `lane-classify.sh` explain mode matches its decision output.
+- `scripts/render-harness-report.py` renders the harness HTML report from a JSON contract. It HTML-escapes every field and accepts only validated base64 image data URIs. `closed-loop` and `ultragoal` point at it instead of asking the agent to fill template tokens by hand.
+- 16 hermetic tests under `tests/` use local `git init` fixtures and make no network call. A GitHub Actions workflow runs them with `contents: read` on push and pull request.
+
+### Changed
+
+- The CI workflow and `tests/` stay maintainer-side. They are not in `FRAMEWORK_FILES`: COG users clone this repository as a personal vault, and `./cog-update.sh --force` should not install CI that checks a private vault out onto a hosted runner.
+- Harness templates stay inside `.claude/skills/closed-loop/references/`. The renderer's template replaces the manual-fill one at the same path. The duplicate `04-projects/harness/templates/` directory does not ship.
+- `team-brief` routes its six collectors to `worker-data-collector` and `worker-file-ops` instead of `general-purpose`, says "team brief" where it still said "daily brief", and saves to `team-brief-YYYY-MM-DD.md`. That matches `AGENTS.md` and no longer collides with the `daily-brief` news skill ([#38](https://github.com/huytieu/COG-second-brain/issues/38)).
+- `.cursor-plugin/plugin.json` joins the version alignment check, and its description now states the real skill count.
+- `WORKFLOW.md` drops the `04-projects/harness/BACKLOG.md` row, which pointed at a file no checkout has.
+
+### Upgrading from 3.16.1 or earlier
+
+Run `./cog-update.sh` twice. The old script does not know the two new files, `scripts/render-harness-report.py` and `cog.local.yaml.example`, so the second run, with the new script, installs them. On the first run, answer the prompts instead of using `--force`: the old force mode aborts on macOS system bash 3.2 with `new_files[@]: unbound variable` when no new file is available. The old script may also print one harmless `command not found` line at the very end, because it replaced itself while running. Later updates restart the new script cleanly.
 
 ### Fixed
 
 - `.gitignore` now ignores `cog-update.sh` backups. The old rule `*.backup.* # created by cog-update.sh` matched nothing: Git does not allow trailing comments, and backups are named `<file>.backup-YYYYMMDD-HHMMSS`.
 - `cog-update.sh --force` and interactive mode stopped after the first updated file. Under `set -e`, `((updated++))` with a zero counter returns status 1 and ends the script. Counters now use `updated=$((updated + 1))`.
 - `cog-update.sh` on Windows (Git Bash, MSYS2) skipped every file whose path starts with a dot, including `.gitignore`, `.claude/skills/*` and `.kiro/*`. MSYS rewrote `cog-upstream/main:.gitignore` into `cog-upstream\main;.gitignore`, so those files looked absent upstream. Upstream reads now go through `upstream_show`, which disables that rewrite for the `git show` call only.
+- `cog-update.sh --force` aborted on macOS system bash 3.2 when only new files were available, because an empty array expanded under `set -u`.
+- After an updater restart, the second pass printed "Everything is up to date" and skipped the plugin-mirror rebuild and the validator. It now finishes both.
 
 ## [3.16.1] - 2026-11-15
 

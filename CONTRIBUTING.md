@@ -40,9 +40,10 @@ We welcome ideas for new features or improvements:
    - Bump the version in `COG-VERSION` (e.g., `3.2.0` → `3.3.0`)
    - Add a changelog entry in `CHANGELOG.md`
    - If adding a new file, add it to the `FRAMEWORK_FILES` array in `cog-update.sh`
-   - Update `marketplace-entry.json` and `.claude-plugin/plugin.json` version fields
+   - Update the version in `plugin.json`, `.claude-plugin/plugin.json`, `.cursor-plugin/plugin.json`, and `marketplace-entry.json`, and the "Current packaged version" line in `.github/MARKETPLACE.md`. The validator fails when any of them differs from `COG-VERSION`
    - Keep the support matrix truthful in `README.md`, `SETUP.md`, `AGENTS.md`, and `docs/AGENT-SUPPORT.md`
    - Run `./scripts/validate-agent-surface.sh` before opening the PR
+   - Run the scripts in `tests/` (`bash tests/<name>.sh`, and `python3 tests/test-harness-report-renderer.py`). They stay out of `FRAMEWORK_FILES` on purpose
 
 #### Making Changes
 

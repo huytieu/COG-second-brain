@@ -9,12 +9,17 @@
 #   ./cog-update.sh --force    Update all framework files without prompting
 #   ./cog-update.sh --validate Run packaging validator only
 #   ./cog-update.sh --help     Show this help message
+#   COG_UPSTREAM_URL=<url> ./cog-update.sh --force   Explicitly trust a different upstream URL
 
 set -euo pipefail
 
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)"
+REPO_ROOT=""
+
 # ── Configuration ────────────────────────────────────────────────────
 REMOTE_NAME="cog-upstream"
-REMOTE_URL="https://github.com/huytieu/COG-second-brain.git"
+DEFAULT_REMOTE_URL="https://github.com/huytieu/COG-second-brain.git"
+REMOTE_URL="${COG_UPSTREAM_URL:-$DEFAULT_REMOTE_URL}"
 BRANCH="main"
 VERSION_FILE="COG-VERSION"
 VALIDATOR_SCRIPT="scripts/validate-agent-surface.sh"
@@ -38,6 +43,7 @@ FRAMEWORK_FILES=(
   ".claude/lib/lane-classify.sh"
   ".github/MARKETPLACE.md"
   "scripts/validate-agent-surface.sh"
+  "scripts/render-harness-report.py"
 
   # Claude Code skills
   ".claude/skills/onboarding/SKILL.md"
@@ -67,6 +73,9 @@ FRAMEWORK_FILES=(
   ".claude/skills/retro/SKILL.md"
   ".claude/skills/review-cockpit/SKILL.md"
   ".claude/skills/no-ai-slop/SKILL.md"
+  ".claude/skills/no-ai-slop/eval.md"
+  ".claude/skills/no-ai-slop/LICENSE"
+  ".claude/skills/no-ai-slop/SOURCE.md"
   ".claude/skills/slop-gate/SKILL.md"
   ".claude/skills/slop-gate/scripts/scan.py"
   ".claude/skills/voice-baseline/SKILL.md"
@@ -93,9 +102,6 @@ FRAMEWORK_FILES=(
   ".claude/skills/feature-doc/tools/recompose.py"
   ".claude/skills/feature-doc/tools/screenrec.py"
   ".claude/skills/feature-doc/tools/videokit.py"
-  ".claude/skills/no-ai-slop/LICENSE"
-  ".claude/skills/no-ai-slop/SOURCE.md"
-  ".claude/skills/no-ai-slop/eval.md"
   ".claude/skills/product-ui-taste/references/house-ui-rules.md"
   ".claude/skills/product-ui-taste/references/semantic-zoom.md"
   ".claude/skills/release-comms/SKILL.md"
@@ -306,6 +312,85 @@ upstream_show() {
   MSYS_NO_PATHCONV=1 MSYS2_ARG_CONV_EXCL='*' git show "${REMOTE_NAME}/${BRANCH}:$1"
 }
 
+assert_safe_framework_path() {
+  local file="$1"
+  local current="" component
+  local -a components
+
+  case "$file" in
+    ""|/*|.|..|../*|*/../*|*/..)
+      err "Refusing unsafe framework path: $file"
+      return 1
+      ;;
+  esac
+
+  IFS='/' read -r -a components <<< "$file"
+  for component in "${components[@]}"; do
+    if [[ -z "$component" || "$component" == "." || "$component" == ".." ]]; then
+      err "Refusing unsafe framework path component in: $file"
+      return 1
+    fi
+    current="${current:+$current/}$component"
+    if [[ -L "$current" ]]; then
+      err "Refusing framework path containing symlink: $current (for $file)"
+      return 1
+    fi
+  done
+}
+
+preflight_framework_paths() {
+  local file
+  for file in "${FRAMEWORK_FILES[@]}"; do
+    assert_safe_framework_path "$file" || return 1
+  done
+}
+
+assert_parent_inside_repo() {
+  local file="$1"
+  local dir physical_dir trusted_root
+
+  if [[ -z "${REPO_ROOT:-}" || "$REPO_ROOT" != /* ]]; then
+    err "Repository root is not initialized for framework writes"
+    return 1
+  fi
+
+  trusted_root=$(git -C "$REPO_ROOT" rev-parse --show-toplevel 2>/dev/null) || {
+    err "Repository root is not a valid Git checkout: $REPO_ROOT"
+    return 1
+  }
+  trusted_root=$(cd "$trusted_root" && pwd -P) || return 1
+  if [[ "$trusted_root" != "$REPO_ROOT" ]]; then
+    err "Repository root must be a physical checkout path: $REPO_ROOT"
+    return 1
+  fi
+
+  dir=$(dirname "$file")
+  physical_dir=$(cd "$dir" 2>/dev/null && pwd -P) || {
+    err "Could not resolve framework parent directory: $dir"
+    return 1
+  }
+  case "$physical_dir/" in
+    "$trusted_root/"*) return 0 ;;
+    *)
+      err "Refusing framework path outside repository root: $file"
+      return 1
+      ;;
+  esac
+}
+
+assert_existing_ancestor_inside_repo() {
+  local dir="$1"
+  local existing="$dir"
+  while [[ ! -d "$existing" ]]; do
+    if [[ -L "$existing" ]]; then
+      err "Refusing framework path through symlink: $existing"
+      return 1
+    fi
+    existing=$(dirname "$existing")
+  done
+  assert_parent_inside_repo "$existing/placeholder"
+}
+
 usage() {
   cat <<'EOF'
 COG Upstream Update Script
@@ -320,6 +405,7 @@ Usage:
   ./cog-update.sh --force    Update all framework files without prompting
   ./cog-update.sh --validate Run packaging validator only
   ./cog-update.sh --help     Show this help message
+  COG_UPSTREAM_URL=<url> ./cog-update.sh --force   Explicitly trust a different upstream URL
 
 How it works:
   1. Adds/fetches the upstream remote (cog-upstream)
@@ -336,11 +422,51 @@ EOF
 }
 
 # ── Ensure remote exists & fetch ─────────────────────────────────────
+normalize_remote_url() {
+  local url="$1"
+  url="${url%/}"
+
+  case "$url" in
+    https://github.com/*)
+      url="${url%.git}"
+      printf '%s\n' "$url"
+      ;;
+    git@github.com:*)
+      url="${url#git@github.com:}"
+      url="${url%.git}"
+      printf 'https://github.com/%s\n' "$url"
+      ;;
+    ssh://git@github.com/*)
+      url="${url#ssh://git@github.com/}"
+      url="${url%.git}"
+      printf 'https://github.com/%s\n' "$url"
+      ;;
+    *)
+      printf '%s\n' "$url"
+      ;;
+  esac
+}
+
+remote_urls_match() {
+  local actual="$1" expected="$2"
+  [[ "$(normalize_remote_url "$actual")" == "$(normalize_remote_url "$expected")" ]]
+}
+
 ensure_remote() {
-  if ! git remote get-url "$REMOTE_NAME" &>/dev/null; then
+  local actual_url
+
+  if actual_url=$(git remote get-url "$REMOTE_NAME" 2>/dev/null); then
+    if ! remote_urls_match "$actual_url" "$REMOTE_URL"; then
+      err "Refusing to fetch: remote ${REMOTE_NAME} points to ${actual_url}"
+      err "Expected trusted upstream: ${REMOTE_URL}"
+      err "Set COG_UPSTREAM_URL explicitly only when a different upstream is intentional"
+      return 1
+    fi
+  else
     info "Adding remote ${BOLD}${REMOTE_NAME}${RESET} → ${REMOTE_URL}"
     git remote add "$REMOTE_NAME" "$REMOTE_URL"
   fi
+
   info "Fetching latest from ${BOLD}${REMOTE_NAME}/${BRANCH}${RESET}..."
   git fetch "$REMOTE_NAME" "$BRANCH" --quiet
 }
@@ -358,6 +484,11 @@ upstream_version() {
   upstream_show "${VERSION_FILE}" 2>/dev/null | tr -d '[:space:]' || echo "unknown"
 }
 
+upstream_file_mode() {
+  local file="$1"
+  git ls-tree "${REMOTE_NAME}/${BRANCH}" -- "$file" | awk 'NR == 1 {print $1}'
+}
+
 # ── Diff a single file ──────────────────────────────────────────────
 file_has_changes() {
   local file="$1"
@@ -367,7 +498,15 @@ file_has_changes() {
   fi
   # File differs from upstream?
   if [[ -f "$file" ]]; then
-    ! diff -q <(upstream_show "${file}" 2>/dev/null) "$file" &>/dev/null
+    if ! diff -q <(upstream_show "${file}" 2>/dev/null) "$file" &>/dev/null; then
+      return 0
+    fi
+
+    case "$(upstream_file_mode "$file")" in
+      100755) [[ ! -x "$file" ]] ;;
+      100644) [[ -x "$file" ]] ;;
+      *) return 1 ;;
+    esac
   else
     return 0  # file missing locally → counts as changed
   fi
@@ -376,17 +515,47 @@ file_has_changes() {
 # ── Update a single file from upstream ───────────────────────────────
 update_file() {
   local file="$1"
-  local dir
+  local dir mode tmp
+
+  assert_safe_framework_path "$file" || return 1
   dir=$(dirname "$file")
+  assert_existing_ancestor_inside_repo "$dir" || return 1
   [[ "$dir" != "." ]] && mkdir -p "$dir"
-  upstream_show "${file}" > "$file" 2>/dev/null
+  assert_parent_inside_repo "$file" || return 1
+
+  tmp=$(mktemp "${dir}/.cog-update.XXXXXX") || return 1
+  if ! upstream_show "${file}" > "$tmp" 2>/dev/null; then
+    rm -f "$tmp"
+    return 1
+  fi
+
+  mode=$(upstream_file_mode "$file")
+  case "$mode" in
+    100755) chmod +x "$tmp" || { rm -f "$tmp"; return 1; } ;;
+    100644) chmod -x "$tmp" || { rm -f "$tmp"; return 1; } ;;
+    *)
+      rm -f "$tmp"
+      err "Unsupported upstream file mode for $file: ${mode:-unknown}"
+      return 1
+      ;;
+  esac
+
+  assert_safe_framework_path "$file" || { rm -f "$tmp"; return 1; }
+  assert_parent_inside_repo "$file" || { rm -f "$tmp"; return 1; }
+  mv -f "$tmp" "$file"
 }
 
 # ── Backup a file before overwriting ─────────────────────────────────
 backup_file() {
   local file="$1"
-  if [[ -f "$file" ]]; then
+  assert_safe_framework_path "$file" || return 1
+  assert_parent_inside_repo "$file" || return 1
+  if [[ -f "$file" && ! -L "$file" ]]; then
     local backup="${file}.backup-$(date +%Y%m%d-%H%M%S)"
+    if [[ -e "$backup" || -L "$backup" ]]; then
+      err "Refusing to overwrite existing backup path: $backup"
+      return 1
+    fi
     cp "$file" "$backup"
     echo "$backup"
   fi
@@ -442,8 +611,12 @@ warn_if_dirty() {
 # updates so it never drifts from the updated .claude/skills/.
 rebuild_agent_plugin() {
   if [[ -x "scripts/build-agent-plugin.sh" ]]; then
-    ./scripts/build-agent-plugin.sh || warn "Agent plugin mirror rebuild failed; run ./scripts/build-agent-plugin.sh manually"
+    if ! ./scripts/build-agent-plugin.sh; then
+      warn "Agent plugin mirror rebuild failed; run ./scripts/build-agent-plugin.sh manually"
+      return 1
+    fi
   fi
+  return 0
 }
 
 run_validator() {
@@ -463,9 +636,31 @@ run_validator() {
   fi
 }
 
+# After a user update the validator only warns. A vault can hold private skills
+# that the strict parity checks reject, and that must not fail an update that
+# already applied. --validate and CI call run_validator directly and stay strict.
+run_validator_after_update() {
+  if ! run_validator; then
+    warn "Update applied. The validator reported issues; a private skill you added often causes them."
+    warn "Run ${BOLD}./cog-update.sh --validate${RESET} for the full list."
+  fi
+  return 0
+}
+
+# Finish an update whose first pass replaced this script and restarted it.
+finish_after_restart() {
+  if ! rebuild_agent_plugin; then
+    err "Update applied, but Agent Plugins mirror rebuild failed. Review the working tree before committing."
+    return 1
+  fi
+  run_validator_after_update
+}
+
 # ── Main logic ───────────────────────────────────────────────────────
 main() {
   local mode="interactive"
+  local -a original_args=("$@")
+  local self_updated=0
 
   while [[ $# -gt 0 ]]; do
     case "$1" in
@@ -478,9 +673,16 @@ main() {
     esac
   done
 
-  # Sanity check — are we in a git repo?
-  if ! git rev-parse --is-inside-work-tree &>/dev/null; then
-    err "Not inside a git repository. Run this from your COG folder."
+  # Anchor all relative framework paths to the checkout that owns this script.
+  if ! REPO_ROOT=$(git -C "$SCRIPT_DIR" rev-parse --show-toplevel 2>/dev/null); then
+    err "cog-update.sh is not inside a Git checkout. Run the copy shipped with your COG repository."
+    exit 1
+  fi
+  REPO_ROOT=$(cd "$REPO_ROOT" && pwd -P)
+  cd "$REPO_ROOT"
+
+  if ! preflight_framework_paths; then
+    err "Framework path safety preflight failed; no update was attempted."
     exit 1
   fi
 
@@ -551,6 +753,10 @@ main() {
   local total=$(( ${#changed[@]} + ${#new_files[@]} ))
 
   if [[ $total -eq 0 && ${#seeds[@]} -eq 0 ]]; then
+    if [[ "${COG_UPDATE_REEXEC:-0}" == "1" && "$mode" != "check" && "$mode" != "dry-run" ]]; then
+      # The pre-restart pass already applied files; finish what it skipped.
+      finish_after_restart || return 1
+    fi
     ok "Everything is up to date! (v${lv})"
     exit 0
   fi
@@ -616,19 +822,34 @@ main() {
   # ── Force mode ───────────────────────────────────────────────────
   if [[ "$mode" == "force" ]]; then
     local updated=0
-    for f in "${changed[@]}" "${new_files[@]}"; do
+    for f in ${changed:+"${changed[@]}"} ${new_files:+"${new_files[@]}"}; do
       if [[ -f "$f" ]]; then
         backup_file "$f" >/dev/null
       fi
       update_file "$f"
       ok "Updated: $f"
       updated=$((updated + 1))
+      [[ "$f" == "cog-update.sh" ]] && self_updated=1
     done
+
+    if [[ $self_updated -eq 1 ]]; then
+      if [[ "${COG_UPDATE_REEXEC:-0}" == "1" ]]; then
+        err "Updater changed again after its one allowed restart; refusing a restart loop."
+        return 1
+      fi
+      info "Updater changed; restarting once to load the new framework file list..."
+      export COG_UPDATE_REEXEC=1
+      exec bash "$REPO_ROOT/cog-update.sh" "${original_args[@]}"
+    fi
+
     echo ""
     ok "Updated ${updated} file(s) to v${uv}"
     info "Backups saved as *.backup-YYYYMMDD-HHMMSS alongside originals"
-    rebuild_agent_plugin
-    run_validator || true
+    if ! rebuild_agent_plugin; then
+      err "Update applied, but Agent Plugins mirror rebuild failed. Review the working tree before committing."
+      return 1
+    fi
+    run_validator_after_update
     exit 0
   fi
 
@@ -645,6 +866,7 @@ main() {
         update_file "$f"
         ok "Added: $f"
         updated=$((updated + 1))
+        [[ "$f" == "cog-update.sh" ]] && self_updated=1
       else
         warn "Skipped: $f"
         skipped=$((skipped + 1))
@@ -668,12 +890,14 @@ main() {
             update_file "$f"
             ok "Updated: $f"
             updated=$((updated + 1))
+            [[ "$f" == "cog-update.sh" ]] && self_updated=1
           elif [[ "$answer2" =~ ^[Bb] ]]; then
             local bk
             bk=$(backup_file "$f")
             update_file "$f"
             ok "Updated: $f (backup: $bk)"
             updated=$((updated + 1))
+            [[ "$f" == "cog-update.sh" ]] && self_updated=1
           else
             warn "Skipped: $f"
             skipped=$((skipped + 1))
@@ -685,6 +909,7 @@ main() {
           update_file "$f"
           ok "Updated: $f (backup: $bk)"
           updated=$((updated + 1))
+          [[ "$f" == "cog-update.sh" ]] && self_updated=1
           ;;
         n|N)
           warn "Skipped: $f"
@@ -694,9 +919,24 @@ main() {
           update_file "$f"
           ok "Updated: $f"
           updated=$((updated + 1))
+          [[ "$f" == "cog-update.sh" ]] && self_updated=1
           ;;
       esac
     done
+  fi
+
+  if [[ $self_updated -eq 1 ]]; then
+    if [[ $skipped -gt 0 ]]; then
+      err "Updater changed while some framework files were skipped. Run cog-update.sh again to load the new framework file list without replaying skipped choices."
+      return 1
+    fi
+    if [[ "${COG_UPDATE_REEXEC:-0}" == "1" ]]; then
+      err "Updater changed again after its one allowed restart; refusing a restart loop."
+      return 1
+    fi
+    info "Updater changed; restarting once to load the new framework file list..."
+    export COG_UPDATE_REEXEC=1
+    exec bash "$REPO_ROOT/cog-update.sh" ${original_args:+"${original_args[@]}"}
   fi
 
   echo ""
@@ -706,8 +946,11 @@ main() {
   echo ""
 
   if [[ $updated -gt 0 ]]; then
-    rebuild_agent_plugin
-    run_validator || true
+    if ! rebuild_agent_plugin; then
+      err "Update applied, but Agent Plugins mirror rebuild failed. Review the working tree before committing."
+      return 1
+    fi
+    run_validator_after_update
     info "Review changes with ${BOLD}git diff${RESET}, then commit when ready:"
     echo "  git add -A && git commit -m \"Update COG framework to v${uv}\""
   fi

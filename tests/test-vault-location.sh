@@ -16,7 +16,8 @@ Checks that cog-update.sh resolves vault_path from cog.local.yaml:
   - a leading ~/ expands to the home folder
   - the repository's own absolute path counts as "."
   - quoted values, spaces and backslashes survive
-  - the updater prints a vault path with backslashes unchanged
+  - with an external vault, the People CRM templates are copied only when
+    missing, and framework files still update
 Also checks that the onboarding skill refuses broad vault paths and asks
 before editing .claude/settings.local.json.
 EOF
@@ -119,7 +120,33 @@ make_consumer() {
 upstream="$TMP_DIR/upstream"
 make_upstream "$upstream"
 
-# Case 1: a vault path with backslashes prints literally (no escape expansion).
+# Case 1: external vault. Seeds are copied once, never overwritten.
+consumer="$TMP_DIR/consumer-external"
+vault="$TMP_DIR/My Vault"
+make_consumer "$upstream" "$consumer"
+mkdir -p "$vault/05-knowledge/people"
+printf 'my own people readme\n' > "$vault/05-knowledge/people/README.md"
+printf 'vault_path: "%s"\n' "$vault" > "$consumer/cog.local.yaml"
+
+set +e
+out="$(cd "$consumer" && COG_UPSTREAM_URL="$upstream" bash cog-update.sh --force 2>&1)"
+status=$?
+set -e
+[[ $status -eq 0 ]] || { echo "$out" >&2; fail "external vault: --force exited $status"; }
+[[ "$(cat "$consumer/README.md")" == "new readme" ]] || fail "external vault: README.md not updated"
+[[ "$(cat "$consumer/SETUP.md")" == "new setup" ]] || fail "external vault: SETUP.md not updated (counter exit under set -e?)"
+[[ "$(cat "$vault/05-knowledge/people/README.md")" == "my own people readme" ]] \
+  || fail "external vault: existing vault file was overwritten"
+[[ "$(cat "$vault/06-templates/people-profile-template.md")" == "upstream people template" ]] \
+  || fail "external vault: missing template was not copied"
+[[ ! -e "$consumer/05-knowledge/people/README.md" ]] || fail "external vault: seed file leaked into the repository"
+[[ ! -e "$consumer/06-templates/people-profile-template.md" ]] || fail "external vault: template leaked into the repository"
+case "$out" in
+  *"Vault: "*"My Vault"*) ;;
+  *) echo "$out" >&2; fail "external vault: the vault path was not printed" ;;
+esac
+
+# Case 2: a vault path with backslashes prints literally (no escape expansion).
 consumer="$TMP_DIR/consumer-backslash"
 make_consumer "$upstream" "$consumer"
 printf 'vault_path: "%s"\n' 'C:\new\table' > "$consumer/cog.local.yaml"
@@ -129,6 +156,30 @@ case "$out" in
   *) echo "$out" >&2; fail "backslash path: expected the literal path C:\\new\\table in the output" ;;
 esac
 
+# Case 3: vault_path equal to the repository's own path behaves like ".".
+consumer="$TMP_DIR/consumer-self"
+make_consumer "$upstream" "$consumer"
+consumer_real="$(cd "$consumer" && pwd -P)"
+printf 'vault_path: "%s"\n' "$consumer_real" > "$consumer/cog.local.yaml"
+set +e
+out="$(cd "$consumer" && COG_UPSTREAM_URL="$upstream" bash cog-update.sh --force 2>&1)"
+status=$?
+set -e
+[[ $status -eq 0 ]] || { echo "$out" >&2; fail "self path: --force exited $status"; }
+[[ "$(cat "$consumer/05-knowledge/people/README.md")" == "upstream people readme" ]] \
+  || fail "self path: People README was not installed in the repository vault"
+case "$out" in
+  *"Vault: "*) fail "self path: treated as an external vault" ;;
+esac
+
+# Case 4: no cog.local.yaml keeps the old behaviour.
+consumer="$TMP_DIR/consumer-default"
+make_consumer "$upstream" "$consumer"
+(cd "$consumer" && COG_UPSTREAM_URL="$upstream" bash cog-update.sh --force >/dev/null 2>&1) \
+  || fail "default vault: --force failed"
+[[ "$(cat "$consumer/06-templates/people-profile-template.md")" == "upstream people template" ]] \
+  || fail "default vault: template was not installed"
+
 # ── Onboarding text checks ───────────────────────────────────────────
 skill="$ROOT_DIR/.claude/skills/onboarding/SKILL.md"
 grep -q 'Refuse a path that is too broad' "$skill" || fail "onboarding skill lacks the broad-path refusal"
@@ -136,4 +187,4 @@ grep -q 'wait for a yes' "$skill" || fail "onboarding skill does not ask before 
 grep -q 'Expand a leading `~/`' "$skill" || fail "onboarding skill does not expand ~/"
 grep -q 'cog.local.yaml' "$ROOT_DIR/docs/AGENT-SUPPORT.md" || fail "docs/AGENT-SUPPORT.md lacks the vault location line"
 
-echo "vault location: parsing, updater output, and onboarding checks passed"
+echo "vault location: parsing, external seeding, self-path, and onboarding checks passed"
