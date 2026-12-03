@@ -51,6 +51,12 @@ These surfaces intentionally cover the most common personal workflows first:
 
 Today, **Kiro** and **Gemini CLI** are core surfaces.
 
+## Vault Location
+
+The numbered note folders can live outside the repository. Every surface reads `vault_path` from `cog.local.yaml` at the repository root and resolves vault paths against it. The file is ignored by Git. If it is absent or the value is empty or `.`, the vault is the repository root. A missing or unreadable vault stops the agent.
+
+The rule text lives in `CLAUDE.md`, `AGENTS.md`, `GEMINI.md`, `.cursorrules`, and every Kiro power. Each agent needs write access to the folder: `/add-dir` or `permissions.additionalDirectories` for Claude Code, `--add-dir` for Codex, `--include-directories` for Gemini CLI, and the workspace folder for Kiro and Cursor. `SETUP.md` has the steps.
+
 ## Packaging Rules
 
 If you add, remove, rename, or materially change a public COG skill:

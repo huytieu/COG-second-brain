@@ -11,8 +11,8 @@ The numbered note folders (`00-inbox/` … `06-templates/`) can now live in any 
 
 - `cog.local.yaml` (ignored by Git, never overwritten by updates) holds `vault_path`. Without it, the vault is the repository root, as before. `cog.local.yaml.example` documents the key.
 - `CLAUDE.md`, `AGENTS.md`, `GEMINI.md`, `.cursorrules` and every Kiro power carry one path rule: vault paths resolve against `vault_path`; framework paths stay in the repository; a missing or unreadable vault stops the agent instead of falling back to the repository folders.
-- `/onboarding` asks where the notes should live on first run, writes `cog.local.yaml`, creates the folder tree, copies the People CRM templates, and grants Claude Code access through `permissions.additionalDirectories`. In update mode it can move an existing vault, asking before any delete.
-- `cog-update.sh` reads `vault_path`. With an external vault, the People CRM templates are copied into it only when missing, never overwritten.
+- `/onboarding` asks where the notes should live on first run, writes `cog.local.yaml`, creates the folder tree, copies the People CRM templates, and, after you confirm, grants Claude Code access through `permissions.additionalDirectories`. It refuses `/`, the home folder, drive roots and system folders as the vault path. In update mode it can move an existing vault, asking before any delete.
+- `cog-update.sh` reads `vault_path`. A leading `~/` is expanded, and the absolute path of the repository itself counts as `.`. With an external vault, the People CRM templates are copied into it without a prompt, only when missing, never overwritten.
 
 ### Fixed
 

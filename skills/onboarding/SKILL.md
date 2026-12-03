@@ -57,19 +57,20 @@ Show the last paragraph only in case 3 of Step 0.
 
 Do this before Step 2. Skip it if the user gave no path or gave the repository folder.
 
-1. Normalize the path to an absolute path with forward slashes. Keep spaces.
-2. Write `cog.local.yaml` at the repository root:
+1. Normalize the path to an absolute path with forward slashes. Keep spaces. Expand a leading `~/` to the user's home folder. If the result is the repository folder itself, skip this step.
+2. Refuse a path that is too broad. Do not accept `/`, `~`, the home folder itself, a drive root such as `C:/` or `D:/`, or a system folder such as `/etc` or `C:/Windows`. Say in one line that the agent would get write access to everything in that folder, and ask for a subfolder instead (for example `~/Documents/vault`). Do not write any file until the path passes.
+3. Write `cog.local.yaml` at the repository root:
    ```yaml
    # Local COG settings. Ignored by Git; never overwritten by cog-update.sh.
    vault_path: "D:/Second Brain/vault"
    ```
-3. Grant the agent access to the folder:
-   - **Claude Code:** add the path to `permissions.additionalDirectories` in `.claude/settings.local.json`. Merge with existing content; never replace the file. Tell the user to run `/add-dir "<path>"` if writes to the vault are blocked in the current session.
+4. Grant the agent access to the folder:
+   - **Claude Code:** this widens what the agent may write, so ask first. Show the exact path and the file `.claude/settings.local.json`, and wait for a yes. On a yes, add the path to `permissions.additionalDirectories` in that file. Merge with existing content; never replace the file. On a no, skip the edit and tell the user to run `/add-dir "<path>"` instead. Also give that command if writes to the vault are blocked in the current session.
    - **Codex:** tell the user to start Codex with `codex --add-dir "<path>"`, or to add the path to `writable_roots` under `[sandbox_workspace_write]` in `~/.codex/config.toml`.
    - **Gemini CLI:** tell the user to start Gemini with `--include-directories "<path>"`.
-4. Create the base folder tree from Step 7 under the path. Create the folder itself if it does not exist.
-5. Copy `05-knowledge/people/README.md` and `06-templates/people-profile-template.md` from the repository into the vault. Skip a file that already exists in the vault.
-6. Confirm in one line: "Your notes will live in `<path>`. Change it anytime in `cog.local.yaml`."
+5. Create the base folder tree from Step 7 under the path. Create the folder itself if it does not exist.
+6. Copy `05-knowledge/people/README.md` and `06-templates/people-profile-template.md` from the repository into the vault. Skip a file that already exists in the vault.
+7. Confirm in one line: "Your notes will live in `<path>`. Change it anytime in `cog.local.yaml`."
 
 If the folder cannot be created or written, say so, delete `cog.local.yaml`, and continue with the vault in the repository.
 

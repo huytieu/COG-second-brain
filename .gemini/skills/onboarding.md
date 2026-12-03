@@ -12,7 +12,7 @@ Ask open-ended questions, not option menus. Infer what you can. Never ask redund
 - If `cog.local.yaml` exists at the repository root, use its `vault_path` and do not ask.
 - Else, if `00-inbox/MY-PROFILE.md` exists in the repository, keep the vault there and do not ask.
 - Else, add one line to the welcome prompt: "Your notes go in this folder by default. If you want them somewhere else, tell me the path."
-- If the user gives a path: write `cog.local.yaml` with `vault_path: "<absolute path, forward slashes>"`, create the folder tree from Step 7 there, and copy `05-knowledge/people/README.md` and `06-templates/people-profile-template.md` if missing. Tell the user to restart Gemini CLI with `--include-directories "<path>"`.
+- If the user gives a path, first expand a leading `~/`, then refuse `/`, `~`, the home folder itself, a drive root such as `C:/`, and system folders, and ask for a subfolder instead. If the path is the repository folder itself, treat it as no path. Otherwise write `cog.local.yaml` with `vault_path: "<absolute path, forward slashes>"`, create the folder tree from Step 7 there, and copy `05-knowledge/people/README.md` and `06-templates/people-profile-template.md` if missing. Tell the user to restart Gemini CLI with `--include-directories "<path>"`.
 - Full procedure: `.claude/skills/onboarding/SKILL.md` § 1.5.
 
 ### 1. Check for Existing Profile

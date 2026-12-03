@@ -407,7 +407,18 @@ vault_root() {
     \'*) value="${value#\'}"; value="${value%%\'*}" ;;
     *)   value="${value%%[[:space:]]#*}"; value="${value%"${value##*[![:space:]]}"}" ;;
   esac
-  echo "${value:-.}"
+  # Expand a leading ~ the way a shell would; the YAML value is never shell-expanded.
+  case "$value" in
+    "~")   value="$HOME" ;;
+    "~/"*) value="${HOME}/${value#\~/}" ;;
+  esac
+  # A vault_path that names the repository itself means "vault in the repository".
+  if [[ -n "$value" && "$value" != "." && -d "$value" ]]; then
+    if [[ "$(cd "$value" && pwd -P)" == "$(pwd -P)" ]]; then
+      value="."
+    fi
+  fi
+  printf '%s\n' "${value:-.}"
 }
 
 # Copy one vault seed file from upstream into the external vault.
@@ -510,7 +521,8 @@ main() {
   if [[ "$vault" == "." ]]; then
     files+=("${VAULT_SEED_FILES[@]}")
   else
-    info "Vault: ${BOLD}${vault}${RESET} (from ${LOCAL_CONFIG})"
+    # printf keeps backslashes in a Windows path from being read as escapes.
+    printf '%b  Vault: %b%s%b (from %s)\n' "${CYAN}ℹ${RESET}" "${BOLD}" "$vault" "${RESET}" "$LOCAL_CONFIG"
     if [[ ! -d "$vault" ]]; then
       warn "Vault folder not found; People CRM templates will not be copied into it"
     else
@@ -552,7 +564,7 @@ main() {
   if [[ ${#seeds[@]} -gt 0 && "$mode" != "check" && "$mode" != "dry-run" ]]; then
     for f in "${seeds[@]}"; do
       seed_vault_file "$vault" "$f"
-      ok "Copied into vault: ${vault}/${f}"
+      printf '%b  Copied into vault: %s/%s\n' "${GREEN}✓${RESET}" "$vault" "$f"
     done
     echo ""
     if [[ $total -eq 0 ]]; then

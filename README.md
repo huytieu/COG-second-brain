@@ -278,7 +278,7 @@ vault_path: "D:/Second Brain/vault"
 
 | Agent | How |
 |-------|-----|
-| Claude Code | `permissions.additionalDirectories` in `.claude/settings.local.json` (onboarding adds it), or `/add-dir "<path>"` in a session |
+| Claude Code | `permissions.additionalDirectories` in `.claude/settings.local.json` (onboarding adds it after you confirm), or `/add-dir "<path>"` in a session |
 | Codex | `codex --add-dir "<path>"`, or `writable_roots` under `[sandbox_workspace_write]` in `~/.codex/config.toml` |
 | Gemini CLI | `gemini --include-directories "<path>"` |
 | Kiro / Cursor | Add the folder to the workspace |

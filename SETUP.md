@@ -194,7 +194,7 @@ Use an absolute path with forward slashes. Every agent reads this file at the st
 
 | Agent | How |
 |-------|-----|
-| Claude Code | Add the path to `permissions.additionalDirectories` in `.claude/settings.local.json` (onboarding does this), or run `/add-dir "<path>"` in a session |
+| Claude Code | Add the path to `permissions.additionalDirectories` in `.claude/settings.local.json` (onboarding does this after you confirm), or run `/add-dir "<path>"` in a session |
 | Codex | `codex --add-dir "<path>"`, or add it to `writable_roots` under `[sandbox_workspace_write]` in `~/.codex/config.toml` |
 | Gemini CLI | `gemini --include-directories "<path>"` |
 | Kiro / Cursor | Add the folder to the workspace |
