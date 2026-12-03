@@ -79,7 +79,7 @@ Create structured braindump file with:
 - **Personal:** `02-personal/braindumps/braindump-YYYY-MM-DD-HHMM-<slug>.md`
 - **Professional:** `03-professional/braindumps/braindump-YYYY-MM-DD-HHMM-<slug>.md`
 - **Project:** `04-projects/[project-slug]/braindumps/braindump-YYYY-MM-DD-HHMM-<slug>.md`
-- **Mixed:** `00-inbox/braindump-YYYY-MM-DD-HHMM-<slug>.md`
+- **Mixed:** `00-inbox/braindump-YYYY-MM-DD-HHMM-<slug>.md` (last resort: walk the decision tree in `RESOLVER.md` first, keep `status: "captured"`, and add a one-line reason; file it within 7 days)
 
 ## Confidence Levels
 

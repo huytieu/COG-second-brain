@@ -18,7 +18,7 @@ Analyze content and classify into:
 - **Personal** → `02-personal/braindumps/`
 - **Professional** → `03-professional/braindumps/`
 - **Project-specific** → `04-projects/[project-slug]/braindumps/`
-- **Mixed/unclear** → `00-inbox/`
+- **Mixed/unclear** → `00-inbox/` (last resort: walk the decision tree in `RESOLVER.md` first, keep `status: "captured"`, add a one-line reason, file within 7 days)
 
 ### 3. Extract & Analyze
 From the raw input, extract:

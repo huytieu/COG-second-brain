@@ -247,7 +247,7 @@ COG-second-brain/
 ├── .gemini/commands/        # Gemini CLI commands
 ├── AGENTS.md                # Universal agent docs
 ├── CLAUDE.md                # Framework instructions
-├── 00-inbox/                # Profiles, interests, integrations
+├── 00-inbox/                # Config files and unsorted captures (see RESOLVER.md)
 ├── 01-daily/                # Briefs & check-ins
 ├── 02-personal/             # Personal braindumps (private)
 ├── 03-professional/         # Professional braindumps & strategy

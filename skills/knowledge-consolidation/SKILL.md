@@ -41,7 +41,7 @@ Transform scattered insights from braindumps, daily briefs, and check-ins into c
   - `02-personal/braindumps/`
   - `03-professional/braindumps/`
   - `04-projects/*/braindumps/`
-  - `00-inbox/braindump-*.md` (mixed domain)
+  - `00-inbox/braindump-*.md` and `00-inbox/url-*.md` where `status` is `captured` (mixed domain)
 
 - Daily briefs and check-ins:
   - `01-daily/briefs/`
@@ -91,6 +91,17 @@ Apply systematic pattern detection across all content:
 - Recognize evolution vs. inconsistency
 - Understand resolution or ongoing tension
 - Track perspective shifts over time
+
+#### Relation Check
+**Do the declared links between notes still hold?**
+- Read the optional `relations:` list in each note's frontmatter. The format and the four types (`depends_on`, `supports`, `contradicts`, `supersedes`) live in `docs/brain-conventions.md`.
+- When `scripts/brain-lint.py` exists, run `python3 scripts/brain-lint.py relations --vault .` first. It checks the type and that each target exists.
+- Report a `target` that does not exist.
+- Report a `contradicts` pair that has no `supersedes` between the two notes and no note that links both and records the resolution. Look in both directions, because each note stores only its own relations.
+- Report a `supersedes` target that is still outside `00-inbox/archive/`.
+- Report a `depends_on` target that a newer note now supersedes.
+- Write these items under "Relation findings" in the consolidation report. Report only: never rewrite a relation or the target note. Offer to archive a superseded note and wait for a yes.
+- A correction note that replaces a wrong note carries `supersedes`. This is how COG tracks errors.
 
 #### Cross-Cutting Patterns
 **Meta-patterns across all dimensions:**
@@ -147,6 +158,8 @@ Save to: `05-knowledge/consolidated/[framework-name]-framework.md`
 
 For newly identified frameworks, use the new-framework template in `references/templates.md`.
 
+When a new framework replaces an older one, add a `supersedes` entry to the `relations:` list of the new framework. Do not edit the older note except through the archive step below.
+
 Save to: `05-knowledge/consolidated/[framework-name]-framework.md`
 
 #### Update Pattern Documentation
@@ -177,11 +190,14 @@ consolidated_in: "[[consolidation-YYYY-MM-DD]]"
 consolidated_date: "YYYY-MM-DD"
 ```
 
+**Offer to file consolidated inbox captures:**
+A capture in `00-inbox/` that you just marked `consolidated` stays where it is. List these files and offer to move each one to the folder that `RESOLVER.md` names. Ask first. The default is to leave the file in place. Never move a note without a yes.
+
 **Archive outdated content:**
 Move superseded frameworks or insights to:
 `00-inbox/archive/[filename]-archived-YYYY-MM-DD.md`
 
-Add note explaining why archived and what supersedes it.
+Add note explaining why archived and what supersedes it. `00-inbox/archive/` is created on first use.
 
 **Maintain clean knowledge base:**
 - Remove redundancy while preserving important context
@@ -207,6 +223,7 @@ Consolidation is a **loop-until-dry extraction with a completeness critic**, not
 **The verifier (deterministic where it can be):**
 - **Traceability:** every framework principle links at least one source document. A principle with no `[[source]]` is dropped, not published. This is mechanical and is COG's verification-first rule for consolidation.
 - **Coverage:** every in-scope document ends marked `status: "consolidated"` with a `consolidated_in` backlink.
+- **Relations:** every `relations:` target exists, and every `contradicts` pair is resolved or listed in the report as open.
 - **Dedup:** before creating a framework, check `05-knowledge/consolidated/` so an existing framework is updated, not duplicated.
 - The completeness critic ("did we miss a theme?") is the one judgment-based check; keep it explicit and evidence-linked.
 
@@ -257,6 +274,7 @@ Consolidation is a **loop-until-dry extraction with a completeness critic**, not
 3. **Domain Correlation:** Cross-domain connections
 4. **Contradiction Analysis:** Identify conflicts, track resolution
 5. **Energy Pattern Detection:** Emotional and practical patterns
+6. **Relation Check:** Read `relations:` frontmatter, report dangling, open, and superseded links
 
 ### Framework Synthesis Process
 1. **Identify Core Principles:** Extract fundamental truths

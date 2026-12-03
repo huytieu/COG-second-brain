@@ -2,6 +2,20 @@
 
 Templates referenced from `SKILL.md` for the knowledge-consolidation workflow. Each section below is used verbatim at its point of use in the skill.
 
+## Relations Field
+
+Every framework and pattern template below carries an optional `relations:` list. It declares how this note depends on, supports, contradicts, or replaces another note. The rules live in `docs/brain-conventions.md` (section "Relations Between Notes"). In short:
+
+```yaml
+relations:
+  - type: supersedes            # depends_on | supports | contradicts | supersedes
+    target: "[[05-knowledge/consolidated/old-pricing-framework]]"
+    since: YYYY-MM-DD           # optional
+    note: "why"                 # optional
+```
+
+Store each relation on one side only. Leave the list empty when the note has no relation. The relation check in `SKILL.md` reads the list and reports problems. It never rewrites a note.
+
 ## Update Existing Frameworks
 
 ```markdown
@@ -14,6 +28,7 @@ last_updated: "YYYY-MM-DD"
 consolidation_id: "[consolidation-session-id]"
 source_documents: [count]
 status: "stable|working|emerging"
+relations: []
 tags: ["#framework", "#consolidated", "#[topic]"]
 ---
 
@@ -158,6 +173,7 @@ last_updated: "YYYY-MM-DD"
 consolidation_id: "[consolidation-session-id]"
 source_documents: [count]
 status: "emerging"
+relations: []
 tags: ["#framework", "#consolidated", "#new", "#[topic]"]
 ---
 
@@ -192,6 +208,7 @@ pattern: "[pattern-name]"
 created: "YYYY-MM-DD"
 domains: ["domain1", "domain2"]
 frequency: "[high|medium|low]"
+relations: []
 tags: ["#pattern", "#analysis"]
 ---
 
@@ -521,6 +538,17 @@ tags: ["#consolidation", "#knowledge", "#frameworks"]
 
 **Strategic Implications:**
 [Higher-level observations about trajectory and direction]
+
+---
+
+## Relation Findings
+
+*Report only. No relation or note was rewritten.*
+
+- **Dangling targets:** [note → missing target, or "none"]
+- **Open contradictions:** [pair with no `supersedes` and no resolution note, or "none"]
+- **Superseded notes outside the archive:** [target, or "none"]
+- **Stale dependencies:** [`depends_on` target that a newer note supersedes, or "none"]
 
 ---
 

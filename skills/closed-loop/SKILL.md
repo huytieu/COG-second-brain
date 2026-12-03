@@ -59,6 +59,8 @@ Record: `checkpoint.sh record <run-dir> CP-2 PASS`
 
 Worker implements. Returns deliverable path only.
 
+When the deliverable is high-variance, cheap to regenerate, and does not change external state, run `/best-of-n` first to choose the best of N candidates. Then gate the winner in CP-3v.
+
 ## Phase 4 — CP-3v Component verify
 
 ```

@@ -2,7 +2,7 @@
 name: auto-research
 description: Deep strategic research engine — decomposes questions into parallel research threads, spawns multiple agents, and synthesizes into actionable strategic analysis
 roles: [product-manager, engineering-lead, founder, all]
-integrations: []
+integrations: [web-search, web-fetch]
 ---
 
 # COG Auto Research Skill
@@ -19,7 +19,25 @@ Inspired by Karpathy's autoresearch — but for strategic thinking instead of ML
 
 **Check `agent_mode` in `00-inbox/MY-PROFILE.md` frontmatter:**
 - If `agent_mode: team` — use the full parallel agent execution strategy (5-7 agents). This skill benefits massively from team mode.
-- If `agent_mode: solo` — run 2-3 sequential research passes with WebSearch/WebFetch, produce a lighter analysis without the full multi-thread structure.
+- If `agent_mode: solo` — run 2-3 sequential research passes with the configured search and fetch tools (see Search Provider), produce a lighter analysis without the full multi-thread structure.
+
+## Search Provider
+
+COG does not tie research to one search service. Pick the search and fetch tools once, before Phase 1.
+
+1. Read `00-inbox/MY-INTEGRATIONS.md`.
+2. If the **Active** section lists a web search provider, use the search and fetch tools that entry names. The entry is one line, for example `- **Web search (MCP)**: <tool names your host exposes>`. Load those tools first (in Claude Code, with ToolSearch).
+3. If no entry is Active, or the provider is Disabled, use the built-in `WebSearch` and `WebFetch` tools. Follow the Integration Preferences rule in `CLAUDE.md` for Disabled and Unknown entries.
+4. If an Active provider's tools are not available in this host, say so in one line and use the built-in tools.
+5. Tell the user which tools this run uses, in the same message as the decomposition.
+6. In `agent_mode: team`, put the chosen tool names into every worker prompt. In `solo` mode, use the same tools for every pass.
+
+Rules for any provider:
+
+- **Authorization.** Ask the user once per session before the first query to a provider other than the built-in tools. A yes covers the rest of the session.
+- **Privacy.** A query carries only the research question or thread terms that the user typed or approved. Never put vault text, profile data, names from the vault, or credentials in a query.
+- **Evidence.** Keep the original source URL and a short excerpt for every finding, whichever tool returned it. A finding with no URL is dropped.
+- **Retry.** Retry a failed search once with different terms, then record the gap in the findings. The Error Handling section applies to every provider.
 
 ## Command: `/auto-research`
 
@@ -74,8 +92,9 @@ YOUR THREAD: [specific research thread]
 EXISTING CONTEXT: [any relevant vault context]
 
 RESEARCH METHODOLOGY:
-1. WebSearch for 8-12 high-quality sources (prioritize: research reports, expert analyses, company filings, academic papers, industry publications — NOT listicles or superficial blog posts)
-2. For each source found, WebFetch to read the full content and extract key arguments, data points, and frameworks
+SEARCH TOOLS: [the search and fetch tools chosen in Search Provider; default WebSearch and WebFetch]
+1. Search for 8-12 high-quality sources with those tools (prioritize: research reports, expert analyses, company filings, academic papers, industry publications — NOT listicles or superficial blog posts)
+2. For each source found, fetch the page to read the full content and extract key arguments, data points, and frameworks
 3. Look for CONFLICTING viewpoints — don't just confirm one narrative
 4. Identify specific data points, statistics, and concrete examples
 5. Note the credibility and potential bias of each source
@@ -101,7 +120,7 @@ OUTPUT FORMAT (return ALL of this):
 - HIGH / MEDIUM / LOW with reasoning
 
 ### Sources
-- Numbered list of actual URLs consulted
+- Numbered list of actual URLs consulted, each with a one-line excerpt that supports the finding
 ```
 
 **Agent naming convention:** `research-[thread-slug]` (e.g., `research-market-forces`, `research-historical-precedent`)
@@ -192,7 +211,7 @@ Consolidated, deduplicated list of all sources across threads.
 
 ## Quality Standards
 
-- **No hallucinated sources.** Every claim must trace to a real WebSearch/WebFetch result.
+- **No hallucinated sources.** Every claim must trace to a real result from the configured search and fetch tools, with its source URL kept.
 - **Recency matters.** Prioritize sources from the last 6 months. Flag anything older.
 - **Bias awareness.** Note when sources have obvious commercial incentives.
 - **Specificity over generality.** "The testing tools market is $XX.XB and growing at YY% CAGR" beats "the market is growing."
@@ -222,13 +241,13 @@ Consolidated, deduplicated list of all sources across threads.
 ## Error Handling
 
 - If a research thread returns low-quality results, note this in the synthesis rather than fabricating depth
-- If WebSearch/WebFetch fails for a thread, retry once with alternative search terms, then document the gap
+- If the search or fetch tools fail for a thread, retry once with alternative search terms, then document the gap
 - The user may interrupt during Phase 2 to redirect or add threads
 - The skill can be run multiple times on related questions — reference previous research files from `05-knowledge/research/`
 
 ## Fallback Behavior
 
-This skill requires WebSearch and WebFetch tools. If these are unavailable:
+This skill requires search and fetch tools: the provider in `00-inbox/MY-INTEGRATIONS.md`, or the built-in `WebSearch` and `WebFetch`. If neither is available:
 - Fall back to vault-only analysis using existing `05-knowledge/` content
 - Clearly state that no live web research was performed
 - Recommend the user run the skill again when web tools are available

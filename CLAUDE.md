@@ -240,6 +240,8 @@ Role packs live in `.claude/roles/`. New roles can be added by dropping a file f
 The numbered folders below live under `vault_path` (see § Vault Location). The framework files live in this repository.
 
 ### User configuration files (`00-inbox/`)
+`00-inbox/` has two roles: permanent config files and unsorted captures that wait for filing. `RESOLVER.md` defines both and the 7-day exit rule.
+
 - `MY-PROFILE.md` — User info, role pack, agent mode, active projects
 - `MY-INTERESTS.md` — Topics for daily briefs
 - `MY-INTEGRATIONS.md` — Active/disabled external service integrations
@@ -264,7 +266,7 @@ The numbered folders below live under `vault_path` (see § Vault Location). The 
 - `booklets/` — URL bookmarks by category
 
 ### Content directories (under `vault_path`, never touched by updates)
-- `00-inbox/` — Profiles, interests, integrations
+- `00-inbox/` — Config files and unsorted captures (see `RESOLVER.md`)
 - `01-daily/` — Briefs and check-ins
 - `02-personal/` — Personal braindumps (private)
 - `03-professional/` — Professional braindumps and strategy

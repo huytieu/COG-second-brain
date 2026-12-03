@@ -86,7 +86,7 @@ The notes can live outside this repository. Read `vault_path` from `cog.local.ya
 - Personal: `02-personal/braindumps/`
 - Professional: `03-professional/braindumps/`
 - Project: `04-projects/[project-slug]/braindumps/`
-- Mixed: `00-inbox/`
+- Mixed: `00-inbox/` as a last resort, with `status: "captured"` and a one-line reason (see `RESOLVER.md`)
 
 ---
 
@@ -175,8 +175,9 @@ The notes can live outside this repository. Read `vault_path` from `cog.local.ya
 3. Identifies contradictions and cross-cutting patterns
 4. Develops actionable frameworks from patterns
 5. Updates existing frameworks or creates new ones
-6. Generates consolidation report
-7. Marks processed braindumps as consolidated
+6. Checks the optional `relations:` frontmatter and reports dangling targets, open contradictions, and superseded notes outside the archive (report only)
+7. Generates consolidation report
+8. Marks processed braindumps and captured inbox notes as consolidated, and offers to file them
 
 **Output locations:**
 - Frameworks: `05-knowledge/consolidated/[framework-name]-framework.md`
@@ -223,7 +224,7 @@ The notes can live outside this repository. Read `vault_path` from `cog.local.ya
 **Output locations:**
 - Standard: `05-knowledge/booklets/[category]/[title-slug]-YYYY-MM-DD.md`
 - Project-specific: `04-projects/[project-slug]/resources/`
-- Unclear: `00-inbox/`
+- Unclear: `00-inbox/` as a last resort, with `status: "captured"` and a one-line reason (see `RESOLVER.md`)
 
 ---
 
@@ -443,14 +444,15 @@ The notes can live outside this repository. Read `vault_path` from `cog.local.ya
 1. Decomposes the question into independent research threads (market forces, historical precedent, player analysis, technology trajectory, emerging tech, contrarian view, etc.)
 2. Presents decomposition for user approval before launching research
 3. Spawns parallel research agents (team mode) or runs sequential research passes (solo mode)
-4. Each thread searches 8-12 high-quality sources via web search
+4. Each thread searches 8-12 high-quality sources with the configured search provider (the Active web search entry in `00-inbox/MY-INTEGRATIONS.md`, or the built-in tools)
 5. Synthesizes all threads into a unified strategic analysis with scenarios, options, and recommendations
 6. Saves to vault with executive summary
 
 **Output location:** `05-knowledge/research/YYYY-MM-DD-[slug].md`
 
 **Key features:**
-- No hallucinated sources — every claim traces to real web search results
+- No hallucinated sources — every claim traces to a real search result, and each finding keeps its source URL and an excerpt
+- Vendor-neutral search: queries carry only your research question, and the first use of an external provider needs your yes
 - Emerging tech thread always included — surfaces pre-mainstream concepts
 - Contrarian view section challenges consensus
 - Confidence levels and gaps explicitly stated
@@ -1132,7 +1134,7 @@ Create profiles manually using the template at `06-templates/people-profile-temp
 COG-second-brain/
 ├── .claude/agents/        # Worker agent definitions (6)
 ├── .claude/roles/         # Role packs for personalized recommendations
-├── 00-inbox/              # Landing zone, profile files
+├── 00-inbox/              # Config files and unsorted captures (see RESOLVER.md)
 │   ├── MY-PROFILE.md      # User profile with role pack (created by onboarding)
 │   ├── MY-INTERESTS.md    # User interests (created by onboarding)
 │   └── MY-INTEGRATIONS.md # Active/disabled integrations (created by onboarding)
@@ -1158,6 +1160,8 @@ COG-second-brain/
 │   └── booklets/          # URL bookmarks by category
 └── 06-templates/          # Document templates (incl. people profile)
 ```
+
+**`00-inbox/` has two roles.** It holds permanent config files (`MY-PROFILE.md`, `MY-INTERESTS.md`, `MY-INTEGRATIONS.md`, `WELCOME-TO-COG.md`) and unsorted captures (`braindump-*.md`, `url-*.md` with `status: "captured"`). A capture leaves the inbox within 7 days: file it with the decision tree in `RESOLVER.md`, or run `/dream`, which proposes the moves. Consolidation marks a capture `consolidated` and never moves it. `00-inbox/archive/` holds retired notes. Updates never touch the folder.
 
 ---
 

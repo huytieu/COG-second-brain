@@ -198,6 +198,8 @@ Save to appropriate location:
 - **Project-specific:** `04-projects/[project-slug]/resources/[title-slug]-YYYY-MM-DD.md`
 - **Mixed/Unclear:** `00-inbox/url-[title-slug]-YYYY-MM-DD.md`
 
+**Inbox filing step.** `00-inbox/` is the last resort. Before you save an Unclear note there, walk the decision tree in `RESOLVER.md` once more. If it names a folder, save the note to that folder instead. If it names none, save to `00-inbox/`, set `status: "captured"` in the frontmatter (in place of `unread`), and add one line under the title that says why the category is unclear. The exit rule in `RESOLVER.md` applies: you or `/dream` file the note within 7 days.
+
 ### 6. Tool/Resource Special Handling
 
 For tools and software, use enhanced template:
@@ -269,6 +271,7 @@ Summary:
 ### 8. Confirm Completion
 - Confirm file(s) created
 - Show user: "URL saved to [file path]"
+- If the note landed in `00-inbox/`, say so, give the reason, and say it stays there until it is filed (see `RESOLVER.md`, "Role of 00-inbox")
 - Show quick summary: title, category, key insight preview
 - Ask if they want to:
   - Add another URL

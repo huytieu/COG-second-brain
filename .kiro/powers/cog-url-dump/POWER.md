@@ -104,7 +104,7 @@ For tools and software, include:
 
 - **Standard:** `05-knowledge/booklets/[category-slug]/[title-slug]-YYYY-MM-DD.md`
 - **Project-specific:** `04-projects/[project-slug]/resources/[title-slug]-YYYY-MM-DD.md`
-- **Unclear:** `00-inbox/url-[title-slug]-YYYY-MM-DD.md`
+- **Unclear:** `00-inbox/url-[title-slug]-YYYY-MM-DD.md` (last resort: walk the decision tree in `RESOLVER.md` first, set `status: "captured"`, and add a one-line reason; file it within 7 days)
 
 ## Batch Processing
 

@@ -40,7 +40,7 @@ Generate:
 ### 5. Save
 **Standard** → `05-knowledge/booklets/[category]/[title-slug]-YYYY-MM-DD.md`
 **Project-specific** → `04-projects/[project-slug]/resources/[title-slug].md`
-**Unclear** → `00-inbox/[title-slug].md`
+**Unclear** → `00-inbox/[title-slug].md` (last resort: walk the decision tree in `RESOLVER.md` first, set `status: "captured"`, add a one-line reason, file within 7 days)
 
 File format:
 ```yaml

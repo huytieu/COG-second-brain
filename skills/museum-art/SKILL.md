@@ -23,7 +23,7 @@ description: Source authentic, high-res PUBLIC-DOMAIN artwork from museum open-a
 
 ## How to fetch in THIS environment
 - Use **WebFetch** to hit the JSON search endpoint, then WebFetch/download the returned image URL. These APIs are server-side reachable; no browser needed.
-- **Exception - Art Institute of Chicago images:** the JSON API (`api.artic.edu`) is fine, but the image host `www.artic.edu/iiif/...` 403s scripted/curl fetches via a Cloudflare bot challenge. Use the JSON metadata from AIC, but download the actual image through a real/headless browser (browser-harness) or prefer a different museum for the image bytes.
+- **Exception - Art Institute of Chicago images:** the JSON API (`api.artic.edu`) is fine, but the image host `www.artic.edu/iiif/...` 403s scripted/curl fetches via a Cloudflare bot challenge. Use the JSON metadata from AIC, but download the actual image through a real or headless browser or prefer a different museum for the image bytes.
 - Always **filter for public domain in the query AND spot-check the per-image license flag** before shipping (see Licensing).
 
 ## Freshness over caching (mandatory)

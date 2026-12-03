@@ -216,6 +216,8 @@ Save to appropriate location:
 - **Project:** `04-projects/[project-slug]/braindumps/braindump-YYYY-MM-DD-HHMM-<slug>.md`
 - **Mixed:** `00-inbox/braindump-YYYY-MM-DD-HHMM-<slug>.md`
 
+**Inbox filing step.** `00-inbox/` is the last resort. Before you save a Mixed note there, walk the decision tree in `RESOLVER.md` once more. If it names a folder, save the note to that folder instead. If it names none, save to `00-inbox/`, keep `status: "captured"`, and add one line under the title that says why the domain is unclear. The exit rule in `RESOLVER.md` applies: you or `/dream` file the note within 7 days.
+
 ### 5. Competitive Intelligence Extraction
 
 If competitive intelligence detected (mentions of companies/people from watchlist):
@@ -256,6 +258,7 @@ tags: ["#competitive", "#intelligence", "#[company-slug]"]
 ### 6. Confirm Completion
 - Confirm file was created
 - Show user: "Braindump saved to [file path]"
+- If the note landed in `00-inbox/`, say so, give the reason, and say it stays there until it is filed (see `RESOLVER.md`, "Role of 00-inbox")
 - Show quick summary of main themes identified
 - If competitive intel extracted, mention: "Also extracted competitive intelligence to [file path]"
 

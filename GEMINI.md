@@ -15,7 +15,7 @@ The notes can live outside this repository. Read `vault_path` from `cog.local.ya
 The folders below live under `vault_path`.
 
 ```
-00-inbox/          → Landing zone, profile files (MY-PROFILE.md, MY-INTERESTS.md, MY-INTEGRATIONS.md)
+00-inbox/          → Config files (MY-PROFILE.md, MY-INTERESTS.md, MY-INTEGRATIONS.md) and unsorted captures (see RESOLVER.md)
 01-daily/          → briefs/, checkins/
 02-personal/       → braindumps/
 03-professional/   → braindumps/, COMPETITIVE-WATCHLIST.md

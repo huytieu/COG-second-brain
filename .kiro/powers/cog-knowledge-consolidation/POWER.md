@@ -25,7 +25,7 @@ Vault paths (`00-inbox/` … `06-templates/`) resolve against `vault_path` in `c
 ### 1. Data Gathering
 
 Scan vault for unprocessed content:
-- Braindumps: `02-personal/`, `03-professional/`, `04-projects/*/`, `00-inbox/`
+- Braindumps: `02-personal/`, `03-professional/`, `04-projects/*/`, and `00-inbox/` captures (`braindump-*.md`, `url-*.md`) with `status: "captured"`
 - Daily briefs: `01-daily/briefs/`
 - Check-ins: `01-daily/checkins/`
 - Project documents: `04-projects/*/planning/`, `04-projects/*/resources/`
@@ -83,6 +83,7 @@ Synthesize patterns into actionable frameworks:
 
 - Mark processed braindumps: `status: "consolidated"`
 - Add consolidation reference: `consolidated_in: "[[consolidation-YYYY-MM-DD]]"`
+- Offer to move consolidated inbox captures to the folder `RESOLVER.md` names. Ask first. The default is to leave them in place.
 - Archive superseded content to `00-inbox/archive/`
 
 ## Framework Status Levels

@@ -163,7 +163,7 @@ COG-second-brain/              # This is your second brain folder
 │   ├── commands/              # 7 Gemini CLI commands (core workflows)
 │   └── skills/                # Detailed Gemini command playbooks
 ├── CLAUDE.md                  # Framework instructions (role packs, integrations)
-├── 00-inbox/                  # Profiles, interests, integrations (created by onboarding)
+├── 00-inbox/                  # Config files and unsorted captures (see RESOLVER.md)
 ├── 01-daily/                  # Daily briefs and check-ins
 │   ├── briefs/
 │   └── checkins/
@@ -180,6 +180,16 @@ COG-second-brain/              # This is your second brain folder
 │   └── timeline/
 └── 06-templates/              # Markdown templates (incl. people profile)
 ```
+
+### The 00-inbox Folder
+
+`00-inbox/` holds two kinds of file. [RESOLVER.md](RESOLVER.md) is the one place that defines the rules below.
+
+**Config files (permanent).** `MY-PROFILE.md`, `MY-INTERESTS.md`, `MY-INTEGRATIONS.md`, and `WELCOME-TO-COG.md`. Onboarding creates them and skills read them. They stay in the folder.
+
+**Unsorted captures (transient).** A braindump or saved URL that fits no domain lands here as `braindump-*.md` or `url-*.md` with `status: "captured"` in its frontmatter. A capture should leave the inbox within 7 days. Walk the decision tree in `RESOLVER.md` by hand, or run `/dream`, which proposes each move and asks before it applies one. `/knowledge-consolidation` reads captured notes and sets `status: "consolidated"`. It never moves a file.
+
+`00-inbox/archive/` holds notes that a newer note superseded and notes you retired. COG creates it on first use. Updates never touch `00-inbox/`.
 
 ## Optional: Advanced Configuration
 
@@ -271,6 +281,16 @@ Open `00-inbox/MY-INTERESTS.md` and edit the topics and sources.
 
 **Option 2: Re-run onboarding**
 In Claude Code, ask: "Run onboarding" and select "Update interests"
+
+### Choosing a Web Search Provider
+
+`/auto-research` and the research worker use the built-in `WebSearch` and `WebFetch` tools by default. To use a different search provider, register its search and fetch tools in your agent host. Then list it under **Active** in `00-inbox/MY-INTEGRATIONS.md` with one line:
+
+```markdown
+- **Web search (MCP)**: <your provider's search and fetch tool names>
+```
+
+COG sends only your research question to the provider, asks once per session before the first query, and keeps the source URL and an excerpt for every finding. COG ships no setup for any one provider.
 
 ### Adding Projects
 

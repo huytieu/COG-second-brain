@@ -14,6 +14,7 @@ Gather all unprocessed content since last consolidation:
 - `02-personal/braindumps/`
 - `03-professional/braindumps/`
 - `04-projects/*/braindumps/`
+- `00-inbox/braindump-*.md` and `00-inbox/url-*.md` with `status: "captured"`
 - `01-daily/briefs/`
 - `01-daily/checkins/`
 
@@ -48,4 +49,4 @@ tags: ["#framework", "#knowledge"]
 **Report** → `05-knowledge/consolidated/consolidation-YYYY-MM-DD.md`
 
 ### 5. Mark Processed
-Add `consolidated: YYYY-MM-DD` to frontmatter of processed braindumps.
+Add `consolidated: YYYY-MM-DD` to frontmatter of processed braindumps. Offer to move consolidated inbox captures to the folder `RESOLVER.md` names. Ask first. The default is to leave them in place.

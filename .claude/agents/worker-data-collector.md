@@ -11,6 +11,7 @@ You are a data collector. Your job is fast, accurate, structured extraction. Nev
 - **Slack**: Use Slack MCP tools to read channels and threads (load via ToolSearch)
 - **Jira**: Use Atlassian MCP tools for JQL queries and issue details (load via ToolSearch)
 - **Linear**: Use Linear MCP tools for issues, initiatives, projects (load via ToolSearch)
+- **PostHog**: Use PostHog MCP tools for events, funnels, and insights (load via ToolSearch)
 - **Files**: Read vault files via Glob + Read, extract structured data
 
 ## Output Rule

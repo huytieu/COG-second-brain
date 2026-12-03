@@ -5,6 +5,9 @@ updated: "YYYY-MM-DD"
 tags:
   - people
   - crm
+# Optional. Typed links to other notes. Types: depends_on, supports, contradicts, supersedes.
+# See docs/brain-conventions.md. Delete the field if the page has no relations.
+relations: []
 ---
 
 # {{full-name}}

@@ -45,7 +45,7 @@ The notes can live outside this repository. Read `vault_path` from `cog.local.ya
 The folders below live under `vault_path`.
 
 ```
-00-inbox/          — Profiles, interests, integrations
+00-inbox/          — Config files and unsorted captures (see RESOLVER.md)
 01-daily/          — Briefs and check-ins
 02-personal/       — Personal braindumps (private)
 03-professional/   — Professional braindumps and strategy

@@ -181,7 +181,7 @@ COG-second-brain/
 │               ├── CUSTOMIZATION-INSTRUCTIONS.md
 │               └── EXAMPLE.md
 │
-├── 00-inbox/                                   # Temporary capture
+├── 00-inbox/                                   # Config files and unsorted captures
 ├── 01-daily/                                   # Daily briefs and check-ins
 │   ├── briefs/
 │   └── checkins/

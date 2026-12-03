@@ -339,7 +339,7 @@
       ".gemini/skills": "Detailed Gemini command playbooks",
       "AGENTS.md": "Universal command surface for Codex and other agents",
       "cog.local.yaml": "Local, Git-ignored settings; vault_path moves the numbered note folders outside the repository",
-      "00-inbox": "Temporary processing area with profile and interests files",
+      "00-inbox": "Config files and unsorted captures (see RESOLVER.md)",
       "01-daily": "Daily briefs and check-ins",
       "02-personal": "Personal domain (strict privacy)",
       "03-professional": "Professional domain with competitive watchlist",
