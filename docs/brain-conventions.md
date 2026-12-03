@@ -6,7 +6,7 @@ Most of these rules adapt ideas from [garrytan/gbrain](https://github.com/garryt
 
 ## Two-Zone Pages
 
-Every entity page and every durable knowledge note has two zones.
+Every entity page has two zones. Other durable notes, such as consolidation frameworks and patterns, follow the layout of their skill template. Add the two zones to such a note when it collects dated evidence over time.
 
 - **Summary zone (top).** The current best understanding. You rewrite it when evidence changes.
 - **Timeline zone (bottom).** Dated evidence. You only add to it. You never edit or delete an existing line.
@@ -29,7 +29,7 @@ Rules:
 2. Add new entries directly under the `## Timeline` heading, newest first. If today's date heading exists, add a bullet under it.
 3. Fix a wrong timeline entry with a new dated entry that says what changed. Do not edit the old line.
 4. Every claim in the summary zone traces to at least one timeline entry or one cited source.
-5. Profiles made before this convention have a `## Timeline` heading and no marker. Tools treat that heading as the marker. Add the marker line the next time you touch the page.
+5. Profiles made before this convention have a `## Timeline` heading and no marker. Tools treat that heading as the marker. Add the marker line the next time you touch the page. `/dream` adds it when it creates a timeline section.
 
 The people profile template in `06-templates/people-profile-template.md` already follows this layout.
 
@@ -134,15 +134,24 @@ relations:
 | `depends_on` | This note's claims rely on the target. | Review this note when the target changes or is superseded. |
 | `supports` | This note adds evidence for the target. | Count supporting notes when you judge a pattern. |
 | `contradicts` | This note disagrees with the target. | The pair stays open until a resolution note or a `supersedes` exists. |
-| `supersedes` | This note replaces the target. | The target moves to `00-inbox/archive/` with a line naming this note. |
+| `supersedes` | This note replaces the target. | The target moves to `00-inbox/archive/` with a line naming this note. The relations check accepts the original link once the archived copy exists. |
 
 Rules:
 
 - `target` is a wikilink to a note that exists. A dangling target is a finding.
 - Store each relation on one side only. A script computes the inbound view.
 - Use only these four types. Any other kind of link stays a wikilink in the body.
+- When you archive a superseded note, keep its file name. The archive name `<name>-archived-YYYY-MM-DD.md` is accepted for the original link `[[<name>]]`. You may also retarget the link to the archive path.
 - Do not rewrite the target note. Record the relation on the newer or more specific note.
 - Error tracking uses `supersedes`. A correction note supersedes the wrong note, and a check lists anything that still depends on the wrong note.
+
+Issue [#42](https://github.com/huytieu/COG-second-brain/issues/42) proposed five types: extension, aggregation, subset, contradiction, and deprecation. This vocabulary has four, and the mapping is:
+
+- Contradiction is `contradicts`, and deprecation is `supersedes`.
+- Extension and subset are `depends_on`. The extending or narrower note relies on the broader one, so the same review rule applies: re-read it when the target changes.
+- Aggregation is a list of wikilinks in the body of the summarizing note. The linked notes then show it as an inbound link, and no frontmatter entry is needed.
+
+A type earns a place only when a check or a review step reads it. The four types above each have one. The proposed `extends`, `aggregates`, and `subset-of` types would have had no check that differs from `depends_on` or a plain link.
 
 The monthly consolidation pass reads `relations:` and reports dangling targets, open contradictions, and superseded notes still outside the archive. It reports and never rewrites. `scripts/brain-lint.py relations` checks the type and the target of each entry.
 
@@ -164,7 +173,7 @@ unverified_claims:
   - "The vendor quoted 40 percent savings (quote not found in 2026-11-02-call)"
 ```
 
-`scripts/brain-lint.py quotes` lists quotes that fail the check and counts the ones already listed. With `--fix` it appends failing quotes to this list. A person clears an item by finding the source or deleting the sentence.
+`scripts/brain-lint.py quotes` lists quotes that fail the check and counts the ones already listed. A quote is a double-quoted span, a backticked span, or a Markdown blockquote line (`> text`). With `--fix` it appends failing quotes to this list. A person clears an item by finding the source or deleting the sentence.
 
 ## Protection of Confirmed Lines
 

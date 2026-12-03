@@ -637,6 +637,18 @@ vault_root() {
   printf '%s\n' "${value:-.}"
 }
 
+# True when any component of a relative path is a symlink.
+path_crosses_symlink() {
+  local file="$1" current="" component
+  local -a components
+  IFS='/' read -r -a components <<< "$file"
+  for component in "${components[@]}"; do
+    current="${current:+$current/}$component"
+    [[ -L "$current" ]] && return 0
+  done
+  return 1
+}
+
 # Copy one vault seed file from upstream into the external vault.
 seed_vault_file() {
   local vault="$1" file="$2"
@@ -768,7 +780,17 @@ main() {
   local vault files=("${FRAMEWORK_FILES[@]}") seeds=()
   vault=$(vault_root)
   if [[ "$vault" == "." ]]; then
-    files+=("${VAULT_SEED_FILES[@]}")
+    # A seed path that crosses a symlink (a linked 05-knowledge or 06-templates)
+    # is skipped with a warning. The framework path guard never sees seed files,
+    # so a linked vault folder cannot abort the run.
+    local seed
+    for seed in "${VAULT_SEED_FILES[@]}"; do
+      if path_crosses_symlink "$seed"; then
+        warn "Skipping ${seed}: its path crosses a symlink. Set vault_path in ${LOCAL_CONFIG} to update vault templates."
+      else
+        files+=("$seed")
+      fi
+    done
   else
     # printf keeps backslashes in a Windows path from being read as escapes.
     printf '%b  Vault: %b%s%b (from %s)\n' "${CYAN}ℹ${RESET}" "${BOLD}" "$vault" "${RESET}" "$LOCAL_CONFIG"

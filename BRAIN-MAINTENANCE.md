@@ -19,19 +19,19 @@ Run once a week, about 20 minutes.
 
 1. **Measure.**
    ```bash
-   python3 scripts/brain-lint.py --vault . > /tmp/brain-lint-before.json
+   python3 scripts/brain-lint.py > /tmp/brain-lint-before.json    # run from the repository root
    ```
 2. **Run `/dream`.** It files aged inbox captures, adds missing back-links, and proposes fixes for the rest. Read its report before you accept anything it only proposes.
 3. **Check the inbox by hand.** For each file `/dream` could not place, apply the decision tree in `RESOLVER.md`. If the answer is still unclear, add a one-line reason at the top of the file.
 4. **Spot-check citations.** Open 5 recently changed notes in `05-knowledge/**`. Add a citation to each factual line that has none, or remove the line if you cannot source it.
-5. **Clear unverified claims.** Run `python3 scripts/brain-lint.py quotes --vault .`. Open each note it lists. Find the source for each item in `unverified_claims:`, or delete the sentence.
+5. **Clear unverified claims.** Run `python3 scripts/brain-lint.py quotes`. Open each note it lists. Find the source for each item in `unverified_claims:`, or delete the sentence.
 6. **Review open threads.** For each "Open Threads" item older than 14 days, resolve it or carry it forward with a dated reason.
 7. **Measure again.**
    ```bash
-   python3 scripts/brain-lint.py --vault . > /tmp/brain-lint-after.json
+   python3 scripts/brain-lint.py > /tmp/brain-lint-after.json
    ```
    Compare the two files. Every metric should stay equal or fall.
-8. **Write the note.** Save a short summary to `05-knowledge/timeline/maintenance-YYYY-WW.md`: the before and after numbers, what changed, and what you left open and why.
+8. **Write the note.** Save a short summary to `01-daily/maintenance/maintenance-YYYY-WW.md`: the before and after numbers, what changed, and what you left open and why. These notes are dated operating records. They live under `01-daily/` so the orphan and stale checks skip them.
 
 ## Monthly Pass
 
@@ -48,7 +48,7 @@ Run once a month, about an hour.
    - Each `relations:` entry has a real target. Every `contradicts` pair has a resolution or a `supersedes`. `/knowledge-consolidation` reports these in its "Relation findings" section.
 5. **Check confirmed lines.** Run `git diff` over the month and look for removed lines that contain `[Source: user`. Restore any line the user did not approve for removal.
 6. **Check relationships.** Open people pages with an `Ended:` line or an `until` date. Confirm that no summary line still lists the old role as current.
-7. **Write the monthly summary** to `05-knowledge/consolidated/healthcheck-YYYY-MM.md`. Include the six metrics from `BRAIN-HEALTHCHECK.md`, the change since last month, and the three notes that need the most work.
+7. **Write the monthly summary** to `01-daily/maintenance/healthcheck-YYYY-MM.md`. Include the six metrics from `BRAIN-HEALTHCHECK.md`, the change since last month, and the three notes that need the most work.
 
 ## When a Metric Will Not Fall
 

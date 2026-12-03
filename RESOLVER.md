@@ -34,7 +34,7 @@ Step 4 comes before step 5 on purpose. A note about one project is a project not
 | Folder | Holds | Typical subfolders |
 |---|---|---|
 | `00-inbox/` | Profile and config files, unsorted captures, `archive/` | `archive/` |
-| `01-daily/` | Dated operating notes | `briefs/`, `checkins/`, `journal/` |
+| `01-daily/` | Dated operating notes | `briefs/`, `checkins/`, `journal/`, `maintenance/` |
 | `02-personal/` | Private life notes | `braindumps/`, `meetings/` |
 | `03-professional/` | Work notes with no single project | `braindumps/`, `meetings/` |
 | `04-projects/<slug>/` | Everything centered on one initiative | `braindumps/`, `meetings/`, `research/` |
@@ -98,7 +98,7 @@ Before you create any page, run the exact-match check in `docs/brain-conventions
 1. **Profile and config files.** `MY-PROFILE.md`, `MY-INTERESTS.md`, and `MY-INTEGRATIONS.md` stay here for good. They are exempt from the age rule.
 2. **Unsorted captures.** Anything you could not file at capture time sits here until you or the maintenance pass files it.
 
-The exit rule: the maintenance pass files every unsorted capture within 7 days. It applies the decision tree above and moves the note. If the tree still gives no answer, the note stays in `00-inbox/` with a one-line reason at the top. A note with a reason still counts as aged after 7 days and shows up in the healthcheck.
+The exit rule: 7 days is the target for an unsorted capture, and the healthcheck flags any capture older than that. The maintenance pass applies the decision tree above and proposes the move. It moves the note only after your yes, so a declined capture stays in the inbox. If the tree still gives no answer, the note stays in `00-inbox/` with a one-line reason at the top. A note with a reason still counts as aged after 7 days and shows up in the healthcheck.
 
 `00-inbox/archive/` holds notes that a newer note superseded or that you retired. Notes in `archive/` are exempt from the age rule. Archive a note by moving it, never by deleting it, and add a line saying why and what replaced it.
 

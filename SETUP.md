@@ -187,7 +187,7 @@ COG-second-brain/              # This is your second brain folder
 
 **Config files (permanent).** `MY-PROFILE.md`, `MY-INTERESTS.md`, `MY-INTEGRATIONS.md`, and `WELCOME-TO-COG.md`. Onboarding creates them and skills read them. They stay in the folder.
 
-**Unsorted captures (transient).** A braindump or saved URL that fits no domain lands here as `braindump-*.md` or `url-*.md` with `status: "captured"` in its frontmatter. A capture should leave the inbox within 7 days. Walk the decision tree in `RESOLVER.md` by hand, or run `/dream`, which proposes each move and asks before it applies one. `/knowledge-consolidation` reads captured notes and sets `status: "consolidated"`. It never moves a file.
+**Unsorted captures (transient).** A braindump or saved URL that fits no domain lands here as `braindump-*.md` or `url-*.md` with `status: "captured"` in its frontmatter. A capture should leave the inbox within 7 days. Walk the decision tree in `RESOLVER.md` by hand, or run `/dream`, which proposes each move and asks before it applies one. `/knowledge-consolidation` reads captured notes and sets `status: "consolidated"`. It moves a file only after your yes. A capture you decline to move stays, and the healthcheck keeps listing it.
 
 `00-inbox/archive/` holds notes that a newer note superseded and notes you retired. COG creates it on first use. Updates never touch `00-inbox/`.
 

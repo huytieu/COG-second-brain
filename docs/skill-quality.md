@@ -15,6 +15,8 @@ A skill stays in the catalog when it has all four of these:
 
 A step inside a skill follows the same test. If you remove it and the done-means score does not change, remove it.
 
+Skills added in 3.18.0 do not meet item 4 yet. None has an `eval-log.md` or a recorded bare-prompt comparison, and their `triggers-eval.md` files are unrun. Treat them as on probation: record the first comparison and the first trigger run before the next release, and cut a skill that loses.
+
 Two exceptions. A guard that prevents harm (a slop gate, a delete confirmation) stays on its stated reason, and its comparison is optional. A skill with a deterministic script behind it still needs a goal and a done-means list.
 
 ## Testing against a bare prompt

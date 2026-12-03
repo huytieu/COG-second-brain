@@ -10,12 +10,12 @@ An agent loads these at session start. Rows are sorted by estimated tokens, high
 
 | Item | Kind | Tokens |
 | --- | --- | ---: |
-| AGENTS.md | instruction file | 16,548 |
+| AGENTS.md | instruction file | 16,550 |
 | CLAUDE.md | instruction file | 5,050 |
 | Skill catalog (49 names and descriptions) | frontmatter | 3,451 |
 | .cursorrules | instruction file | 1,003 |
 | GEMINI.md | instruction file | 667 |
-| **Total** | | **26,719** |
+| **Total** | | **26,721** |
 
 ## Skills
 
@@ -32,44 +32,44 @@ Frontmatter is the name plus description, loaded every session. Body is the SKIL
 | social-media-kit | 78 | 3,911 | 3,989 | 3 | 4,778 |
 | url-dump | 29 | 3,678 | 3,707 | 0 | 0 |
 | comprehensive-analysis | 32 | 3,594 | 3,626 | 0 | 0 |
+| auto-research | 44 | 3,482 | 3,526 | 0 | 0 |
 | weekly-checkin | 22 | 3,415 | 3,437 | 0 | 0 |
-| auto-research | 44 | 3,396 | 3,440 | 0 | 0 |
-| knowledge-consolidation | 24 | 3,344 | 3,368 | 1 | 3,267 |
+| knowledge-consolidation | 24 | 3,405 | 3,429 | 1 | 3,267 |
 | ultragoal | 102 | 3,284 | 3,386 | 0 | 0 |
 | braindump | 30 | 3,249 | 3,279 | 0 | 0 |
 | update-knowledge-base | 33 | 2,684 | 2,717 | 0 | 0 |
+| dream | 58 | 2,592 | 2,650 | 1 | 226 |
 | release-video | 114 | 2,545 | 2,659 | 11 | 8,491 |
 | museum-art | 100 | 2,508 | 2,608 | 9 | 17,221 |
 | generate-release-notes | 35 | 2,452 | 2,487 | 0 | 0 |
-| dream | 58 | 2,408 | 2,466 | 1 | 226 |
 | feature-doc | 121 | 2,305 | 2,426 | 4 | 8,002 |
 | generate-prd | 29 | 2,295 | 2,324 | 0 | 0 |
 | editorial-illustrations | 197 | 2,289 | 2,486 | 4 | 9,238 |
 | meeting-transcript | 37 | 2,217 | 2,254 | 0 | 0 |
+| lizard | 57 | 2,181 | 2,238 | 2 | 633 |
+| digest | 49 | 2,148 | 2,197 | 3 | 2,387 |
 | export-open-issues | 28 | 2,116 | 2,144 | 0 | 0 |
-| lizard | 57 | 2,033 | 2,090 | 2 | 633 |
-| digest | 49 | 1,977 | 2,026 | 3 | 2,387 |
 | blog-publish | 77 | 1,965 | 2,042 | 0 | 0 |
 | create-user-story | 30 | 1,908 | 1,938 | 0 | 0 |
 | release-comms | 102 | 1,885 | 1,987 | 0 | 0 |
 | publish-to-confluence | 29 | 1,883 | 1,912 | 0 | 0 |
-| best-of-n | 56 | 1,834 | 1,890 | 3 | 5,079 |
+| best-of-n | 56 | 1,832 | 1,888 | 3 | 5,079 |
 | context-audit | 88 | 1,830 | 1,918 | 1 | 245 |
 | youtube-video-kit | 83 | 1,823 | 1,906 | 2 | 2,612 |
 | scout | 24 | 1,767 | 1,791 | 0 | 0 |
 | data-forms | 151 | 1,588 | 1,739 | 1 | 5,837 |
 | vector-cover | 119 | 1,539 | 1,658 | 1 | 308 |
 | slop-gate | 105 | 1,528 | 1,633 | 2 | 5,441 |
-| skillify | 76 | 1,519 | 1,595 | 3 | 609 |
+| skillify | 76 | 1,519 | 1,595 | 3 | 630 |
 | content-factory | 61 | 1,471 | 1,532 | 0 | 0 |
 | closed-loop | 97 | 1,453 | 1,550 | 1 | 354 |
+| update-cog | 30 | 1,450 | 1,480 | 0 | 0 |
 | terminal-replica | 90 | 1,444 | 1,534 | 0 | 0 |
 | loop-engineering | 74 | 1,423 | 1,497 | 0 | 0 |
-| update-cog | 30 | 1,288 | 1,318 | 0 | 0 |
 | review-cockpit | 147 | 1,272 | 1,419 | 1 | 168 |
 | daily-journal | 119 | 1,149 | 1,268 | 0 | 0 |
 | memory-hygiene | 58 | 1,140 | 1,198 | 0 | 0 |
 | voice-baseline | 99 | 851 | 950 | 1 | 2,003 |
 | harvest | 62 | 558 | 620 | 0 | 0 |
 | retro | 53 | 509 | 562 | 1 | 216 |
-| **Total (49 skills)** | **3,451** | **144,925** | | | |
+| **Total (49 skills)** | **3,451** | **145,735** | | | |

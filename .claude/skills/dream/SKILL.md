@@ -22,9 +22,10 @@ The cycle follows the nightly "dream" idea in [garrytan/gbrain](https://github.c
 ## Pre-Flight Check
 
 1. Run `date '+%Y-%m-%d %H:%M'` with Bash. Use that value for every timestamp. Never guess the time.
-2. Check that `scripts/brain-lint.py` exists. If it does not, tell the user, skip phases 1, 3, 6 and 7, and run the rest.
-3. Read `00-inbox/MY-PROFILE.md` for `agent_mode`. In `agent_mode: team`, phases 4 and 5 may delegate scanning to sub-agents. In `solo` mode, do everything directly.
-4. Find the latest `01-daily/*-dream.md`. Read its frontmatter for `dream_run_at` and `mode`. No file means this is the first run.
+2. Check that `scripts/brain-lint.py` exists. If it does not, tell the user, skip phases 1, 3, 6 and 7, and run the rest. In phase 2, list the captures by hand: files in `00-inbox/` that are not `MY-*.md` and not under `archive/`.
+3. The script finds the vault from `vault_path` in `cog.local.yaml` (CLAUDE.md, Vault Location) and uses the current folder when that file is absent. Run every command below from the repository root. To lint another vault, add `--vault "<absolute vault path>"`.
+4. Read `00-inbox/MY-PROFILE.md` for `agent_mode`. In `agent_mode: team`, phases 4 and 5 may delegate scanning to sub-agents. In `solo` mode, do everything directly.
+5. Find the latest `01-daily/*-dream.md`. Read its frontmatter for `dream_run_at` and `mode`. No file means this is the first run.
 
 ## Modes
 
@@ -52,7 +53,7 @@ Run the phases in this order. Each phase names why it sits there.
 Run:
 
 ```bash
-python3 scripts/brain-lint.py summary --vault .
+python3 scripts/brain-lint.py summary
 ```
 
 Copy the metrics into the morning note. Do not edit anything in this phase. If `failed_checks` is empty and the inbox has no captured notes, say so and end the run early with no morning note.
@@ -62,7 +63,7 @@ Copy the metrics into the morning note. Do not edit anything in this phase. If `
 1. List candidates: `python3 scripts/brain-lint.py inbox-age --inbox-days 0 --json`. Config files (`MY-*.md`) and `00-inbox/archive/` never appear.
 2. Triage each candidate cheaply. Read only the frontmatter, the headings and the first 15 lines. Pick a target folder using `RESOLVER.md` at the vault root. If `RESOLVER.md` is missing, skip this phase and note it.
 3. A note that has no clear target stays in the inbox. Say why in one line.
-4. Before a move, search the vault for Markdown links to the old path. If any exist, do not move the note. List it as "blocked by links".
+4. Before a move, search the vault for wikilinks and Markdown links to the old path. If any exist, do not move the note. List it as "blocked by links".
 5. Propose mode: list each move. Apply mode: move the file, then set `status: "filed"` and `filed_to` in its frontmatter.
 
 Never delete an inbox note. A move is the only change this phase makes to a capture.
@@ -70,11 +71,12 @@ Never delete an inbox note. A move is the only change this phase makes to a capt
 ### 3. Back-links
 
 1. Run `python3 scripts/brain-lint.py backlinks --json`.
-2. Each finding carries `suggested_line`. Replace `<context>` with a few words taken from the note.
-3. Append the line to the entity page, under its timeline, in date order. Never rewrite existing timeline lines.
-4. If the entity page has no timeline section, add `## Timeline` at the end of the page first.
+2. Skip a finding when the note names the entity but adds no fact, such as one name in an attendee list. List it under "Watching" in the morning note.
+3. Each remaining finding carries `suggested_line` and `suggested_date`. Replace `<context>` with a few words taken from the note.
+4. Add the line under the page's `## Timeline` heading, beneath a `### <suggested_date>` heading, newest first. Create the date heading when it is missing. Never rewrite existing timeline lines.
+5. If the entity page has no timeline section, add a `<!-- timeline -->` marker line and a `## Timeline (Append-Only)` heading at the end of the page first.
 
-Format: `- **YYYY-MM-DD** | Referenced in [[path/to/note]]: context. [Source: [[path/to/note]] | YYYY-MM-DD | confidence: medium]`
+Format: `- Referenced in [[path/to/note]]: context. [Source: [[path/to/note]] | YYYY-MM-DD | confidence: medium]`
 
 ### 4. Consolidate
 
@@ -97,14 +99,14 @@ A pattern note goes to `05-knowledge/patterns/pattern-<name>.md`. It lists every
 Run for every note written or changed in phases 2 to 5, one `--only` per note:
 
 ```bash
-python3 scripts/brain-lint.py quotes --vault . --json --only 05-knowledge/patterns/pattern-example.md
+python3 scripts/brain-lint.py quotes --json --only 05-knowledge/patterns/pattern-example.md
 ```
 
 Each new note needs a `sources:` list of vault paths, or the check has nothing to compare against. Add `--fix` in apply mode. A failing quote moves to the `unverified_claims` frontmatter list. The body is not changed. List each failing quote in the morning note with its id.
 
 ### 7. Orphans report
 
-Run `python3 scripts/brain-lint.py orphans --vault . --json`. Report only. Group the findings by folder and add one suggested link target for each orphan when an obvious one exists. Do not edit the notes.
+Run `python3 scripts/brain-lint.py orphans --json`. Report only. Group the findings by folder and add one suggested link target for each orphan when an obvious one exists. Do not edit the notes.
 
 ### 8. Morning note
 
@@ -132,7 +134,7 @@ changes: 7
 | D-3f9a2c | back-links | add timeline line | 05-knowledge/people/jane-doe.md | applied |
 
 ## Undo data
-- D-3f9a2c: remove the line `- **2026-12-01** | Referenced in [[01-daily/meetings/kickoff]]: plan. [Source: ...]` from the target.
+- D-3f9a2c: remove the line `- Referenced in [[03-professional/meetings/2026-12-01-kickoff]]: plan. [Source: ...]` from the target, and the `### 2026-12-01` heading when that line was its only entry.
 
 ## Watching
 (pattern near misses, blocked moves, skipped phases with the reason)
@@ -177,7 +179,7 @@ Before any change, search the existing dream notes for its id. Skip the change i
 Nothing runs on a schedule until the user adds it. To run `/dream` nightly with cron, add this line with `crontab -e`:
 
 ```
-30 2 * * * cd /path/to/vault && claude -p "/dream" --allowedTools "Read,Write,Edit,Bash" >> /path/to/dream.log 2>&1
+30 2 * * * cd /path/to/repository && claude -p "/dream" --allowedTools "Read,Write,Edit,Bash" >> /path/to/dream.log 2>&1
 ```
 
 Use a narrower `--allowedTools` list if the vault holds anything sensitive. On macOS, cron needs Full Disk Access, and a launchd job that runs the same command works as well. Scheduled runs stay in propose mode until the user has approved a first run by hand. Each morning the user reads the dream note, answers with keep or undo, and the next night's run uses those answers.

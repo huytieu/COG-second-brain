@@ -305,6 +305,26 @@ def render_json(bill: dict) -> str:
 # ------------------------------------------------------------------- check
 
 
+BUDGET_FILE = os.path.join("scripts", "context-budget.txt")
+
+
+def read_budget_file(root):
+    """Return (max_always, max_skill) from scripts/context-budget.txt, or (None, None).
+
+    The file has lines like `max-always 29400`.
+    """
+    path = os.path.join(root, BUDGET_FILE)
+    if not os.path.isfile(path):
+        return None, None
+    found = {}
+    with open(path, "r", encoding="utf-8", errors="replace") as handle:
+        for line in handle:
+            parts = line.split()
+            if len(parts) == 2 and parts[0] in ("max-always", "max-skill") and parts[1].isdigit():
+                found[parts[0]] = int(parts[1])
+    return found.get("max-always"), found.get("max-skill")
+
+
 def run_check(bill: dict, max_always, max_skill):
     """Return (ok, message_lines)."""
     messages = []
@@ -388,7 +408,8 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--write", metavar="PATH", default=None,
                         help="write the markdown table to PATH with a generated-file header")
     parser.add_argument("--check", action="store_true",
-                        help="exit 1 when a budget is exceeded; needs --max-always or --max-skill")
+                        help="exit 1 when a budget is exceeded; uses --max-always and --max-skill, "
+                             "or scripts/context-budget.txt when neither is given")
     parser.add_argument("--max-always", type=int, default=None, metavar="N",
                         help="most tokens the always-loaded layer may use")
     parser.add_argument("--max-skill", type=int, default=None, metavar="N",
@@ -403,7 +424,10 @@ def main(argv=None) -> int:
     if not os.path.isdir(root):
         parser.error("root is not a directory: %s" % root)
     if args.check and args.max_always is None and args.max_skill is None:
-        parser.error("--check needs --max-always, --max-skill, or both")
+        args.max_always, args.max_skill = read_budget_file(root)
+        if args.max_always is None and args.max_skill is None:
+            parser.error("--check needs --max-always, --max-skill, or both "
+                         "(or a %s file under the root)" % BUDGET_FILE.replace(os.sep, "/"))
     for name, value in (("--max-always", args.max_always), ("--max-skill", args.max_skill)):
         if value is not None and value < 0:
             parser.error("%s must not be negative" % name)

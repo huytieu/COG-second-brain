@@ -351,7 +351,7 @@ The always-loaded cost of COG is measured and published in [docs/context-bill.md
 
 <details><summary><strong>Why not just use Notion / Roam / Obsidian alone?</strong></summary>
 
-COG adds self-evolving intelligence on top. It doesn't just store - it learns, analyzes, and synthesizes insights automatically.
+COG adds self-evolving intelligence on top. Its skills analyze your notes and synthesize insights when you run them.
 </details>
 
 <details><summary><strong>How much does it cost?</strong></summary>
@@ -415,4 +415,4 @@ Built with [Claude Code](https://claude.ai/code), [Cursor](https://cursor.com/),
 
 ---
 
-**TL;DR:** Clone, run onboarding, braindump daily. COG evolves with you - just `.md` files, any AI agent, zero maintenance.
+**TL;DR:** Clone, run onboarding, braindump daily. COG evolves with you. It is just `.md` files and any AI agent, plus a short weekly upkeep pass (`BRAIN-MAINTENANCE.md`).

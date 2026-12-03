@@ -224,6 +224,17 @@ class CliTests(VaultCase):
         self.assertEqual(code, 2)
         self.assertIn("--max-always", err)
 
+    def test_check_reads_the_budget_file_by_default(self):
+        os.makedirs(os.path.join(self.root, "scripts"))
+        with open(os.path.join(self.root, "scripts", "context-budget.txt"), "w", encoding="utf-8") as handle:
+            handle.write("# comment\nmax-always 300\nmax-skill 5000\n")
+        code, out, _ = run(["--root", self.root, "--check"])
+        self.assertEqual(code, 1)
+        self.assertIn("OVER BUDGET always-loaded", out)
+        # An explicit flag wins over the file.
+        code, _, _ = run(["--root", self.root, "--check", "--max-always", "100000", "--max-skill", "100000"])
+        self.assertEqual(code, 0)
+
     def test_negative_limit_rejected(self):
         code, _, _ = run(["--root", self.root, "--check", "--max-skill", "-1"])
         self.assertEqual(code, 2)

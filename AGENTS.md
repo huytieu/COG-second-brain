@@ -48,7 +48,7 @@ The notes can live outside this repository. Read `vault_path` from `cog.local.ya
 4. Asks about agent mode preference (solo vs team) during confirmation
 5. Confirms extracted info before creating files
 6. Matches role to a role pack (`.claude/roles/*.md`) for personalized skill and integration recommendations
-7. Discovers integrations — presents role-specific recommendations, asks which tools the user already uses
+7. Discovers integrations - presents role-specific recommendations, asks which tools the user already uses
 8. Creates `00-inbox/MY-PROFILE.md` with role_pack, agent_mode, and preferences
 9. Creates `00-inbox/MY-INTERESTS.md` with topics for daily briefs
 10. Creates `00-inbox/MY-INTEGRATIONS.md` with active/disabled integrations
@@ -259,7 +259,7 @@ The notes can live outside this repository. Read `vault_path` from `cog.local.ya
 
 ### /team-brief
 
-**Description:** Generate a daily team intelligence brief by cross-referencing Linear, Slack, GitHub, PostHog, meetings, and braindumps — then sync the resulting intelligence back into Linear.
+**Description:** Generate a daily team intelligence brief by cross-referencing Linear, Slack, GitHub, PostHog, meetings, and braindumps - then sync the resulting intelligence back into Linear.
 
 **Triggers:**
 - `/team-brief`
@@ -331,7 +331,7 @@ The notes can live outside this repository. Read `vault_path` from `cog.local.ya
 
 ### /scout
 
-**Description:** Evaluate URLs and tools — check vault coverage, assess relevance, recommend save or skip.
+**Description:** Evaluate URLs and tools - check vault coverage, assess relevance, recommend save or skip.
 
 **Triggers:**
 - `/scout`
@@ -345,7 +345,7 @@ The notes can live outside this repository. Read `vault_path` from `cog.local.ya
 **What it does:**
 1. Accepts URL(s) or tool name(s)
 2. Searches the entire vault for existing coverage (duplicates, mentions)
-3. If new — fetches content, detects type (tool, article, repo, research, news, reference)
+3. If new - fetches content, detects type (tool, article, repo, research, news, reference)
 4. Assesses relevance against your profile (projects, role, tech stack) and interests
 5. Recommends **Save** (hands off to `/url-dump` with pre-filled category) or **Skip** (explains why)
 6. Supports batch mode (multiple URLs in one invocation)
@@ -564,11 +564,11 @@ The notes can live outside this repository. Read `vault_path` from `cog.local.ya
 **Purpose:** Act as the user's autonomous content creator with zero duplicates, hard per-night volume caps, and verification before anything counts as published. An empty run is a valid run; a low-quality post is not.
 
 **What it does:**
-1. SCOUT — web-search + watchlist fetch for last-24h announcements (timeboxed ~20 min)
-2. TRIAGE — score candidates on trend momentum, beat fit, and unique angle; produce at ≥11/15, park 8-10, ignore <8; dedup against the ledger
-3. PRODUCE — format ladder decided by substance: short post by default, blog only with ≥3 original things or a real PoC, short video only if demo-able
-4. PUBLISH — environment gate, then post-condition check: screenshot/curl the live artifact before recording it as published
-5. LEDGER + LOG — append to `04-projects/content-factory/ledger.md` and the tonight file, even for empty runs
+1. SCOUT: web-search + watchlist fetch for last-24h announcements (timeboxed ~20 min)
+2. TRIAGE: score candidates on trend momentum, beat fit, and unique angle; produce at ≥11/15, park 8-10, ignore <8; dedup against the ledger
+3. PRODUCE: format ladder decided by substance: short post by default, blog only with ≥3 original things or a real PoC, short video only if demo-able
+4. PUBLISH: environment gate, then post-condition check: screenshot/curl the live artifact before recording it as published
+5. LEDGER + LOG: append to `04-projects/content-factory/ledger.md` and the tonight file, even for empty runs
 
 **Output:** Published links in the ledger; parked ideas and proposals in the run log.
 
@@ -576,7 +576,7 @@ The notes can live outside this repository. Read `vault_path` from `cog.local.ya
 
 ### /auto-research
 
-**Description:** Deep strategic research engine — decomposes questions into parallel research threads, spawns multiple agents, and synthesizes into actionable strategic analysis.
+**Description:** Deep strategic research engine - decomposes questions into parallel research threads, spawns multiple agents, and synthesizes into actionable strategic analysis.
 
 **Triggers:**
 - `/auto-research`
@@ -598,9 +598,9 @@ The notes can live outside this repository. Read `vault_path` from `cog.local.ya
 **Output location:** `05-knowledge/research/YYYY-MM-DD-[slug].md`
 
 **Key features:**
-- No hallucinated sources — every claim traces to a real search result, and each finding keeps its source URL and an excerpt
+- No hallucinated sources - every claim traces to a real search result, and each finding keeps its source URL and an excerpt
 - Vendor-neutral search: queries carry only your research question, and the first use of an external provider needs your yes
-- Emerging tech thread always included — surfaces pre-mainstream concepts
+- Emerging tech thread always included - surfaces pre-mainstream concepts
 - Contrarian view section challenges consensus
 - Confidence levels and gaps explicitly stated
 
@@ -1260,10 +1260,10 @@ COG includes 10 specialized agents (`.claude/agents/`) that handle data-heavy an
 COG tracks the people you work with using progressive, evidence-based profiles stored in `05-knowledge/people/`.
 
 **Profile structure:** Each person has a two-layer file:
-1. **Compiled Truth** (top) — current best understanding, updated as evidence changes
-2. **Timeline** (bottom) — append-only dated entries with source citations
+1. **Compiled Truth** (top) - current best understanding, updated as evidence changes
+2. **Timeline** (bottom) - append-only dated entries with source citations
 
-**Tiered enrichment** — profiles auto-escalate:
+**Tiered enrichment** - profiles auto-escalate:
 - **Tier 3 (Stub):** 1 mention → name, role, one-line context
 - **Tier 2 (Moderate):** 3+ mentions → executive snapshot, working style, strengths
 - **Tier 1 (Full):** 8+ mentions or direct meeting → complete profile
@@ -1308,7 +1308,7 @@ COG-second-brain/
 └── 06-templates/          # Document templates (incl. people profile)
 ```
 
-**`00-inbox/` has two roles.** It holds permanent config files (`MY-PROFILE.md`, `MY-INTERESTS.md`, `MY-INTEGRATIONS.md`, `WELCOME-TO-COG.md`) and unsorted captures (`braindump-*.md`, `url-*.md` with `status: "captured"`). A capture leaves the inbox within 7 days: file it with the decision tree in `RESOLVER.md`, or run `/dream`, which proposes the moves. Consolidation marks a capture `consolidated` and never moves it. `00-inbox/archive/` holds retired notes. Updates never touch the folder.
+**`00-inbox/` has two roles.** It holds permanent config files (`MY-PROFILE.md`, `MY-INTERESTS.md`, `MY-INTEGRATIONS.md`, `WELCOME-TO-COG.md`) and unsorted captures (`braindump-*.md`, `url-*.md` with `status: "captured"`). A capture leaves the inbox within 7 days: file it with the decision tree in `RESOLVER.md`, or run `/dream`, which proposes the moves. Consolidation marks a capture `consolidated` and moves it only after your yes. `00-inbox/archive/` holds retired notes. Updates never touch the folder.
 
 ---
 
@@ -1355,7 +1355,7 @@ COG tracks its version in `COG-VERSION`. To check for updates:
 - Or use the shell script: `./cog-update.sh --check`
 - Validate packaged agent surfaces with `./scripts/validate-agent-surface.sh`
 
-Updates only touch framework files (skills, docs, scripts) — your personal content is never modified.
+Updates only touch framework files (skills, docs, scripts) - your personal content is never modified.
 
 ---
 

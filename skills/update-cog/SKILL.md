@@ -61,7 +61,7 @@ Before updating, check if the user has customized any framework files:
 ```bash
 # Show how the working tree differs from current upstream HEAD.
 # NOTE: this cannot tell a local customization apart from an upstream
-# change you have not pulled yet — both show up as a diff. Treat any
+# change you have not pulled yet - both show up as a diff. Treat any
 # output as "needs a look", not as proof the user edited the file.
 git diff cog-upstream/main -- <file>
 ```
@@ -74,7 +74,7 @@ If a file differs, warn the user and offer options:
 ### 6. Apply Updates
 For files the user approves:
 ```bash
-# Surgical file replacement — no merge, no rebase, zero conflict risk
+# Surgical file replacement - no merge, no rebase, zero conflict risk
 git checkout cog-upstream/main -- <file>
 ```
 
@@ -108,7 +108,8 @@ For users who prefer a non-AI update, mention the update script:
 ## Important Notes
 - **Content folders are NEVER touched** by the updater, with one exception: `05-knowledge/people/README.md` and `06-templates/people-profile-template.md` are framework files and are updated. `00-inbox/`, `01-daily/`, `02-personal/`, `03-professional/`, `04-projects/` and the rest of `05-knowledge/` and `06-templates/` hold user data
 - **Your content is not in the update list.** Only the files in `FRAMEWORK_FILES` are compared with upstream. The repository tracks only `.gitkeep` files in the content folders, and `.gitignore` leaves them tracked by default (the lines that would ignore them are commented out, so you can opt in)
-- **`cog.local.yaml` is never updated** — it holds the user's `vault_path` and is not a framework file
-- **External vault** — if `vault_path` points outside the repository, never overwrite the vault copies of `05-knowledge/people/README.md` and `06-templates/people-profile-template.md`. Copy them from upstream into the vault only when they are missing there
-- **The update script updates itself** — `cog-update.sh` is in the framework file list
-- **No merge conflicts possible** — this uses `git checkout` for surgical file replacement, not `git merge` or `git rebase`
+- **`cog.local.yaml` is never updated** - it holds the user's `vault_path` and is not a framework file
+- **External vault** - if `vault_path` points outside the repository, never overwrite the vault copies of `05-knowledge/people/README.md` and `06-templates/people-profile-template.md`. Copy them from upstream into the vault only when they are missing there
+- **The update script updates itself** - `cog-update.sh` is in the framework file list. A local version older than 3.17.0 cannot restart itself, so the first run installs only the files that old script knows about. When the local version is 3.16.1 or earlier, run `./cog-update.sh` a second time to get the new skills, scripts, hooks and root docs, and ignore one syntax-error or `command not found` line at the end of the first run. Answer the prompts on that first run instead of using `--force`
+- **A linked vault folder is skipped, not an error** - when `05-knowledge` or `06-templates` is a symlink, the updater leaves the two People CRM files in it alone and prints a warning. Set `vault_path` in `cog.local.yaml` to manage them
+- **No merge conflicts possible** - this uses `git checkout` for surgical file replacement, not `git merge` or `git rebase`

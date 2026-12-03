@@ -309,6 +309,37 @@ if "$INSTALL" --apply --settings "$TMP/bad.json" >/dev/null 2>&1; then bad "inst
 if [ "$(cat "$TMP/bad.json")" = "{ broken" ]; then ok; else bad "install: bad JSON file was modified"; fi
 if "$INSTALL" --bogus >/dev/null 2>&1; then bad "install: unknown option should fail"; else ok; fi
 
+# A user's own hook that shares a file name with a COG hook is not ours.
+U="$TMP/own.json"
+cat > "$U" <<'EOF'
+{"hooks": {"PreToolUse": [
+  {"matcher": "Bash", "hooks": [{"type": "command", "command": "python3 /opt/mine/hooks/safety-gate.py"}]}
+]}}
+EOF
+"$INSTALL" --apply --settings "$U" >/dev/null 2>&1
+py_check_file() { python3 -c "$1" "$2" 2>/dev/null && ok || bad "$3"; }
+py_check_file '
+import json, sys
+cmds = [h["command"] for g in json.load(open(sys.argv[1]))["hooks"]["PreToolUse"] for h in g["hooks"]]
+assert "python3 /opt/mine/hooks/safety-gate.py" in cmds
+assert sum("safety-gate.py" in c for c in cmds) == 2
+assert sum("secrets-guard.py" in c for c in cmds) == 1
+' "$U" "install: a same-name user hook must not count as installed"
+"$INSTALL" --uninstall --apply --settings "$U" >/dev/null 2>&1
+py_check_file '
+import json, sys
+cmds = [h["command"] for g in json.load(open(sys.argv[1]))["hooks"]["PreToolUse"] for h in g["hooks"]]
+assert cmds == ["python3 /opt/mine/hooks/safety-gate.py"], cmds
+' "$U" "install: --uninstall must keep a same-name user hook"
+
+# Wrong shapes exit with a clear message and write nothing.
+for shape in '{"hooks": []}' '{"hooks": {"PreToolUse": {}}}'; do
+  printf '%s' "$shape" > "$TMP/shape.json"
+  err="$("$INSTALL" --apply --settings "$TMP/shape.json" 2>&1 >/dev/null)"; rc=$?
+  if [ "$rc" -ne 0 ] && [ "$(cat "$TMP/shape.json")" = "$shape" ]; then ok; else bad "install: wrong shape $shape (rc $rc)"; fi
+  case "$err" in *Traceback*) bad "install: traceback on shape $shape" ;; *"Nothing changed"*) ok ;; *) bad "install: no clear error for $shape: $err" ;; esac
+done
+
 # ---------------------------------------------------------------------------
 echo "safety-gate replay cases: $COUNT"
 echo "passed: $PASS, failed: $FAIL"

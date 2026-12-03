@@ -7,25 +7,33 @@ Checks (give one as the first argument, default is "summary"):
 
   backlinks   Notes that link to an entity page (people and similar) whose
               timeline has no dated line for that note.
-  orphans     Notes with no inbound link. Dailies, templates, READMEs and
-              inbox config files are excluded.
+  orphans     Notes with no inbound link. Dailies, templates, READMEs,
+              inbox config files and digest raw captures (booklets/**/raw.md)
+              are excluded.
   inbox-age   Files in 00-inbox older than N days. MY-*.md profile and
               config files are excluded, and so is 00-inbox/archive/.
   quotes      For a note with a `sources:` frontmatter list, every double
-              quoted span over 20 characters and every backticked quote
+              quoted span over 20 characters, every backticked quote
               (a backticked span over 20 characters that contains a space)
-              must be a verbatim substring of one of the source files.
+              and every Markdown blockquote line (`> text`, over 20
+              characters or at least 4 words) must be a verbatim substring
+              of one of the source files.
               With --fix, failures are appended to an `unverified_claims`
               frontmatter list. Body text is never changed or deleted.
   relations   `relations:` frontmatter targets must exist, and the type
               must be one of: depends_on, supports, contradicts,
-              supersedes (see docs/brain-conventions.md).
+              supersedes (see docs/brain-conventions.md). A `supersedes`
+              target that was archived under 00-inbox/archive/ still counts.
   stale       Durable notes (05-knowledge by default) older than N days
               with no `last_verified` field.
   summary     All metrics as JSON.
 
 Both [[wikilinks]] and [text](relative/path.md) links are understood.
 Links inside code fences and inline code are ignored.
+
+The vault root is --vault when given. Otherwise it is vault_path from
+cog.local.yaml (read from the current folder, then from the repository that
+holds this script), and "." when that file or key is absent.
 """
 from __future__ import annotations
 
@@ -35,6 +43,7 @@ import json
 import os
 import posixpath
 import re
+import shutil
 import sys
 import urllib.parse
 
@@ -61,6 +70,8 @@ DQUOTE_RE = re.compile(r'"([^"\n]*)"')
 CURLY_RE = re.compile("“([^“”\n]*)”")
 KEY_RE = re.compile(r"""^("[^"]+"|'[^']+'|[^\s:#\-\[{][^:]*?|-[^\s:][^:]*?)\s*:(?:\s+(.*)|)$""")
 MIN_QUOTE_LEN = 21  # "over 20 characters"
+MIN_BLOCKQUOTE_WORDS = 4  # a short blockquote line is checked when it has this many words
+BLOCKQUOTE_RE = re.compile(r"^\s{0,3}>[ \t>]*(.*)$")
 
 
 # --------------------------------------------------------------------------
@@ -252,6 +263,58 @@ def split_frontmatter(text):
         return {}, text, 0
     meta, _ = _parse_map(list(lines[1:end]), 0, 0)
     return meta, "\n".join(lines[end + 1:]), end + 1
+
+
+# --------------------------------------------------------------------------
+# Vault location (cog.local.yaml)
+# --------------------------------------------------------------------------
+
+def read_vault_path(config_path):
+    """Return vault_path from a cog.local.yaml file, or None when unset or ".".
+
+    Parses the key the same way cog-update.sh does: first matching line,
+    quotes removed, a trailing comment dropped from unquoted values, and a
+    leading ~ expanded.
+    """
+    try:
+        with open(config_path, "rb") as fh:
+            lines = fh.read().decode("utf-8", errors="replace").splitlines()
+    except OSError:
+        return None
+    value = None
+    for line in lines:
+        m = re.match(r"^\s*vault_path\s*:(.*)$", line)
+        if m:
+            value = m.group(1).strip()
+            break
+    if value is None:
+        return None
+    if value[:1] in ("'", '"'):
+        end = value.find(value[0], 1)
+        value = value[1:end] if end != -1 else value[1:]
+    else:
+        value = re.split(r"\s+#", value, 1)[0].strip()
+    if value == "~" or value.startswith("~/"):
+        value = os.path.expanduser(value)
+    if not value or value == ".":
+        return None
+    if not os.path.isabs(value):
+        value = os.path.join(os.path.dirname(os.path.abspath(config_path)), value)
+    return value
+
+
+def default_vault(cwd=None, script_dir=None):
+    """Vault root when --vault is absent: vault_path from cog.local.yaml, else ".".
+
+    Looks in the current folder first, then in the repository that holds this script.
+    """
+    cwd = cwd or os.getcwd()
+    script_dir = script_dir or os.path.dirname(os.path.abspath(__file__))
+    for folder in (cwd, os.path.dirname(script_dir)):
+        cfg = os.path.join(folder, "cog.local.yaml")
+        if os.path.isfile(cfg):
+            return read_vault_path(cfg) or "."
+    return "."
 
 
 # --------------------------------------------------------------------------
@@ -459,6 +522,10 @@ class Vault(object):
     def is_readme(self, note):
         return note.base.lower() == "readme.md"
 
+    def is_raw_capture(self, note):
+        """A digest raw copy (booklets/**/raw.md). It is a source, not a note."""
+        return note.base.lower() == "raw.md" and "/booklets/" in "/" + note.rel
+
     def is_daily(self, note):
         return note.rel.startswith("01-daily/") or re.match(r"^\d{4}-\d{2}-\d{2}\.md$", note.base) is not None
 
@@ -544,10 +611,11 @@ def check_backlinks(vault):
                 "backlinks", note.rel,
                 "links to %s but its timeline has no dated line for this note" % target,
                 entity=target,
+                suggested_date=date.isoformat(),
                 suggested_line=(
-                    "- **%s** | Referenced in [[%s]]: <context>. "
+                    "- Referenced in [[%s]]: <context>. "
                     "[Source: [[%s]] | %s | confidence: medium]" % (
-                        date.isoformat(), stem, stem, date.isoformat())),
+                        stem, stem, date.isoformat())),
             ))
     return out
 
@@ -560,7 +628,7 @@ def check_orphans(vault):
     out = []
     for note in vault.regular_notes():
         if (vault.is_daily(note) or vault.is_readme(note) or note.base.startswith("_")
-                or note.rel.startswith("00-inbox/archive/")):
+                or vault.is_raw_capture(note) or note.rel.startswith("00-inbox/archive/")):
             continue
         if inbound.get(note.rel):
             continue
@@ -617,16 +685,25 @@ def _quote_spans(note):
             fence = stripped[:3]
             continue
         lineno = note.body_line0 + idx + 1
+        found = False
         for m in BACKTICK_SPAN_RE.finditer(line):
             text = m.group(1).strip()
             if len(text) >= MIN_QUOTE_LEN and re.search(r"\s", text):
+                found = True
                 yield lineno, "backtick", text
         rest = BACKTICK_SPAN_RE.sub(" ", line)
         for rx in (DQUOTE_RE, CURLY_RE):
             for m in rx.finditer(rest):
                 text = m.group(1).strip()
                 if len(text) >= MIN_QUOTE_LEN:
+                    found = True
                     yield lineno, "double-quote", text
+        bq = BLOCKQUOTE_RE.match(line)
+        if bq and not found:
+            text = bq.group(1).strip()
+            if text and not text.startswith("[!") and (
+                    len(text) >= MIN_QUOTE_LEN or len(text.split()) >= MIN_BLOCKQUOTE_WORDS):
+                yield lineno, "blockquote", text
 
 
 def _find_source(vault, note, ref):
@@ -713,7 +790,8 @@ def check_relations(vault):
                                    "unknown relation type '%s' (expected one of %s)" % (
                                        rtype, ", ".join(RELATION_TYPES)),
                                    kind="unknown-type", type=rtype, target=target))
-            if not _relation_target_exists(vault, note, target):
+            if not _relation_target_exists(vault, note, target) and not (
+                    rtype == "supersedes" and _archived_target_exists(vault, target)):
                 out.append(finding("relations", note.rel,
                                    "%s target not found: %s" % (rtype, target),
                                    kind="missing-target", type=rtype, target=target))
@@ -732,12 +810,34 @@ def _relation_target_exists(vault, note, target):
     return bool(vault.resolve("wiki", t.split("#")[0], note.rel))
 
 
+def _archived_target_exists(vault, target):
+    """True when a superseded note was archived: 00-inbox/archive/<name>.md or
+    <name>-archived-YYYY-MM-DD.md, where <name> is the target's file name."""
+    t = target.strip()
+    m = re.match(r"^\[\[(.+?)(?:\|.*)?\]\]$", t)
+    if m:
+        t = m.group(1)
+    t = urllib.parse.unquote(t.split("#")[0].split("?")[0])
+    name = posixpath.basename(t.strip().strip("/")).lower()
+    if name.endswith(".md"):
+        name = name[:-3]
+    if not name:
+        return False
+    for rel in vault.all_md:
+        if not rel.startswith("00-inbox/archive/"):
+            continue
+        base = posixpath.basename(rel)[:-3].lower()
+        if base == name or base.startswith(name + "-archived-"):
+            return True
+    return False
+
+
 def check_stale(vault, days):
     out = []
     for note in vault.regular_notes():
         if not any(note.rel.startswith(d + "/") for d in vault.durable_dirs):
             continue
-        if vault.is_readme(note) or note.base.startswith("_"):
+        if vault.is_readme(note) or note.base.startswith("_") or vault.is_raw_capture(note):
             continue
         status = note.meta.get("status")
         if isinstance(status, str) and status.lower() in ("archived", "deprecated"):
@@ -769,7 +869,10 @@ def append_unverified(text, claims, existing):
             new.append(c)
     if not new:
         return text, 0
-    items = ["  - " + json.dumps(c, ensure_ascii=False) for c in new]
+    def make_items(values, indent="  "):
+        return [indent + "- " + json.dumps(v, ensure_ascii=False) for v in values]
+
+    items = make_items(new)
     end = None
     if lines and lines[0].rstrip(" ") == "---":
         for j in range(1, len(lines)):
@@ -788,6 +891,17 @@ def append_unverified(text, claims, existing):
         lines[end:end] = ["unverified_claims:"] + items
         return eol.join(lines), len(new)
     value = lines[key].split(":", 1)[1].strip()
+    # Write new items with the indentation of the first existing item. A list
+    # written flush with its key (`- "a"`) is valid YAML, and mixing indents is not.
+    indent = "  "
+    for k in range(key + 1, end):
+        if not lines[k].strip():
+            continue
+        m = re.match(r"^([ \t]*)-(?:\s|$)", lines[k])
+        if m:
+            indent = m.group(1)
+        break
+    items = make_items(new, indent)
     stop = key + 1
     while stop < end and (not lines[stop].strip() or lines[stop][:1] in (" ", "\t", "-")):
         stop += 1
@@ -795,7 +909,7 @@ def append_unverified(text, claims, existing):
         stop -= 1
     if value and value != "[]":
         old = parse_inline(value)
-        old_items = ["  - " + json.dumps(str(x), ensure_ascii=False) for x in as_list(old)]
+        old_items = make_items([str(x) for x in as_list(old)])
         lines[key] = "unverified_claims:"
         lines[key + 1:key + 1] = old_items
         stop += len(old_items)
@@ -818,12 +932,25 @@ def apply_quote_fix(vault, findings):
             if f["quote"] not in claims:
                 claims.append(f["quote"])
         existing = as_list(note.meta.get("unverified_claims"))
-        new_text, added = append_unverified(note.text, claims, existing)
+        # Write through the real path so a symlinked note stays a symlink, and
+        # decode strictly so a stray byte is never turned into U+FFFD for good.
+        real = os.path.realpath(note.abspath)
+        try:
+            with open(real, "rb") as fh:
+                current = fh.read().decode("utf-8")
+        except UnicodeDecodeError:
+            sys.stderr.write("brain-lint: skipped --fix for %s (not valid UTF-8)\n" % rel)
+            continue
+        except OSError as exc:
+            sys.stderr.write("brain-lint: skipped --fix for %s (%s)\n" % (rel, exc))
+            continue
+        new_text, added = append_unverified(current, claims, existing)
         if added:
-            tmp = note.abspath + ".brain-lint.tmp"
+            tmp = real + ".brain-lint.tmp"
             with open(tmp, "wb") as fh:
                 fh.write(new_text.encode("utf-8"))
-            os.replace(tmp, note.abspath)
+            shutil.copymode(real, tmp)
+            os.replace(tmp, real)
             fixed.append(rel)
         for f in items:
             f["status"] = "listed"
@@ -852,7 +979,7 @@ def build_summary(vault, args):
     }
     candidates = [n for n in vault.regular_notes()
                   if not (vault.is_daily(n) or vault.is_readme(n) or n.base.startswith("_")
-                          or n.rel.startswith("00-inbox/archive/"))]
+                          or vault.is_raw_capture(n) or n.rel.startswith("00-inbox/archive/"))]
     quotes = results["quotes"]
     rel_all = results["relations"]
     metrics = {
@@ -897,7 +1024,8 @@ def parse_args(argv):
     )
     p.add_argument("check", nargs="?", choices=CHECKS, help="check to run (default: summary)")
     p.add_argument("--check", dest="check_opt", choices=CHECKS, help="same as the positional check name")
-    p.add_argument("--vault", default=".", help="vault root (default: current directory)")
+    p.add_argument("--vault", default=None,
+                   help="vault root (default: vault_path from cog.local.yaml, else the current directory)")
     p.add_argument("--json", action="store_true", help="print findings as JSON (summary is always JSON)")
     p.add_argument("--days", type=int, help="age limit for inbox-age (default 7) and stale (default 90)")
     p.add_argument("--inbox-days", type=int, help="age limit for inbox-age only")
@@ -938,6 +1066,8 @@ def main(argv=None):
     parser, args = parse_args(sys.argv[1:] if argv is None else argv)
     if args.fix and args.check != "quotes":
         parser.error("--fix is only valid with the quotes check")
+    if args.vault is None:
+        args.vault = default_vault()
     if not os.path.isdir(args.vault):
         sys.stderr.write("brain-lint: vault not found: %s\n" % args.vault)
         return 2

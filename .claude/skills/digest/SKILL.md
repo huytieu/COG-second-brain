@@ -65,7 +65,7 @@ Pre-packing prepares the raw text so that later passes cannot lose their place.
 1. Pick the doc slug from the title: lowercase, words joined with hyphens, 60 characters at most.
 2. Pick the category with the `url-dump` method.
 3. Create the folder `05-knowledge/booklets/<category>/<doc-slug>/`.
-4. Copy the input file to `<doc-slug>/raw.md` without edits. This is layer 0. All quote checks run against this file.
+4. Copy the input file to `<doc-slug>/raw.md` without edits. This is layer 0. All quote checks run against this file. The raw copy stays in the vault, and the parent note links it so it does not show up as an orphan.
 5. Run the chunker and read its plan:
 
 ```bash
@@ -102,7 +102,7 @@ Write one note per chunk at `<doc-slug>/<NN-section-slug>.md`:
 ---
 type: "digest-section"
 title: "[Section title]"
-doc: "[[<doc-slug>]]"
+doc: "[[05-knowledge/booklets/<category>/<doc-slug>/<doc-slug>]]"
 section: [N]
 sources: ["05-knowledge/booklets/<category>/<doc-slug>/raw.md"]
 created: "YYYY-MM-DD"
@@ -124,12 +124,14 @@ tags: ["#digest"]
 > [verbatim span 2]
 
 ## Links
-- Parent: [[<doc-slug>]]
-- Previous: [[<NN-1-section-slug>]]
-- Next: [[<NN+1-section-slug>]]
+- Parent: [[05-knowledge/booklets/<category>/<doc-slug>/<doc-slug>]]
+- Previous: [[05-knowledge/booklets/<category>/<doc-slug>/<NN-1-section-slug>]]
+- Next: [[05-knowledge/booklets/<category>/<doc-slug>/<NN+1-section-slug>]]
 ```
 
-The `sources:` list names the raw file. `scripts/brain-lint.py quotes` reads it and tests each quoted span against the listed files. Keep the path relative to the vault root.
+Write every wikilink in a digest as a full path. Each digest folder reuses names such as `01-introduction`, and a bare link can open another document's section.
+
+The `sources:` list names the raw file. `scripts/brain-lint.py quotes` reads it and tests each quoted span, and each `>` blockquote line, against the listed files. Keep the path relative to the vault root.
 
 ### 4. Write the parent note
 
@@ -154,13 +156,14 @@ tags: ["#digest"]
 [Layer 3. Five sentences at most. Own words. Every claim traces to a section note.]
 
 ## Section map
-1. [[01-slug]] - [claim from that section]
-2. [[02-slug]] - [claim from that section]
+1. [[05-knowledge/booklets/<category>/<doc-slug>/01-slug]] - [claim from that section]
+2. [[05-knowledge/booklets/<category>/<doc-slug>/02-slug]] - [claim from that section]
 
 ## Remix
 [Layer 4. The reader's own words: what this changes for them, one example from their work, one open question. Ask the user for this layer. Draft it only if they ask, and mark a drafted remix `status: draft`.]
 
 ## Processing notes
+- Raw copy: [[05-knowledge/booklets/<category>/<doc-slug>/raw]] (layer 0, stays in the vault)
 - Converter used: [markitdown | pandoc | none]
 - Chunks: [N], split at heading level [L]
 - Instruction-like text found in the source: [none | list with line numbers]
@@ -173,7 +176,7 @@ Build the executive summary from the section claims. Leave the raw text out of i
 1. Run the quote check when `scripts/brain-lint.py` exists:
 
 ```bash
-python3 scripts/brain-lint.py quotes --vault . \
+python3 scripts/brain-lint.py quotes \
   --only 05-knowledge/booklets/<category>/<doc-slug>/<NN-section-slug>.md \
   --only 05-knowledge/booklets/<category>/<doc-slug>/<doc-slug>.md
 ```
@@ -189,7 +192,7 @@ Repeat `--only` once for each note you wrote. The check lists every quote that i
 Append one line to `05-knowledge/booklets/<category>/_index.md`, creating the file when it is missing:
 
 ```markdown
-- [[<doc-slug>]] - [one-line description] ([N] sections, YYYY-MM-DD)
+- [[05-knowledge/booklets/<category>/<doc-slug>/<doc-slug>]] - [one-line description] ([N] sections, YYYY-MM-DD)
 ```
 
 ### 7. Report

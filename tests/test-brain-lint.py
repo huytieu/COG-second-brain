@@ -109,7 +109,8 @@ class BacklinkTests(VaultCase):
         paths = [f["path"] for f in data["findings"]]
         self.assertEqual(paths, ["01-daily/meetings/retro.md"])
         self.assertEqual(data["findings"][0]["entity"], "05-knowledge/people/jane-doe.md")
-        self.assertIn("**2026-11-20**", data["findings"][0]["suggested_line"])
+        self.assertEqual(data["findings"][0]["suggested_date"], "2026-11-20")
+        self.assertTrue(data["findings"][0]["suggested_line"].startswith("- Referenced in [[01-daily/meetings/retro]]"))
         self.assertIn("[[01-daily/meetings/retro]]", data["findings"][0]["suggested_line"])
         self.assertEqual(code, 0)
 
@@ -157,6 +158,14 @@ class OrphanTests(VaultCase):
             sorted(f["path"] for f in data["findings"]),
             ["05-knowledge/consolidated/fenced-only.md", "05-knowledge/consolidated/lonely.md"],
         )
+
+    def test_digest_raw_capture_is_not_an_orphan_or_stale(self):
+        self.write("05-knowledge/booklets/papers/doc/raw.md", "the full source text\n", mtime=1)
+        self.write("05-knowledge/consolidated/lonely.md", "x\n")
+        _, data = run_json(self.vault, "orphans")
+        self.assertEqual([f["path"] for f in data["findings"]], ["05-knowledge/consolidated/lonely.md"])
+        _, data = run_json(self.vault, "stale")
+        self.assertNotIn("05-knowledge/booklets/papers/doc/raw.md", [f["path"] for f in data["findings"]])
 
     def test_self_link_does_not_count(self):
         self.write("05-knowledge/consolidated/self.md", "# Self\n[[self]]\n")
@@ -277,6 +286,76 @@ class QuoteTests(VaultCase):
         meta, _, _ = brain_lint.split_frontmatter(self.read("05-knowledge/consolidated/note.md"))
         self.assertEqual(len(meta["unverified_claims"]), 2)
 
+    def test_fix_keeps_zero_indent_list_valid(self):
+        self.make_note(extra_fm='unverified_claims:\n- "an older claim"\ntags: [x]\n')
+        run(self.vault, "quotes", "--fix")
+        text = self.read("05-knowledge/consolidated/note.md")
+        fm = text.split("---\n")[1]
+        block = fm.split("unverified_claims:\n", 1)[1].split("tags:", 1)[0]
+        item_lines = [l for l in block.split("\n") if l.lstrip().startswith("- ")]
+        self.assertEqual(len(item_lines), 3, fm)
+        self.assertEqual({len(l) - len(l.lstrip(" ")) for l in item_lines}, {0}, fm)
+        meta, _, _ = brain_lint.split_frontmatter(text)
+        self.assertEqual(len(meta["unverified_claims"]), 3)
+        self.assertEqual(meta["tags"], ["x"])
+        try:
+            import yaml  # optional: a real YAML parser, when the machine has one
+        except ImportError:
+            yaml = None
+        if yaml is not None:
+            data = yaml.safe_load(fm)
+            self.assertEqual(len(data["unverified_claims"]), 3)
+        # A second run adds nothing and the claims stay listed.
+        _, data2 = run_json(self.vault, "quotes", "--fix", "--strict")
+        self.assertEqual(data2["fixed"], [])
+        self.assertEqual(self.read("05-knowledge/consolidated/note.md"), text)
+
+    def test_fix_skips_note_with_invalid_utf8(self):
+        self.write("05-knowledge/booklets/src.md", self.SOURCE)
+        path = os.path.join(self.vault, "05-knowledge", "consolidated", "bad.md")
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        raw = (b'---\nsources: [05-knowledge/booklets/src.md]\n---\nCaf\xe9 and "an invented sentence the source never contains".\n')
+        with open(path, "wb") as fh:
+            fh.write(raw)
+        err = io.StringIO()
+        with contextlib.redirect_stderr(err):
+            code, data = run_json(self.vault, "quotes", "--fix")
+        with open(path, "rb") as fh:
+            self.assertEqual(fh.read(), raw)
+        self.assertEqual(data["fixed"], [])
+        self.assertIn("not valid UTF-8", err.getvalue())
+
+    def test_fix_writes_through_symlink_and_keeps_mode(self):
+        self.write("05-knowledge/booklets/src.md", self.SOURCE)
+        real = self.write("elsewhere/real-note.md",
+                          '---\nsources: [05-knowledge/booklets/src.md]\n---\nHe said "an invented sentence the source never contains".\n')
+        os.chmod(real, 0o640)
+        link = os.path.join(self.vault, "05-knowledge", "consolidated", "linked.md")
+        os.makedirs(os.path.dirname(link), exist_ok=True)
+        os.symlink(real, link)
+        _, data = run_json(self.vault, "quotes", "--fix")
+        self.assertEqual(data["fixed"], ["05-knowledge/consolidated/linked.md"])
+        self.assertTrue(os.path.islink(link))
+        with open(real, encoding="utf-8") as fh:
+            self.assertIn("unverified_claims", fh.read())
+        self.assertEqual(os.stat(real).st_mode & 0o777, 0o640)
+
+    def test_blockquote_lines_are_checked(self):
+        self.write("05-knowledge/booklets/src.md", self.SOURCE)
+        self.write("05-knowledge/consolidated/digest.md",
+                   "---\nsources: [05-knowledge/booklets/src.md]\n---\n# Section\n\n## Key passages\n"
+                   "> Alex said we should ship the migration before the end of the quarter.\n\n"
+                   "> The fabricated passage that never appears in the source text at all.\n\n"
+                   "> Four fake words here\n\n"
+                   "> [!note] a callout is not a quote and is skipped\n\n"
+                   "> Not here\n")
+        _, data = run_json(self.vault, "quotes", "--strict")
+        quotes = sorted(f["quote"] for f in data["findings"])
+        self.assertEqual(quotes, ["Four fake words here",
+                                  "The fabricated passage that never appears in the source text at all."])
+        self.assertEqual({f["kind"] for f in data["findings"]}, {"blockquote"})
+        self.assertEqual(run(self.vault, "quotes", "--strict")[0], 1)
+
     def test_fix_on_note_without_frontmatter_is_not_possible_without_sources(self):
         # A note with no sources: field is not checked, so nothing is touched.
         self.write("05-knowledge/consolidated/plain.md", '# Plain\n"a long quoted sentence that nobody can verify here"\n')
@@ -325,6 +404,18 @@ class RelationTests(VaultCase):
         kinds = sorted((f["kind"]) for f in data["findings"])
         self.assertEqual(kinds, ["malformed", "missing-target", "unknown-type"])
         self.assertEqual(code, 1)
+
+    def test_archived_supersedes_target_still_counts(self):
+        self.write("00-inbox/archive/old-roadmap-archived-2026-11-02.md", "# Old\n")
+        self.write("05-knowledge/consolidated/new.md",
+                   "---\nrelations:\n  - type: supersedes\n    target: \"[[05-knowledge/consolidated/old-roadmap]]\"\n---\n# New\n")
+        code, data = run_json(self.vault, "relations", "--strict")
+        self.assertEqual((code, data["findings"]), (0, []))
+        # The exemption is only for supersedes.
+        self.write("05-knowledge/consolidated/dep.md",
+                   "---\nrelations:\n  - type: depends_on\n    target: \"[[05-knowledge/consolidated/old-roadmap]]\"\n---\n# Dep\n")
+        _, data = run_json(self.vault, "relations")
+        self.assertEqual([f["kind"] for f in data["findings"]], ["missing-target"])
 
     def test_valid_relations_pass(self):
         self.write("05-knowledge/consolidated/t.md", "# T\n")
@@ -398,6 +489,64 @@ class SummaryAndCliTests(VaultCase):
                               stdout=subprocess.PIPE, stderr=subprocess.PIPE, universal_newlines=True)
         self.assertEqual(proc.returncode, 1)
         self.assertIn("orphans fail 05-knowledge/consolidated/lonely.md", proc.stdout)
+
+
+class DefaultVaultTests(VaultCase):
+    def test_read_vault_path_forms(self):
+        cfg = os.path.join(self.vault, "cog.local.yaml")
+        cases = [
+            ('vault_path: "/data/My Notes"\n', "/data/My Notes"),
+            ("vault_path: '/data/notes'\n", "/data/notes"),
+            ("vault_path: /data/notes   # my notes\n", "/data/notes"),
+            ('vault_path: "/data/notes"\r\n', "/data/notes"),
+            ('vault_path: "~/vault"\n', os.path.expanduser("~/vault")),
+            ('vault_path: "."\n', None),
+            ('vault_path: ""\n', None),
+            ("# nothing\n", None),
+        ]
+        for body, want in cases:
+            with open(cfg, "w", encoding="utf-8", newline="") as fh:
+                fh.write(body)
+            self.assertEqual(brain_lint.read_vault_path(cfg), want, body)
+
+    def test_default_vault_follows_cog_local_yaml(self):
+        repo = os.path.join(self.vault, "repo")
+        external = os.path.join(self.vault, "external vault")
+        os.makedirs(os.path.join(repo, "scripts"))
+        os.makedirs(os.path.join(external, "05-knowledge", "consolidated"))
+        with open(os.path.join(repo, "cog.local.yaml"), "w", encoding="utf-8") as fh:
+            fh.write('vault_path: "%s"\n' % external)
+        script_dir = os.path.join(repo, "scripts")
+        self.assertEqual(brain_lint.default_vault(cwd=repo, script_dir=script_dir), external)
+        # Run from another folder: the repository that holds the script wins.
+        other = os.path.join(self.vault, "other")
+        os.makedirs(other)
+        self.assertEqual(brain_lint.default_vault(cwd=other, script_dir=script_dir), external)
+        # No file means the current directory.
+        bare = os.path.join(self.vault, "bare")
+        os.makedirs(os.path.join(bare, "scripts"))
+        self.assertEqual(brain_lint.default_vault(cwd=other, script_dir=os.path.join(bare, "scripts")), ".")
+
+    def test_cli_reads_the_external_vault_without_vault_flag(self):
+        repo = os.path.join(self.vault, "repo")
+        external = os.path.join(self.vault, "external vault")
+        os.makedirs(os.path.join(repo, "05-knowledge", "consolidated"))
+        os.makedirs(os.path.join(external, "05-knowledge", "consolidated"))
+        with open(os.path.join(external, "05-knowledge", "consolidated", "lonely.md"), "w", encoding="utf-8") as fh:
+            fh.write("x\n")
+        with open(os.path.join(repo, "cog.local.yaml"), "w", encoding="utf-8") as fh:
+            fh.write('vault_path: "%s"\n' % external)
+        proc = subprocess.run([sys.executable, SCRIPT, "orphans", "--strict"], cwd=repo,
+                              stdout=subprocess.PIPE, stderr=subprocess.PIPE, universal_newlines=True)
+        self.assertEqual(proc.returncode, 1, proc.stderr)
+        self.assertIn("05-knowledge/consolidated/lonely.md", proc.stdout)
+        # A vault_path that does not exist is an error, never a silent fallback.
+        with open(os.path.join(repo, "cog.local.yaml"), "w", encoding="utf-8") as fh:
+            fh.write('vault_path: "%s"\n' % os.path.join(self.vault, "missing"))
+        proc = subprocess.run([sys.executable, SCRIPT, "orphans"], cwd=repo,
+                              stdout=subprocess.PIPE, stderr=subprocess.PIPE, universal_newlines=True)
+        self.assertEqual(proc.returncode, 2)
+        self.assertIn("vault not found", proc.stderr)
 
 
 class PerformanceTests(VaultCase):

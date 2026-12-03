@@ -13,5 +13,6 @@ How to run: give a fresh context the name and description of every skill (nothin
 | 4 | Before I change the daily brief skill, check that the edit does not make it worse | skillify | | |
 | 5 | I asked you for this same summary twice this week, codify it | skillify | | |
 | 6 | Review my vault for stale facts in saved notes | memory-hygiene | | |
-| 7 | Explain how skills are loaded in this repo | none | | |
-| 8 | What is the weather today | none | | |
+| 7 | Which of my skills costs the most context every session | context-audit | | |
+| 8 | Explain how skills are loaded in this repo | none | | |
+| 9 | What is the weather today | none | | |

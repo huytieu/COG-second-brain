@@ -29,12 +29,12 @@ COG does not tie research to one search service. Pick the search and fetch tools
 2. If the **Active** section lists a web search provider, use the search and fetch tools that entry names. The entry is one line, for example `- **Web search (MCP)**: <tool names your host exposes>`. Load those tools first (in Claude Code, with ToolSearch).
 3. If no entry is Active, or the provider is Disabled, use the built-in `WebSearch` and `WebFetch` tools. Follow the Integration Preferences rule in `CLAUDE.md` for Disabled and Unknown entries.
 4. If an Active provider's tools are not available in this host, say so in one line and use the built-in tools.
-5. Tell the user which tools this run uses, in the same message as the decomposition.
-6. In `agent_mode: team`, put the chosen tool names into every worker prompt. In `solo` mode, use the same tools for every pass.
+5. Tell the user which tools this run uses, in the same message as the decomposition. When those tools are an external provider, ask for authorization in that message and wait for the answer before you launch Phase 2. Without a yes, use the built-in tools.
+6. In `agent_mode: team`, put the chosen tool names into every worker prompt, and state that the user authorized the provider when one is named. In `solo` mode, use the same tools for every pass.
 
 Rules for any provider:
 
-- **Authorization.** Ask the user once per session before the first query to a provider other than the built-in tools. A yes covers the rest of the session.
+- **Authorization.** Ask the user once per session, before Phase 2 launches, to use a provider other than the built-in tools. A yes covers the rest of the session. Workers never ask. They use the built-in tools unless the lead's prompt states the authorization.
 - **Privacy.** A query carries only the research question or thread terms that the user typed or approved. Never put vault text, profile data, names from the vault, or credentials in a query.
 - **Evidence.** Keep the original source URL and a short excerpt for every finding, whichever tool returned it. A finding with no URL is dropped.
 - **Retry.** Retry a failed search once with different terms, then record the gap in the findings. The Error Handling section applies to every provider.

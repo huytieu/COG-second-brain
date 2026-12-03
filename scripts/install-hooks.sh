@@ -93,8 +93,17 @@ def command_for(name):
     return 'python3 "%s/%s"' % (hooks_dir, name)
 
 
+def known_commands(name):
+    """Every command string this script writes for a hook, in both path forms."""
+    return {
+        'python3 "%s/%s"' % ('$CLAUDE_PROJECT_DIR/.claude/hooks', name),
+        'python3 "%s/%s"' % (os.path.join(root, ".claude", "hooks"), name),
+    }
+
+
 def is_ours(command, name):
-    return isinstance(command, str) and ("/hooks/" + name) in command
+    # Exact match only. A user's own hook with the same file name is not ours.
+    return isinstance(command, str) and command in known_commands(name)
 
 
 def load():
@@ -132,7 +141,13 @@ def installed(data, name):
 
 
 def add(data):
+    if "hooks" in data and not isinstance(data["hooks"], dict):
+        sys.stderr.write("error: \"hooks\" in %s is not a JSON object. Nothing changed.\n" % settings_path)
+        sys.exit(1)
     hooks = data.setdefault("hooks", {})
+    if "PreToolUse" in hooks and not isinstance(hooks["PreToolUse"], list):
+        sys.stderr.write("error: \"hooks.PreToolUse\" in %s is not a JSON list. Nothing changed.\n" % settings_path)
+        sys.exit(1)
     pre = hooks.setdefault("PreToolUse", [])
     for name, matcher in HOOKS:
         if installed(data, name):

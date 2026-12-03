@@ -9,11 +9,13 @@ The idea of mechanical checks beside model-written notes comes from [garrytan/gb
 `scripts/brain-lint.py` computes the metrics. It uses the Python standard library only and never modifies a note, except that `quotes --fix` appends failing quotes to the `unverified_claims` frontmatter list.
 
 ```bash
-python3 scripts/brain-lint.py --vault .                 # all metrics as JSON
-python3 scripts/brain-lint.py inbox-age --vault .       # one check, text report
-python3 scripts/brain-lint.py relations --vault . --json
-python3 scripts/brain-lint.py --vault . --strict        # exit 1 when a threshold is exceeded
+python3 scripts/brain-lint.py                # all metrics as JSON
+python3 scripts/brain-lint.py inbox-age      # one check, text report
+python3 scripts/brain-lint.py relations --json
+python3 scripts/brain-lint.py --strict       # exit 1 when a threshold is exceeded
 ```
+
+Run these from the repository root. The script finds the vault from `vault_path` in `cog.local.yaml` and uses the current folder when that file is absent. Pass `--vault "<absolute vault path>"` to lint another vault.
 
 Run `python3 scripts/brain-lint.py --help` for every flag. The defaults are 7 days for `inbox-age` and 90 days for `stale`.
 
@@ -33,7 +35,7 @@ Thresholds are starting points. A vault with 30 notes and a vault with 3,000 not
 ## Metric Definitions
 
 ### Orphan notes
-An orphan has no inbound link from any other note. Daily notes, READMEs, files whose name starts with an underscore, `00-inbox/archive/`, and `06-templates/` are excluded because they stand alone by design.
+An orphan has no inbound link from any other note. Daily notes (this includes the maintenance notes in `01-daily/maintenance/`), READMEs, files whose name starts with an underscore, digest raw copies (`raw.md` under `booklets/`), `00-inbox/archive/`, and `06-templates/` are excluded because they stand alone by design.
 
 ### Missing back-links
 A note that links `[[05-knowledge/people/jane-doe]]` should have a dated timeline line on that page pointing back to the note. The check compares each link to an entity page with that page's timeline zone. Each finding carries a `suggested_line` in the format that `docs/brain-conventions.md` defines. See "Back-Links" there.
@@ -42,10 +44,10 @@ A note that links `[[05-knowledge/people/jane-doe]]` should have a dated timelin
 The check counts files in `00-inbox/` whose date is over 7 days old. The date comes from the `created` or `date` frontmatter field, then the filename, then the file modified time. It skips `MY-*.md` config files, `WELCOME-TO-COG.md`, everything under `00-inbox/archive/`, and notes whose `status` is `consolidated`, `filed`, `archived` or `done`. Pass `--include-done` to list those too.
 
 ### Quotes
-For a note with a `sources:` list of vault paths, the check tests every quoted span over 20 characters against the listed files. A span that is not a verbatim slice is a failure. A failure that already sits in `unverified_claims:` shows as listed. With `--fix`, failing quotes move into that list and the body stays unchanged. A growing count means model-written summaries invent quotes faster than people clear them.
+For a note with a `sources:` list of vault paths, the check tests every quoted span over 20 characters, and every blockquote line (`> text`) of 21 or more characters or 4 or more words, against the listed files. A span that is not a verbatim slice is a failure. A failure that already sits in `unverified_claims:` shows as listed. With `--fix`, failing quotes move into that list and the body stays unchanged. A growing count means model-written summaries invent quotes faster than people clear them.
 
 ### Relations
-The check reads the optional `relations:` frontmatter list. It reports an entry with an unknown type, a missing target, or no type or target. It does not judge whether a `contradicts` pair has a resolution. The monthly review does that.
+The check reads the optional `relations:` frontmatter list. It reports an entry with an unknown type, a missing target, or no type or target. A `supersedes` target that moved to `00-inbox/archive/` still counts as present. It does not judge whether a `contradicts` pair has a resolution. The monthly review does that.
 
 ### Stale notes
 A note is stale when it has no `last_verified` frontmatter field and its `updated`, `created`, or `date` field (or file modified time) is over 90 days old. Notes with `status: archived` or `deprecated` are skipped. Run `/memory-hygiene` to stamp notes that you re-checked.
@@ -69,4 +71,4 @@ These need a person or a model, so they appear in the monthly review in `BRAIN-M
 
 ## Reading the Report
 
-Lead with the metric that moved the most since the last run. Name the notes that cause it. A report that says "orphans: 14" without paths gives the reader nothing to do. Save the monthly summary to `05-knowledge/consolidated/healthcheck-YYYY-MM.md` and append the date and the six numbers, so the next month has a baseline.
+Lead with the metric that moved the most since the last run. Name the notes that cause it. A report that says "orphans: 14" without paths gives the reader nothing to do. Save the monthly summary to `01-daily/maintenance/healthcheck-YYYY-MM.md` and append the date and the six numbers, so the next month has a baseline.

@@ -95,10 +95,10 @@ Apply systematic pattern detection across all content:
 #### Relation Check
 **Do the declared links between notes still hold?**
 - Read the optional `relations:` list in each note's frontmatter. The format and the four types (`depends_on`, `supports`, `contradicts`, `supersedes`) live in `docs/brain-conventions.md`.
-- When `scripts/brain-lint.py` exists, run `python3 scripts/brain-lint.py relations --vault .` first. It checks the type and that each target exists.
+- When `scripts/brain-lint.py` exists, run `python3 scripts/brain-lint.py relations` first. It checks the type and that each target exists.
 - Report a `target` that does not exist.
 - Report a `contradicts` pair that has no `supersedes` between the two notes and no note that links both and records the resolution. Look in both directions, because each note stores only its own relations.
-- Report a `supersedes` target that is still outside `00-inbox/archive/`.
+- Report a `supersedes` target that still sits at its original path, outside `00-inbox/archive/`. A target that exists only as an archived copy is fine.
 - Report a `depends_on` target that a newer note now supersedes.
 - Write these items under "Relation findings" in the consolidation report. Report only: never rewrite a relation or the target note. Offer to archive a superseded note and wait for a yes.
 - A correction note that replaces a wrong note carries `supersedes`. This is how COG tracks errors.
@@ -197,7 +197,7 @@ A capture in `00-inbox/` that you just marked `consolidated` stays where it is. 
 Move superseded frameworks or insights to:
 `00-inbox/archive/[filename]-archived-YYYY-MM-DD.md`
 
-Add note explaining why archived and what supersedes it. `00-inbox/archive/` is created on first use.
+Keep the original file name inside the archive name, so a `supersedes` link on the newer note still resolves (`brain-lint.py relations` accepts the archived copy). Add a note explaining why it was archived and what supersedes it. `00-inbox/archive/` is created on first use.
 
 **Maintain clean knowledge base:**
 - Remove redundancy while preserving important context

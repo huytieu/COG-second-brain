@@ -35,6 +35,7 @@ relations: []
 
 ---
 
+<!-- timeline -->
 ## Timeline (Append-Only)
 
 ### YYYY-MM-DD

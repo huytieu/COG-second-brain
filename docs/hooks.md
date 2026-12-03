@@ -118,6 +118,8 @@ The test is hermetic. It uses a temp folder and a temp `HOME`. It replays more t
 - secrets-guard knows common token shapes. A custom token format, or a secret split across two writes, passes.
 - Bash redirects such as `echo "$KEY" > note.md` do not go through the Write path, so secrets-guard does not scan them.
 - Both hooks fail open. A parser error, a missing `git` binary or a malformed payload ends in no decision.
+- A user-level install writes an absolute path to the hook files. If you move or delete this checkout, `python3` cannot find the script and exits with status 2. Claude Code treats that as a blocking error, so every Bash and Write call in every project is denied until you repair the entry. To repair it, open `~/.claude/settings.json` and either point the two COG entries at the new path or delete them. The `--uninstall` option only finds entries that carry the path of the checkout it runs from, so run it before you move the checkout. A project-level install uses `$CLAUDE_PROJECT_DIR`, so moving the checkout does not break it.
+- Uninstall removes only the exact commands this script writes. An entry that you edited by hand stays, and so does a hook of your own that has the same file name.
 - Headless runs have no one to answer an `ask`, so Claude Code treats it as a denial there.
 
 ## Credits

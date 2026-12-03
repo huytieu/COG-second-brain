@@ -180,6 +180,33 @@ make_consumer "$upstream" "$consumer"
 [[ "$(cat "$consumer/06-templates/people-profile-template.md")" == "upstream people template" ]] \
   || fail "default vault: template was not installed"
 
+# Case 5: vault folders that are symlinks (the workaround before vault_path
+# existed). The seed files are skipped with a warning and the run finishes.
+consumer="$TMP_DIR/consumer-symlink"
+linked="$TMP_DIR/linked-knowledge"
+make_consumer "$upstream" "$consumer"
+mkdir -p "$linked/people"
+printf 'my linked people readme\n' > "$linked/people/README.md"
+ln -s "$linked" "$consumer/05-knowledge"
+set +e
+out="$(cd "$consumer" && COG_UPSTREAM_URL="$upstream" bash cog-update.sh --force 2>&1)"
+status=$?
+set -e
+[[ $status -eq 0 ]] || { echo "$out" >&2; fail "symlinked vault folder: --force exited $status"; }
+[[ "$(cat "$consumer/README.md")" == "new readme" ]] || fail "symlinked vault folder: README.md not updated"
+[[ "$(cat "$linked/people/README.md")" == "my linked people readme" ]] \
+  || fail "symlinked vault folder: the linked file was overwritten"
+[[ "$(cat "$consumer/06-templates/people-profile-template.md")" == "upstream people template" ]] \
+  || fail "symlinked vault folder: the unlinked seed file was not installed"
+case "$out" in
+  *"crosses a symlink"*) ;;
+  *) echo "$out" >&2; fail "symlinked vault folder: no skip warning" ;;
+esac
+case "$out" in
+  *"Updated "*" file(s)"*) ;;
+  *) echo "$out" >&2; fail "symlinked vault folder: the run did not reach its summary" ;;
+esac
+
 # ── Onboarding text checks ───────────────────────────────────────────
 skill="$ROOT_DIR/.claude/skills/onboarding/SKILL.md"
 grep -q 'Refuse a path that is too broad' "$skill" || fail "onboarding skill lacks the broad-path refusal"
@@ -187,4 +214,4 @@ grep -q 'wait for a yes' "$skill" || fail "onboarding skill does not ask before 
 grep -q 'Expand a leading `~/`' "$skill" || fail "onboarding skill does not expand ~/"
 grep -q 'cog.local.yaml' "$ROOT_DIR/docs/AGENT-SUPPORT.md" || fail "docs/AGENT-SUPPORT.md lacks the vault location line"
 
-echo "vault location: parsing, external seeding, self-path, and onboarding checks passed"
+echo "vault location: parsing, external seeding, self-path, symlinked folders, and onboarding checks passed"

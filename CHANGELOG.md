@@ -31,23 +31,30 @@ Six new skills, filing rules and note conventions for the vault, maintenance too
 `.claude/hooks/safety-gate.py` denies or asks before destructive shell commands. `.claude/hooks/secrets-guard.py` blocks credential-shaped text in files git tracks and in network commands. `scripts/install-hooks.sh` previews, installs, checks, and removes the entries, and backs up your settings first. The updater ships the files and never edits your settings. See `docs/hooks.md`.
 
 #### Skill quality policy
-`docs/skill-quality.md` sets the rule that a skill earns its place: a goal, a done-means list, a `triggers-eval.md` file, and a comparison with a bare prompt. All six new skills ship a `triggers-eval.md` marked "not yet run".
+`docs/skill-quality.md` sets the rule that a skill earns its place: a goal, a done-means list, a `triggers-eval.md` file, and a comparison with a bare prompt. All six new skills ship a `triggers-eval.md` marked "not yet run". None has an `eval-log.md` or a recorded bare-prompt comparison yet, so they stay on probation until the first comparison runs.
 
 ### Changed
 
-- `00-inbox/` has one definition everywhere. It holds permanent config files and unsorted captures, and a capture leaves within 7 days. `/braindump` and `/url-dump` end with an inbox filing step, `/url-dump` marks inbox notes `status: "captured"`, and `/knowledge-consolidation` reads captured URL notes and offers to file consolidated ones. Nothing moves without a yes ([#48](https://github.com/huytieu/COG-second-brain/issues/48)).
-- `/knowledge-consolidation` reads the optional `relations:` frontmatter and reports dangling targets, open contradictions, and superseded notes outside the archive. It reports and never rewrites. The consolidation and people templates carry the field ([#42](https://github.com/huytieu/COG-second-brain/issues/42)).
+- `00-inbox/` has one definition everywhere. It holds permanent config files and unsorted captures, and a capture should leave within 7 days. The healthcheck flags older ones, and a capture you decline to move stays. `/braindump` and `/url-dump` end with an inbox filing step, `/url-dump` marks inbox notes `status: "captured"`, and `/knowledge-consolidation` reads captured URL notes and offers to file consolidated ones. Nothing moves without a yes ([#48](https://github.com/huytieu/COG-second-brain/issues/48)).
+- `/knowledge-consolidation` reads the optional `relations:` frontmatter and reports dangling targets, open contradictions, and superseded notes outside the archive. It reports and never rewrites. The consolidation and people templates carry the field ([#42](https://github.com/huytieu/COG-second-brain/issues/42)). The issue asked for extension, aggregation, subset, contradiction, and deprecation. The vocabulary has four types, `depends_on`, `supports`, `contradicts`, and `supersedes`. Extension and subset map to `depends_on`, aggregation is a list of body links, and deprecation is `supersedes`. A type stays only when a check reads it. `docs/brain-conventions.md` gives the mapping. A `supersedes` target that moved to `00-inbox/archive/` counts as present.
 - `/auto-research` and `worker-researcher` read the web search provider from `00-inbox/MY-INTEGRATIONS.md`. The built-in `WebSearch` and `WebFetch` tools are the default and no provider is named. A query carries only your research question, the first use of an external provider needs your yes, and every finding keeps its source URL and an excerpt ([#52](https://github.com/huytieu/COG-second-brain/issues/52)). Phase 2 threads now run as `worker-researcher` agents that write to a file and return the path, which matches the worker table in `AGENTS.md`.
 - `team-brief` routes its collectors to `worker-data-collector` and `worker-file-ops`. That landed in 3.17.0. This release adds PostHog to the `worker-data-collector` capability list, which the PostHog collector needs ([#38](https://github.com/huytieu/COG-second-brain/issues/38)).
 - `ultragoal` gains a reference bar in the charter and gauntlet rounds for bar-gated phases. A fresh-context critic compares the real artifact with the bar and names the largest gap each round. The loop ends on bar parity or when you call the phase ready. `closed-loop` points to `/best-of-n` for selection before the gate.
 - `scripts/validate-agent-surface.sh` also checks that every skill declares `roles` and `integrations`, that no skill or command count in the docs disagrees with the skills on disk, and that `FRAMEWORK_FILES` lists every shipped file and no missing one. With `COG_MAINTAINER=1`, which CI sets, it also runs the fast script tests, the dangling-reference check, the context budget, and the freshness of `docs/context-bill.md`.
-- `scripts/brain-lint.py` defaults to 7 days for the inbox and 90 days for stale notes, matching `RESOLVER.md`. Back-link suggestions use the format in `docs/brain-conventions.md`.
+- `scripts/brain-lint.py` defaults to 7 days for the inbox and 90 days for stale notes, matching `RESOLVER.md`. Back-link suggestions and `/dream` use the format in `docs/brain-conventions.md`: a bullet under a dated heading, newest first. `/dream` skips a mention that adds no fact. The people template carries the `<!-- timeline -->` marker.
+- `scripts/brain-lint.py` finds the vault from `vault_path` in `cog.local.yaml` when you pass no `--vault`, so `/dream`, `/digest`, and the runbooks lint the real vault when it lives outside the repository. It still reads `.` when no file or key exists. A `vault_path` that does not exist is an error. The quote check also tests `>` blockquote lines, which is where `/digest` writes its passages, and it skips digest `raw.md` copies in the orphan and stale checks.
+- `/digest` links the raw copy from the parent note and writes every wikilink as a full path, because section names repeat across digests. The weekly and monthly maintenance notes go to `01-daily/maintenance/`, so they do not count as orphans or go stale.
+- `python3 scripts/context-bill.py --check` reads `scripts/context-budget.txt` when you pass no limits, as `CLAUDE.md` and `/context-audit` already said.
+- `/lizard` asks before it applies any change that adds a shell, network, send, hook, permission, or setting step, or edits a file that every session loads. It applies nothing unattended from a source that is not yours. `/auto-research` asks for authorization to use an external search provider before it launches workers, and `worker-researcher` uses the built-in tools unless the lead's prompt states that you authorized a provider.
 - `/update-cog` lists framework files by pointing to `FRAMEWORK_FILES`, runs the mirror rebuild and the validator after an update, and no longer claims that `.gitignore` excludes your content.
-- Counts say 49 skills everywhere. Em dashes are gone from `README.md`, `CLAUDE.md`, `WORKFLOW.md`, `SETUP.md`, `CONTRIBUTING.md`, and `docs/SKILL-DISTILLATION.md`, and the `CLAUDE.md` response style bans them.
+- Counts say 49 skills everywhere. Em dashes are gone from `README.md`, `CLAUDE.md`, `AGENTS.md`, `GEMINI.md`, `WORKFLOW.md`, `SETUP.md`, `CONTRIBUTING.md`, `docs/SKILL-DISTILLATION.md`, and the `update-cog` skill, and the `CLAUDE.md` response style bans them.
 - README gains a "When COG Is the Wrong Tool" section. A vault that fits in one context window needs only grep and a bare prompt, and COG has no embedding search.
 
 ### Fixed
 
+- `scripts/brain-lint.py quotes --fix` appended new claims with a 2-space indent even when the existing `unverified_claims` list was flush with its key, which left the frontmatter invalid. It now copies the indent of the first existing item. It also decodes the note strictly and skips a note that is not valid UTF-8, instead of writing replacement characters, and it writes through a symlink and keeps the file mode.
+- `scripts/install-hooks.sh` matches only the exact commands it writes. A hook of your own with the same file name is no longer counted as installed or removed by `--uninstall`, and a settings file with a wrong `hooks` shape exits with a clear message.
+- `cog-update.sh` aborted on a seed file whose path crosses a symlink, such as a linked `05-knowledge` folder, after it had written the framework files and before the mirror rebuild and the validator. It now skips that seed file with a warning and finishes the run.
 - `cog-update.sh` left files it wrote with mode 0600 (or 0711 for scripts), because `mktemp` creates private files and a bare `chmod +x` keeps them private. It now sets 644 and 755, as a checkout would.
 - `lane-classify.sh` sent any task that contained "product" or "productivity" to the `full` lane, because `prod` matched as a prefix. It now matches `prod` and `production` as whole words.
 - Twenty-two skills had no `roles` or `integrations` frontmatter, which `CONTRIBUTING.md` requires. They have both now.
@@ -71,6 +78,10 @@ From issues: [#38](https://github.com/huytieu/COG-second-brain/issues/38) worker
 ### Upgrading from 3.17.0
 
 Run `./cog-update.sh`. The safety hooks are not installed for you. To turn them on, run `scripts/install-hooks.sh` for a preview, then `scripts/install-hooks.sh --apply`. The first `/dream` run only proposes changes.
+
+### Upgrading from 3.16.1 or earlier
+
+Run `./cog-update.sh` twice, and answer the prompts on the first run instead of using `--force`. The old script cannot restart itself and knows only its own file list, so the first run installs the new updater and the rewritten validator but not the six new skills, the scripts, the hooks, or the new root documents. The second run, with the new updater, installs them. The first run may end with one syntax-error or `command not found` line, because the old script replaced itself while running. The validator the old script runs may report parity or coverage findings that the first run cannot fix. The second run clears them.
 
 ## [3.17.0] - 2026-12-03
 
@@ -110,17 +121,17 @@ Contributed by [@imMamdouhaboammar](https://github.com/imMamdouhaboammar) ([#24]
 - `.cursor-plugin/plugin.json` joins the version alignment check, and its description now states the real skill count.
 - `WORKFLOW.md` drops the `04-projects/harness/BACKLOG.md` row, which pointed at a file no checkout has.
 
-### Upgrading from 3.16.1 or earlier
-
-Run `./cog-update.sh` twice. The old script does not know the two new files, `scripts/render-harness-report.py` and `cog.local.yaml.example`, so the second run, with the new script, installs them. On the first run, answer the prompts instead of using `--force`: the old force mode aborts on macOS system bash 3.2 with `new_files[@]: unbound variable` when no new file is available. The old script may also print one harmless `command not found` line at the very end, because it replaced itself while running. Later updates restart the new script cleanly.
-
 ### Fixed
 
-- `.gitignore` now ignores `cog-update.sh` backups. The old rule `*.backup.* # created by cog-update.sh` matched nothing: Git does not allow trailing comments, and backups are named `<file>.backup-YYYYMMDD-HHMMSS`.
-- `cog-update.sh --force` and interactive mode stopped after the first updated file. Under `set -e`, `((updated++))` with a zero counter returns status 1 and ends the script. Counters now use `updated=$((updated + 1))`.
-- `cog-update.sh` on Windows (Git Bash, MSYS2) skipped every file whose path starts with a dot, including `.gitignore`, `.claude/skills/*` and `.kiro/*`. MSYS rewrote `cog-upstream/main:.gitignore` into `cog-upstream\main;.gitignore`, so those files looked absent upstream. Upstream reads now go through `upstream_show`, which disables that rewrite for the `git show` call only.
+- `.gitignore` now ignores `cog-update.sh` backups. The old rule `*.backup.* # created by cog-update.sh` matched nothing: Git does not allow trailing comments, and backups are named `<file>.backup-YYYYMMDD-HHMMSS`. (contributed by @barcx, #47)
+- `cog-update.sh --force` and interactive mode stopped after the first updated file. Under `set -e`, `((updated++))` with a zero counter returns status 1 and ends the script. Counters now use `updated=$((updated + 1))`. (contributed by @barcx, #47)
+- `cog-update.sh` on Windows (Git Bash, MSYS2) skipped every file whose path starts with a dot, including `.gitignore`, `.claude/skills/*` and `.kiro/*`. MSYS rewrote `cog-upstream/main:.gitignore` into `cog-upstream\main;.gitignore`, so those files looked absent upstream. Upstream reads now go through `upstream_show`, which disables that rewrite for the `git show` call only. (contributed by @barcx, #47)
 - `cog-update.sh --force` aborted on macOS system bash 3.2 when only new files were available, because an empty array expanded under `set -u`.
 - After an updater restart, the second pass printed "Everything is up to date" and skipped the plugin-mirror rebuild and the validator. It now finishes both.
+
+### Upgrading from 3.16.1 or earlier
+
+Run `./cog-update.sh` twice. The old script does not know the two new files, `scripts/render-harness-report.py` and `cog.local.yaml.example`, so the second run, with the new script, installs them. On the first run, answer the prompts instead of using `--force`: the old force mode aborts on macOS system bash 3.2 with `new_files[@]: unbound variable` when no new file is available. The old script may also print one harmless `command not found` or syntax-error line at the very end, because it replaced itself while running. Later updates restart the new script cleanly.
 
 ## [3.16.1] - 2026-11-15
 
