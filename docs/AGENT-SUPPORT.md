@@ -8,11 +8,11 @@ This document is the packaging contract for contributors and maintainers: which 
 
 | Surface | Shipped format | Coverage | Status |
 |---|---|---:|---|
-| Claude Code | `.claude/skills/*/SKILL.md` + `.claude/agents/*.md` | 43 skills + 10 agents | Full authoritative surface |
-| Antigravity | `.agents/skills/*/SKILL.md` + `.agents/agents/*.md` | 43 skills + 10 agents | Full pointer-stub surface; delegates to `.claude/` |
-| Cursor | `.cursor-plugin/plugin.json` + `.cursorrules` | 43 skills + 10 agents | Full packaged metadata/rules surface |
-| [Agent Plugins](https://agent-plugins.org) standard | Root `plugin.json` + generated `skills/` | 43 skills | Spec 1.0.0 standard surface |
-| Universal agent docs | `AGENTS.md` | 43 commands | Full documented fallback |
+| Claude Code | `.claude/skills/*/SKILL.md` + `.claude/agents/*.md` | 49 skills + 10 agents | Full authoritative surface |
+| Antigravity | `.agents/skills/*/SKILL.md` + `.agents/agents/*.md` | 49 skills + 10 agents | Full pointer-stub surface; delegates to `.claude/` |
+| Cursor | `.cursor-plugin/plugin.json` + `.cursorrules` | 49 skills + 10 agents | Full packaged metadata/rules surface |
+| [Agent Plugins](https://agent-plugins.org) standard | Root `plugin.json` + generated `skills/` | 49 skills | Spec 1.0.0 standard surface |
+| Universal agent docs | `AGENTS.md` | 49 commands | Full documented fallback |
 | Kiro | `.kiro/powers/*/POWER.md` | 7 powers | Core workflows only |
 | Gemini CLI | `.gemini/commands/*.toml` + `.gemini/skills/*.md` | 7 commands | Core workflows only |
 
@@ -20,7 +20,7 @@ This document is the packaging contract for contributors and maintainers: which 
 
 ### Full surfaces
 
-The complete public skill set is the 43 directories currently shipped under `.claude/skills/`. That directory is authoritative for skill names and playbook content.
+The complete public skill set is the 49 directories currently shipped under `.claude/skills/`. That directory is authoritative for skill names and playbook content.
 
 The full surfaces are:
 - Claude Code: authoritative skill and agent definitions
@@ -62,8 +62,10 @@ If you add, remove, rename, or materially change a public COG skill or agent:
 6. Run `./scripts/build-agent-plugin.sh` after Claude skill changes so root `skills/` stays identical to `.claude/skills/`
 7. Update Kiro or Gemini files only when that workflow belongs to their intentionally smaller core surface
 8. Add every new framework file to `FRAMEWORK_FILES` in `cog-update.sh`
-9. Update README, SETUP, marketplace docs, and this file when counts or support claims change
-10. Run `./scripts/validate-agent-surface.sh`
+9. Update README, SETUP, marketplace docs, and this file when counts or support claims change. The validator fails on a skill count that disagrees with `.claude/skills/`
+10. Add `triggers-eval.md` next to the new skill's `SKILL.md` (see `docs/skill-quality.md`)
+11. Run `python3 scripts/check-skill-refs.py --strict` and regenerate `docs/context-bill.md`
+12. Run `COG_MAINTAINER=1 ./scripts/validate-agent-surface.sh` (the variable adds the maintainer checks that CI runs)
 
 ## Validation
 

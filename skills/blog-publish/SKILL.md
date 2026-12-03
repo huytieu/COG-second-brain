@@ -5,13 +5,15 @@ description: >
   (embedded links, optional TL;DR), per-post ASCII art, an agent-readable markdown
   twin, deploy, and social distribution. Use when you say "write a blog post",
   "publish this to my blog", or "push this post to socials".
+roles: [all]
+integrations: [git]
 ---
 
 # blog-publish: static blog post pipeline
 
 ## Configuration
 
-Set these once (`kit.toml`, `.env` or arguments).
+Set these once (in a `.env` file or as arguments).
 
 | Setting | Meaning | Example |
 |---|---|---|

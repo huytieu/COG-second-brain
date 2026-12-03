@@ -81,6 +81,7 @@ Synthesize patterns into actionable frameworks:
 
 ### 5. Cleanup and Archival
 
+- Check the optional `relations:` frontmatter (types: depends_on, supports, contradicts, supersedes). Report dangling targets, open contradictions, and superseded notes outside the archive. Report only, never rewrite
 - Mark processed braindumps: `status: "consolidated"`
 - Add consolidation reference: `consolidated_in: "[[consolidation-YYYY-MM-DD]]"`
 - Offer to move consolidated inbox captures to the folder `RESOLVER.md` names. Ask first. The default is to leave them in place.

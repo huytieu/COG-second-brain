@@ -1,6 +1,8 @@
 ---
 name: museum-art
 description: Source authentic, high-res PUBLIC-DOMAIN artwork from museum open-access APIs (Met, Cleveland, SMK, Rijksmuseum, NGA, Art Institute of Chicago, Getty, Smithsonian) instead of AI-generated or generic-stock imagery. The default move whenever a visual needs an aesthetic, credible image (blog heroes, decks, social cards, essay/spec figures). Verified keyless recipes + licensing rules inside.
+roles: [all]
+integrations: []
 ---
 
 # museum-art: Public-Domain Artwork for Visuals

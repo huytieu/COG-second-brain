@@ -4,6 +4,8 @@ description: >
   CP-7 retrospective: audit checkpoints, evidence quality, action items,
   and harvest candidates. Closes the V-model cycle and feeds the next run.
   Use via /retro after ship, escalate, or significant session.
+roles: [all]
+integrations: []
 ---
 
 # /retro — CP-7 close the V

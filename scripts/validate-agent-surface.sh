@@ -296,6 +296,74 @@ else:
                 + format_names(missing_framework)
             )
 
+        # Every file in a shipped tree must be listed, or installed users never get it.
+        shipped_roots = (
+            ".claude/skills", ".claude/agents", ".claude/roles", ".claude/lib",
+            ".claude/hooks", ".agents", "scripts",
+        )
+        unlisted = set()
+        for root in shipped_roots:
+            base = Path(root)
+            if not base.is_dir():
+                continue
+            for path in base.rglob("*"):
+                rel = path.as_posix()
+                if (
+                    not path.is_file()
+                    or "__pycache__" in path.parts
+                    or path.suffix == ".pyc"
+                    or path.name == ".DS_Store"
+                    or ".backup-" in path.name
+                ):
+                    continue
+                if rel not in declared:
+                    unlisted.add(rel)
+        if unlisted:
+            add(
+                "cog-update.sh FRAMEWORK_FILES does not list shipped files: "
+                + format_names(unlisted)
+            )
+
+        absent = {path for path in declared if not Path(path).is_file()}
+        if absent:
+            add(
+                "cog-update.sh FRAMEWORK_FILES lists files that do not exist: "
+                + format_names(absent)
+            )
+
+# Frontmatter contract from CONTRIBUTING.md: every skill declares roles and integrations.
+for name in sorted(claude_skills):
+    skill_text = Path(f".claude/skills/{name}/SKILL.md").read_text(encoding="utf-8")
+    front = re.match(r"^---\n(.*?)\n---\n", skill_text, re.DOTALL)
+    front_text = front.group(1) if front else ""
+    for key in ("name", "description", "roles", "integrations"):
+        if not re.search(rf"^{key}:", front_text, re.MULTILINE):
+            add(f".claude/skills/{name}/SKILL.md frontmatter is missing {key}")
+
+# Count drift: a skill or command count of 15 or more must equal the skills on disk.
+count_docs = (
+    "README.md", "SETUP.md", "CLAUDE.md", ".cursorrules", "docs/AGENT-SUPPORT.md",
+    ".github/MARKETPLACE.md", "plugin.json", ".claude-plugin/plugin.json",
+    ".cursor-plugin/plugin.json", "marketplace-entry.json",
+)
+count_pattern = re.compile(
+    r"\b(\d+)[ -](?:(?:native|documented|Claude Code|Antigravity|Claude|packaged|AI agent|AI|full)[ ])*"
+    r"(?:skills?|commands?)\b"
+    r"|\"(?:skills|claudeCode|antigravity|agentsMd)\":\s*(\d+)",
+    re.IGNORECASE,
+)
+for doc in count_docs:
+    doc_path = Path(doc)
+    if not doc_path.is_file():
+        continue
+    for match in count_pattern.finditer(doc_path.read_text(encoding="utf-8")):
+        found = int(match.group(1) or match.group(2))
+        if found >= 15 and found != len(claude_skills):
+            add(
+                f"{doc} says {found} skills or commands ({match.group(0)!r}); "
+                f"the repository has {len(claude_skills)} skills"
+            )
+
 if errors:
     print("\n".join(errors))
     sys.exit(1)
@@ -418,6 +486,62 @@ if [[ -f docs/AGENT-SUPPORT.md ]]; then
   ok "docs/AGENT-SUPPORT.md exists"
 else
   record_failure "docs/AGENT-SUPPORT.md is missing"
+fi
+
+# Maintainer checks. They run only when COG_MAINTAINER=1, which CI sets. A user's
+# clone has tests/ too, and a user's own skills and notes change these numbers.
+if [[ "${COG_MAINTAINER:-}" == "1" ]]; then
+  info "Running maintainer checks"
+
+  if [[ -f scripts/check-skill-refs.py ]]; then
+    if refs_report="$(python3 scripts/check-skill-refs.py --strict 2>&1)"; then
+      ok "No dangling skill or agent references"
+    else
+      while IFS= read -r line; do
+        [[ -n "$line" ]] && record_failure "$line"
+      done <<< "$refs_report"
+    fi
+  fi
+
+  # The fast tests for the maintenance scripts and the two skill scripts. The slower
+  # hook test (tests/test-hooks.sh) runs in CI only. Set COG_MAINTAINER_SKIP_TESTS=1 to skip.
+  if [[ "${COG_MAINTAINER_SKIP_TESTS:-}" != "1" ]]; then
+    for maint_test in \
+      tests/test-brain-lint.py \
+      tests/test-check-skill-refs.py \
+      tests/test-context-bill.py \
+      .claude/skills/best-of-n/scripts/test_tournament.py \
+      .claude/skills/digest/scripts/test_chunk_markdown.py
+    do
+      [[ -f "$maint_test" ]] || continue
+      if python3 "$maint_test" >/dev/null 2>&1; then
+        ok "$maint_test passes"
+      else
+        record_failure "$maint_test fails; run it to see why"
+      fi
+    done
+  fi
+
+  if [[ -f scripts/context-bill.py && -f scripts/context-budget.txt ]]; then
+    max_always="$(awk '$1 == "max-always" { print $2 }' scripts/context-budget.txt)"
+    max_skill="$(awk '$1 == "max-skill" { print $2 }' scripts/context-budget.txt)"
+    if bill_report="$(python3 scripts/context-bill.py --check --max-always "$max_always" --max-skill "$max_skill" 2>&1)"; then
+      ok "Context bill is within the budget in scripts/context-budget.txt"
+    else
+      while IFS= read -r line; do
+        [[ -n "$line" ]] && record_failure "$line"
+      done <<< "$bill_report"
+    fi
+
+    bill_tmp="$(mktemp "${TMPDIR:-/tmp}/cog-context-bill.XXXXXX")"
+    python3 scripts/context-bill.py --write "$bill_tmp" >/dev/null
+    if [[ -f docs/context-bill.md ]] && diff -q "$bill_tmp" docs/context-bill.md >/dev/null 2>&1; then
+      ok "docs/context-bill.md matches the current bill"
+    else
+      record_failure "docs/context-bill.md is missing or stale; run python3 scripts/context-bill.py --write docs/context-bill.md"
+    fi
+    rm -f "$bill_tmp"
+  fi
 fi
 
 if [[ $failures -gt 0 ]]; then

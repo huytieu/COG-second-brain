@@ -15,7 +15,7 @@ For every idea the skill compares the source with what COG already does in the s
 
 ## When to Invoke
 
-- `/lizard <ref>` or `/copy <ref>`
+- `/lizard <ref>`
 - "Steal from this", "learn from this repo", "apply ideas from this article", "mimic this setup"
 - The user pastes a skill, a README or an article and asks what COG should take from it
 
@@ -141,7 +141,7 @@ Otherwise apply directly. The report makes the changes reviewable.
 
 ### 7. Report
 
-Load `resources/report-template.md` now, not earlier. Write the note to:
+Load `resources/report-template.md` at this step. Write the note to:
 
 ```
 05-knowledge/lizard/YYYY-MM-DD-<source-slug>.md

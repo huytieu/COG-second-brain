@@ -1,7 +1,7 @@
 {
   "name": "cog-second-brain",
-  "version": "3.17.0",
-  "description": "Self-evolving second brain with 43 AI agent skills, 10 agents, and people CRM. Closed-loop harness release: a V-model verification lifecycle (spec to evidence, criterion-traced checkpoints), read-only verifier agents that observe artifacts instead of trusting worker summaries, risk lanes, multi-session ultragoals with a north-star acceptance gate, plus craft skills for writing, visual work, and a paired anti-slop design system for marketing and product UI. Inspired by Garry Tan's gstack specialist sessions, gbrain knowledge patterns, and dwarves-kit closed-loop execution. Works with Claude Code, Antigravity, Cursor, Kiro, Gemini CLI, Codex, and any markdown-reading agent.",
+  "version": "3.18.0",
+  "description": "Self-evolving second brain with 49 AI agent skills, 10 agents, and people CRM. Closed-loop harness release: a V-model verification lifecycle (spec to evidence, criterion-traced checkpoints), read-only verifier agents that observe artifacts instead of trusting worker summaries, risk lanes, multi-session ultragoals with a north-star acceptance gate, plus craft skills for writing, visual work, and a paired anti-slop design system for marketing and product UI. Inspired by Garry Tan's gstack specialist sessions, gbrain knowledge patterns, and dwarves-kit closed-loop execution. Works with Claude Code, Antigravity, Cursor, Kiro, Gemini CLI, Codex, and any markdown-reading agent.",
   "author": {
     "name": "Huy Tieu",
     "url": "https://github.com/huytieu"
@@ -290,6 +290,36 @@
       "name": "youtube-video-kit",
       "path": ".claude/skills/youtube-video-kit/SKILL.md",
       "description": "YouTube packaging: thumbnail, animated opening title, ElevenLabs music bed, and the upload metadata bundle"
+    },
+    {
+      "name": "dream",
+      "path": ".claude/skills/dream/SKILL.md",
+      "description": "Maintenance pass for the vault: lints notes, files inbox captures, adds back-links, finds patterns, checks quotes, and writes a morning note where every change has an id you can keep or undo"
+    },
+    {
+      "name": "context-audit",
+      "path": ".claude/skills/context-audit/SKILL.md",
+      "description": "Report-only audit of always-loaded context: duplicate rules, stale lines, and skills with weak when-to-use text, ranked by tokens saved"
+    },
+    {
+      "name": "skillify",
+      "path": ".claude/skills/skillify/SKILL.md",
+      "description": "Turn a workflow you did by hand into a tested skill, or edit a skill without lowering its score"
+    },
+    {
+      "name": "digest",
+      "path": ".claude/skills/digest/SKILL.md",
+      "description": "Pre-pack a long Markdown document and summarize it in layers, with quotes that a script can verify against the raw file"
+    },
+    {
+      "name": "best-of-n",
+      "path": ".claude/skills/best-of-n/SKILL.md",
+      "description": "Generate N candidates, pick the best with a pivot tournament of pairwise judgements, then gate the winner"
+    },
+    {
+      "name": "lizard",
+      "path": ".claude/skills/lizard/SKILL.md",
+      "description": "Fold ideas from a repo, article, or skill into your COG setup, judging each as adopt, adapt, decide, exists, or reject"
     }
   ],
   "metadata": {
@@ -297,7 +327,7 @@
     "architecture": "multi-agent-skill-pack",
     "features": [
       "Self-evolving intelligence with pattern recognition",
-      "Self-healing system with auto-updating cross-references",
+      "Maintenance pass (/dream) that files inbox captures, adds back-links, and reports orphans and unverified quotes",
       "Verification-first approach (no AI hallucinations)",
       "Privacy-first architecture with strict domain separation",
       "Plain text markdown files (no database, no vendor lock-in)",
@@ -319,7 +349,7 @@
     "requirements": {
       "obsidian": "Recommended for markdown file management",
       "git": "Optional but recommended for version control and safe updates",
-      "claudeCode": "Recommended for the full 43-skill native experience",
+      "claudeCode": "Recommended for the full 49-skill native experience",
       "kiro": "Optional - ships 7 native core powers",
       "geminiCli": "Optional - ships 7 native core commands",
       "agentsMd": "Universal fallback surface for Codex and other markdown-reading agents"
@@ -331,8 +361,8 @@
       "validation": "Run ./scripts/validate-agent-surface.sh before publishing or after framework updates"
     },
     "directoryStructure": {
-      ".claude/skills": "43 Claude Code skills (full surface)",
-      ".claude/agents": "10 agent definitions - 6 workers plus 4 read-only verifiers",
+      ".claude/skills": "49 Claude Code skills (full surface)",
+      ".claude/agents": "10 agent definitions - 6 workers plus 4 verification agents",
       ".claude/roles": "7 role packs for personalized skill and integration recommendations",
       ".kiro/powers": "7 Kiro powers (core workflows)",
       ".gemini/commands": "7 Gemini CLI commands (core workflows)",
@@ -346,23 +376,27 @@
       "04-projects": "Project-specific tracking",
       "05-knowledge": "Consolidated insights and patterns",
       ".claude/lib": "Harness shell helpers (checkpoint recorder, risk-lane classifier)",
-      "WORKFLOW.md": "The V-model lifecycle: checkpoints, gate classes, evidence contract"
+      "WORKFLOW.md": "The V-model lifecycle: checkpoints, gate classes, evidence contract",
+      "RESOLVER.md": "Filing rules: where each note goes, the 00-inbox exit rule, and the notability gate",
+      "docs/brain-conventions.md": "Page layout, citations, relations, identity, and the trust rule for fetched text",
+      "scripts": "Maintenance scripts: brain-lint, context-bill, check-skill-refs, install-hooks",
+      ".claude/hooks": "Opt-in safety hooks (safety-gate, secrets-guard); never installed by the updater"
     },
     "skillArchitecture": {
       "type": "agent-skills",
-      "skills": 43,
+      "skills": 49,
       "workerAgents": 10,
       "rolePacks": 7,
       "invocation": "model-invoked",
       "progressiveDisclosure": true,
       "nativeSurfaces": {
-        "claudeCode": 43,
-        "antigravity": 43,
+        "claudeCode": 49,
+        "antigravity": 49,
         "kiro": 7,
         "geminiCli": 7,
-        "agentsMd": 43
+        "agentsMd": 49
       },
-      "description": "Self-contained skills with worker delegation and a read-only verification layer, full Claude Code and Antigravity surfaces, core native Kiro/Gemini surfaces, and AGENTS.md as the universal fallback"
+      "description": "Self-contained skills with worker delegation and a verification layer, full Claude Code and Antigravity surfaces, core native Kiro/Gemini surfaces, and AGENTS.md as the universal fallback"
     }
   }
 }

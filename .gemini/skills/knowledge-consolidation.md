@@ -48,5 +48,8 @@ tags: ["#framework", "#knowledge"]
 
 **Report** → `05-knowledge/consolidated/consolidation-YYYY-MM-DD.md`
 
-### 5. Mark Processed
+### 5. Check Relations
+Read the optional `relations:` frontmatter (types: depends_on, supports, contradicts, supersedes). Report dangling targets, open contradictions, and superseded notes outside the archive. Report only, never rewrite.
+
+### 6. Mark Processed
 Add `consolidated: YYYY-MM-DD` to frontmatter of processed braindumps. Offer to move consolidated inbox captures to the folder `RESOLVER.md` names. Ask first. The default is to leave them in place.

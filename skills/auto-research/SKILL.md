@@ -19,7 +19,7 @@ Inspired by Karpathy's autoresearch — but for strategic thinking instead of ML
 
 **Check `agent_mode` in `00-inbox/MY-PROFILE.md` frontmatter:**
 - If `agent_mode: team` — use the full parallel agent execution strategy (5-7 agents). This skill benefits massively from team mode.
-- If `agent_mode: solo` — run 2-3 sequential research passes with the configured search and fetch tools (see Search Provider), produce a lighter analysis without the full multi-thread structure.
+- If `agent_mode: solo` - run 2-3 sequential research passes with the configured search and fetch tools (see Search Provider), produce a lighter analysis without the full multi-thread structure.
 
 ## Search Provider
 
@@ -80,7 +80,7 @@ Not all threads apply to every question. Pick the 5-7 most relevant. **Thread 7 
 
 ### Phase 2: Parallel Deep Research (Spawn 5-7 Agents Simultaneously)
 
-**CRITICAL: Launch ALL agents in a single message.** Use `run_in_background: true` for all agents.
+**CRITICAL: Launch ALL agents in a single message.** Use `run_in_background: true` for all agents, and `subagent_type: worker-researcher` for each. Every worker writes its thread to `/tmp/research-[thread-slug].md` and returns only the path with a one-line status. The orchestrator reads the files in Phase 3.
 
 Each agent gets a detailed prompt following this template:
 
@@ -93,14 +93,14 @@ EXISTING CONTEXT: [any relevant vault context]
 
 RESEARCH METHODOLOGY:
 SEARCH TOOLS: [the search and fetch tools chosen in Search Provider; default WebSearch and WebFetch]
-1. Search for 8-12 high-quality sources with those tools (prioritize: research reports, expert analyses, company filings, academic papers, industry publications — NOT listicles or superficial blog posts)
+1. Search for 8-12 high-quality sources with those tools (prioritize: research reports, expert analyses, company filings, academic papers, industry publications - NOT listicles or superficial blog posts)
 2. For each source found, fetch the page to read the full content and extract key arguments, data points, and frameworks
 3. Look for CONFLICTING viewpoints — don't just confirm one narrative
 4. Identify specific data points, statistics, and concrete examples
 5. Note the credibility and potential bias of each source
 6. FOR EMERGING TECH THREADS: Go beyond polished sources. Search GitHub repos (README, issues, discussions), Twitter/X threads from builders, Discord/forum discussions, conference talk summaries, arXiv preprints, and early blog posts. The goal is to surface concepts that are pre-mainstream but technically promising. For each concept found, assess: maturity level, technical approach, relevance to the user's use case, and what it would take to adopt/integrate.
 
-OUTPUT FORMAT (return ALL of this):
+OUTPUT FORMAT (write ALL of this to your file, then return the path):
 
 ## Thread: [thread name]
 

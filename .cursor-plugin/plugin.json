@@ -1,8 +1,8 @@
 {
   "name": "cog-second-brain",
   "displayName": "COG: Agentic Second Brain",
-  "version": "3.17.0",
-  "description": "Self-evolving second brain powered by AI agents, Obsidian markdown, and Git. 43 skills, 10 agents (6 workers + 4 read-only verifiers), people CRM with tiered enrichment. Closed-loop harness release: V-model verification lifecycle with criterion-traced evidence, risk lanes, multi-session ultragoals with a north-star acceptance gate, craft skills for writing and visuals, and paired anti-slop design skills for marketing and product UI. Works with Claude Code, Cursor, Kiro, Gemini CLI, and Codex.",
+  "version": "3.18.0",
+  "description": "Self-evolving second brain powered by AI agents, Obsidian markdown, and Git. 49 skills, 10 agents (6 workers + 4 verification agents), people CRM with tiered enrichment. Closed-loop harness release: V-model verification lifecycle with criterion-traced evidence, risk lanes, multi-session ultragoals with a north-star acceptance gate, craft skills for writing and visuals, and paired anti-slop design skills for marketing and product UI. Works with Claude Code, Cursor, Kiro, Gemini CLI, and Codex.",
   "author": {
     "name": "Huy Tieu",
     "email": "tqhuy1991@gmail.com",
@@ -255,6 +255,36 @@
       "name": "youtube-video-kit",
       "path": ".claude/skills/youtube-video-kit/SKILL.md",
       "description": "YouTube packaging: thumbnail, animated opening title, ElevenLabs music bed, and the upload metadata bundle"
+    },
+    {
+      "name": "dream",
+      "path": ".claude/skills/dream/SKILL.md",
+      "description": "Maintenance pass for the vault: lints notes, files inbox captures, adds back-links, finds patterns, checks quotes, and writes a morning note where every change has an id you can keep or undo"
+    },
+    {
+      "name": "context-audit",
+      "path": ".claude/skills/context-audit/SKILL.md",
+      "description": "Report-only audit of always-loaded context: duplicate rules, stale lines, and skills with weak when-to-use text, ranked by tokens saved"
+    },
+    {
+      "name": "skillify",
+      "path": ".claude/skills/skillify/SKILL.md",
+      "description": "Turn a workflow you did by hand into a tested skill, or edit a skill without lowering its score"
+    },
+    {
+      "name": "digest",
+      "path": ".claude/skills/digest/SKILL.md",
+      "description": "Pre-pack a long Markdown document and summarize it in layers, with quotes that a script can verify against the raw file"
+    },
+    {
+      "name": "best-of-n",
+      "path": ".claude/skills/best-of-n/SKILL.md",
+      "description": "Generate N candidates, pick the best with a pivot tournament of pairwise judgements, then gate the winner"
+    },
+    {
+      "name": "lizard",
+      "path": ".claude/skills/lizard/SKILL.md",
+      "description": "Fold ideas from a repo, article, or skill into your COG setup, judging each as adopt, adapt, decide, exists, or reject"
     }
   ],
   "agents": [

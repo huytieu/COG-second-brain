@@ -1,6 +1,6 @@
 ---
 name: skillify
-description: Turn a workflow you have done by hand into a tested skill, or edit an existing skill without lowering its score. Does the work on 3 to 10 items first, gets your approval, writes the skill with a done-means list and a triggers-eval.md file, and compares it with a plain prompt before keeping it.
+description: Turn a workflow you have done by hand into a tested skill, or edit an existing skill without lowering its score. Does the work on 3 to 10 items first, gets your approval, writes the skill with a done-means list and a triggers-eval.md file, and compares it with a bare prompt before keeping it.
 roles: [all]
 integrations: []
 ---
@@ -9,7 +9,7 @@ integrations: []
 
 ## Purpose
 
-A skill costs tokens every time it loads. This skill makes each new skill earn its place with evidence: a result you approved, a list of outputs that can be checked, trigger phrases that route to it, and a win over a plain prompt. It also guards edits, so a change cannot make an existing skill worse.
+A skill costs tokens every time it loads. This skill makes each new skill earn its place with evidence: a result you approved, a list of outputs that can be checked, trigger phrases that route to it, and a win over a bare prompt. It also guards edits, so a change cannot make an existing skill worse.
 
 The pattern comes from the skillify meta-skill in [gbrain](https://github.com/garrytan/gbrain) and from the cut-list habit in [gstack](https://github.com/garrytan/gstack). The text here is original. Policy and the cut list live in `docs/skill-quality.md`.
 
@@ -57,11 +57,11 @@ Use a deterministic check where one exists. A script beats a judgment.
 
 Create `.claude/skills/<name>/triggers-eval.md` from `references/triggers-eval-template.md`. It needs at least 5 trigger phrases, each worded differently from the description and from the other phrases, plus 2 near-miss phrases that belong to another skill and 1 phrase that needs no skill. Check each phrase by giving a fresh context the skill names and descriptions only, and ask which skill it would pick or whether none fits. Fix the description until every row passes.
 
-### 6. Compare with a plain prompt
+### 6. Compare with a bare prompt
 
 Pick 3 items from step 2. Run each item two ways in a fresh context each time:
 
-- **Plain**: one sentence describing the task. The skill is not loaded.
+- **Bare**: one sentence describing the task. The skill is not loaded.
 - **Skill**: the new skill.
 
 Run both arms in a scratch folder with outward steps stubbed. A separate reviewer, not the author, scores each result against the Done means list. Record items met out of the list length, and a cost number such as tokens, tool calls or minutes.
@@ -92,5 +92,5 @@ Run this before every edit, including small ones.
 2. The user approved the by-hand result before the skill was written.
 3. Done means in the new skill is a numbered list of checkable outputs.
 4. `triggers-eval.md` has at least 5 paraphrased phrases and every row passes.
-5. `eval-log.md` records a plain-prompt comparison with scores and cost for both arms.
+5. `eval-log.md` records a bare-prompt comparison with scores and cost for both arms.
 6. For an edit, the log shows a baseline row and a new row, and the new row is not lower.

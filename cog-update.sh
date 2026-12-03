@@ -264,6 +264,52 @@ FRAMEWORK_FILES=(
   ".gemini/skills/url-dump.md"
   ".gemini/skills/update-cog.md"
 
+  # Brain conventions, maintenance runbooks, and quality policy
+  "RESOLVER.md"
+  "BRAIN-HEALTHCHECK.md"
+  "BRAIN-MAINTENANCE.md"
+  "docs/brain-conventions.md"
+  "docs/skill-quality.md"
+  "docs/context-bill.md"
+  "docs/hooks.md"
+
+  # Maintenance scripts and the opt-in safety hook pack (the updater never edits your settings)
+  "scripts/brain-lint.py"
+  "scripts/check-skill-refs.py"
+  "scripts/skill-refs-allowlist.txt"
+  "scripts/context-bill.py"
+  "scripts/context-budget.txt"
+  "scripts/install-hooks.sh"
+  ".claude/hooks/safety-gate.py"
+  ".claude/hooks/secrets-guard.py"
+
+  # Skills added in 3.18.0
+  ".claude/skills/best-of-n/SKILL.md"
+  ".claude/skills/best-of-n/triggers-eval.md"
+  ".claude/skills/best-of-n/scripts/test_tournament.py"
+  ".claude/skills/best-of-n/scripts/tournament.py"
+  ".claude/skills/context-audit/SKILL.md"
+  ".claude/skills/context-audit/triggers-eval.md"
+  ".claude/skills/digest/SKILL.md"
+  ".claude/skills/digest/triggers-eval.md"
+  ".claude/skills/digest/scripts/chunk_markdown.py"
+  ".claude/skills/digest/scripts/test_chunk_markdown.py"
+  ".claude/skills/dream/SKILL.md"
+  ".claude/skills/dream/triggers-eval.md"
+  ".claude/skills/lizard/SKILL.md"
+  ".claude/skills/lizard/triggers-eval.md"
+  ".claude/skills/lizard/resources/report-template.md"
+  ".claude/skills/skillify/SKILL.md"
+  ".claude/skills/skillify/references/eval-log-template.md"
+  ".claude/skills/skillify/references/triggers-eval-template.md"
+  ".claude/skills/skillify/triggers-eval.md"
+  ".agents/skills/dream/SKILL.md"
+  ".agents/skills/context-audit/SKILL.md"
+  ".agents/skills/skillify/SKILL.md"
+  ".agents/skills/digest/SKILL.md"
+  ".agents/skills/best-of-n/SKILL.md"
+  ".agents/skills/lizard/SKILL.md"
+
   # Plugin metadata
   ".claude-plugin/plugin.json"
   ".cursor-plugin/plugin.json"
@@ -531,8 +577,9 @@ update_file() {
 
   mode=$(upstream_file_mode "$file")
   case "$mode" in
-    100755) chmod +x "$tmp" || { rm -f "$tmp"; return 1; } ;;
-    100644) chmod -x "$tmp" || { rm -f "$tmp"; return 1; } ;;
+    # Set the full mode. mktemp creates the file as 0600, and a bare +x would leave it 0711.
+    100755) chmod 755 "$tmp" || { rm -f "$tmp"; return 1; } ;;
+    100644) chmod 644 "$tmp" || { rm -f "$tmp"; return 1; } ;;
     *)
       rm -f "$tmp"
       err "Unsupported upstream file mode for $file: ${mode:-unknown}"

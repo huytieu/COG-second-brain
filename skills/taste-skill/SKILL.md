@@ -1,6 +1,8 @@
 ---
 name: taste-skill
 description: Anti-slop frontend skill for landing pages, portfolios, and redesigns. The agent reads the brief, infers the right design direction, and ships interfaces that do not look templated. Real design systems when applicable, audit-first on redesigns, strict pre-flight check.
+roles: [all]
+integrations: []
 ---
 
 # tasteskill: Anti-Slop Frontend Skill
@@ -638,7 +640,7 @@ The Reference Vocabulary (`references/pattern-vocabulary.md`) names patterns. Th
 
 ### 12.A File Location
 ```
-skills/taste-skill/blocks/
+.claude/skills/taste-skill/blocks/
   hero/
     asymmetric-split.md
     editorial-manifesto.md

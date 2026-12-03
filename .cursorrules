@@ -1,15 +1,15 @@
-# COG Second Brain — Cursor Rules
+# COG Second Brain - Cursor Rules
 # This is the Cursor-compatible version of CLAUDE.md
-# COG: Cognition + Obsidian + Git — a self-evolving agentic second brain
+# COG: Cognition + Obsidian + Git - a self-evolving agentic second brain
 # Inspired by Garry Tan's gstack and gbrain patterns
 
 ## Skills
 
-COG exposes 43 skills via `.claude/skills/*/SKILL.md`. Each skill has a `name` and `description` in YAML frontmatter. Use AGENTS.md as the universal command reference.
+COG exposes 49 skills via `.claude/skills/*/SKILL.md`. Each skill has a `name` and `description` in YAML frontmatter. Use AGENTS.md as the universal command reference.
 
 ## Worker Agents
 
-10 agents live in `.claude/agents/`: 6 workers handle data-heavy tasks, 4 read-only verifiers check the result against acceptance criteria by observing the artifact. The lead session handles reasoning and synthesis.
+10 agents live in `.claude/agents/`: 6 workers handle data-heavy tasks, 4 verification agents check the result against acceptance criteria by observing the artifact. The lead session handles reasoning and synthesis.
 
 - worker-data-collector: Structured extraction from GitHub, Slack, Jira, Linear
 - worker-researcher: Web research with source citations
@@ -45,13 +45,13 @@ The notes can live outside this repository. Read `vault_path` from `cog.local.ya
 The folders below live under `vault_path`.
 
 ```
-00-inbox/          — Config files and unsorted captures (see RESOLVER.md)
-01-daily/          — Briefs and check-ins
-02-personal/       — Personal braindumps (private)
-03-professional/   — Professional braindumps and strategy
-04-projects/       — Per-project tracking
-05-knowledge/      — Consolidated insights, people CRM, patterns
-06-templates/      — Document templates
+00-inbox/          - Config files and unsorted captures (see RESOLVER.md)
+01-daily/          - Briefs and check-ins
+02-personal/       - Personal braindumps (private)
+03-professional/   - Professional braindumps and strategy
+04-projects/       - Per-project tracking
+05-knowledge/      - Consolidated insights, people CRM, patterns
+06-templates/      - Document templates
 ```
 
 ## Citation Rule

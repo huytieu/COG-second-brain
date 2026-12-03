@@ -7,6 +7,8 @@ description: >
   phase runs CP-1→CP-6 with adversarial verification. Opt-in: invoke with
   /ultragoal or by calling something a long-running goal. Ordinary work does not
   run this.
+roles: [all]
+integrations: []
 ---
 
 # Ultragoal — the closed loop for goals too big to ship in one run

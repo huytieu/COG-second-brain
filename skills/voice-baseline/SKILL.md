@@ -1,6 +1,8 @@
 ---
 name: voice-baseline
 description: Measure your own writing corpus for the words and sentence shapes you over-use, so an agent writing in your voice stops amplifying your tics into a style. Produces a counted baseline file and checks any new draft against it. Use when an agent's drafts start sounding like a caricature of you, before publishing anything written in your voice, or every ten new pieces to re-measure.
+roles: [all]
+integrations: []
 ---
 
 # voice-baseline

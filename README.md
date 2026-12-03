@@ -1,6 +1,6 @@
 # COG: The Agentic Second Brain That Actually Self-Evolves
 
-**Cognition + Obsidian + Git** — A self-evolving second brain powered by AI agents, markdown files, and version control. No database, no vendor lock-in — just `.md` files that think.
+**Cognition + Obsidian + Git** - A self-evolving second brain powered by AI agents, markdown files, and version control. No database, no vendor lock-in - just `.md` files that think.
 
 [Quick Start](#quick-start) | [Skills](#skills) | [Features](#features-at-a-glance) | [FAQ](#faq) | [SETUP.md](SETUP.md)
 
@@ -11,9 +11,9 @@
 ```mermaid
 graph LR
     A[You] -- natural language --> B[AI Agent]
-    B -- runs --> C[43 Skills]
+    B -- runs --> C[49 Skills]
     C -- delegates to --> W[6 Workers]
-    C -- verified by --> V[4 Read-Only Verifiers]
+    C -- verified by --> V[4 Verification Agents]
     C -- reads & writes --> D[.md Files]
     W -- reads & writes --> D
     V -- observes --> D
@@ -47,7 +47,7 @@ cd COG-second-brain
 npx skills add huytieu/COG-second-brain
 ```
 
-Done — COG is personalized and ready in ~2 minutes. See [SETUP.md](SETUP.md) for optional config (Git sync, iCloud, Obsidian Tasks, etc.).
+Done - COG is personalized and ready in ~2 minutes. See [SETUP.md](SETUP.md) for optional config (Git sync, iCloud, Obsidian Tasks, etc.).
 
 ## Agent Support Matrix
 
@@ -55,13 +55,13 @@ COG ships a **full Claude Code surface**, a **full Antigravity surface**, plus *
 
 | Surface | Current support | Notes |
 |---|---|---|
-| Claude Code | 43 native skills + 10 agents (6 workers + 4 verifiers) | Full first-class surface |
-| Antigravity | 43 skills + 10 agents (pointer-stub format) | Full surface — thin stubs in `.agents/` delegate to the `.claude/` playbooks, which stay authoritative |
-| [Agent Plugins](https://agent-plugins.org) standard | Root `plugin.json` + `skills/` (43 skills) | Spec 1.0.0 conformant; any standard-aware client loads COG as a plugin |
+| Claude Code | 49 native skills + 10 agents (6 workers + 4 verifiers) | Full first-class surface |
+| Antigravity | 49 skills + 10 agents (pointer-stub format) | Full surface - thin stubs in `.agents/` delegate to the `.claude/` playbooks, which stay authoritative |
+| [Agent Plugins](https://agent-plugins.org) standard | Root `plugin.json` + `skills/` (49 skills) | Spec 1.0.0 conformant; any standard-aware client loads COG as a plugin |
 | Cursor | Plugin manifest + rules | `.cursor-plugin/plugin.json` + `.cursorrules` |
 | Kiro | 7 native powers | Core workflows today |
 | Gemini CLI | 7 native commands | Core workflows today |
-| `AGENTS.md` | 43 documented commands | Universal fallback for Codex and other agents |
+| `AGENTS.md` | 49 documented commands | Universal fallback for Codex and other agents |
 
 Before publishing or updating framework files, run `./scripts/validate-agent-surface.sh` to catch drift between manifests, docs, and shipped files. See [docs/AGENT-SUPPORT.md](docs/AGENT-SUPPORT.md) for the detailed support matrix and contributor rules.
 
@@ -78,7 +78,25 @@ Before publishing or updating framework files, run `./scripts/validate-agent-sur
 | **weekly-checkin** | Cross-domain pattern analysis | "Weekly review" |
 | **knowledge-consolidation** | Build frameworks from scattered notes | "Consolidate my knowledge" |
 | **update-cog** | Update framework files without touching your content | "Update COG" |
-| **memory-hygiene** | Trust sweep of persistent memory — re-verify claims against the live environment, stamp `last_verified` + confidence | "Audit my memories" |
+| **memory-hygiene** | Trust sweep of persistent memory - re-verify claims against the live environment, stamp `last_verified` + confidence | "Audit my memories" |
+| **digest** | Pre-pack a long Markdown file and summarize it in layers, one note per section, with quotes a script can verify | "Digest this document" |
+
+### Vault Maintenance Skills
+
+Filing rules live in [RESOLVER.md](RESOLVER.md). Page layout, citations, relations, and the trust rule for fetched text live in [docs/brain-conventions.md](docs/brain-conventions.md). The weekly and monthly runbook is [BRAIN-MAINTENANCE.md](BRAIN-MAINTENANCE.md), and the metrics are in [BRAIN-HEALTHCHECK.md](BRAIN-HEALTHCHECK.md).
+
+| Skill | What it does | Try saying... |
+|---|---|---|
+| **dream** | Maintenance pass: lints notes, files inbox captures, adds back-links, checks quotes, reports orphans, and writes a morning note where each change has an id you can keep or undo | "Run the maintenance pass" |
+| **context-audit** | Report-only audit of the always-loaded context (instruction files and skill descriptions), ranked by tokens saved | "Audit my context" |
+
+### Skill Building and Selection
+
+| Skill | What it does | Try saying... |
+|---|---|---|
+| **skillify** | Turn a workflow you did by hand into a tested skill, or edit a skill without lowering its score. A skill stays only if it beats a bare prompt | "Make this repeatable" |
+| **lizard** | Fold ideas from a repo, article, or skill into your setup, judging each as adopt, adapt, decide, exists, or reject | "Learn from this repo" |
+| **best-of-n** | Generate N candidates, pick the best with pairwise judging in both slots, then gate the winner | "Give me three versions and pick the best" |
 
 ### Team Intelligence Skills (for Product & Engineering Leads)
 
@@ -107,13 +125,13 @@ Before publishing or updating framework files, run `./scripts/validate-agent-sur
 
 | Skill | What it does | Try saying... |
 |---|---|---|
-| **auto-research** | Deep strategic research engine — decomposes questions into parallel research threads with multiple agents | "Research the future of AI testing tools" |
+| **auto-research** | Deep strategic research engine - decomposes questions into parallel research threads with multiple agents | "Research the future of AI testing tools" |
 
 ### Content Creation
 
 | Skill | What it does | Try saying... |
 |---|---|---|
-| **content-factory** | Autonomous content pipeline — scout announcements, triage by trend momentum + your unique angle, publish with ledger dedup, hard volume caps, and screenshot-verified posting | "Run the content factory" |
+| **content-factory** | Autonomous content pipeline - scout announcements, triage by trend momentum + your unique angle, publish with ledger dedup, hard volume caps, and screenshot-verified posting | "Run the content factory" |
 | **blog-publish** | Write and publish a post to your own blog, with a markdown twin and social distribution | "Publish this to my blog" |
 | **social-media-kit** | Teaser video, GIF, and card images for every social post | "Make the social kit for this post" |
 | **youtube-video-kit** | Thumbnail, opening title, music bed, and upload metadata | "Make a thumbnail and intro for this video" |
@@ -167,7 +185,7 @@ COG uses a worker agent architecture inspired by [garrytan/gstack](https://githu
 | **worker-publisher** | Publishing to Slack, Confluence, Notion | Sonnet |
 | **brief-people-updater** | Batch-update people profiles from meetings/briefs | Sonnet |
 
-**Read-only verifiers** (they cannot edit files or mutate external state):
+**Verification agents** (`task-verifier` and `integration-verifier` are read-only and cannot edit files or mutate external state; `fix-agent` edits files after a failed check; `harvest-curator` only proposes):
 
 | Agent | What it does | Checkpoint |
 |---|---|---|
@@ -184,17 +202,17 @@ COG uses a worker agent architecture inspired by [garrytan/gstack](https://githu
 
 Track the people you work with using progressive, evidence-based profiles in `05-knowledge/people/`. Profiles auto-escalate via tiered enrichment:
 
-- **Tier 3 (Stub)** — 1 mention: name, role, one-line context
-- **Tier 2 (Moderate)** — 3+ mentions: executive snapshot, working style, strengths
-- **Tier 1 (Full)** — 8+ mentions or direct meeting: complete profile with all sections
+- **Tier 3 (Stub)** - 1 mention: name, role, one-line context
+- **Tier 2 (Moderate)** - 3+ mentions: executive snapshot, working style, strengths
+- **Tier 1 (Full)** - 8+ mentions or direct meeting: complete profile with all sections
 
 Every observation includes a source citation with confidence level. See `05-knowledge/people/README.md` for details.
 
 ### Role Packs (Personalized Recommendations)
 
-COG matches your role during onboarding to a **role pack** that prioritizes the most relevant skills and integrations for you. Available role packs: Product Manager, Engineering Lead, Engineer, Designer, Founder, Marketer — or create your own from the template.
+COG matches your role during onboarding to a **role pack** that prioritizes the most relevant skills and integrations for you. Available role packs: Product Manager, Engineering Lead, Engineer, Designer, Founder, Marketer - or create your own from the template.
 
-> **New to team skills?** These require GitHub CLI (`gh`) and work best with Linear, Slack, and PostHog MCP integrations. They degrade gracefully — start with just GitHub and add integrations over time. See [SETUP.md](SETUP.md) for configuration.
+> **New to team skills?** These require GitHub CLI (`gh`) and work best with Linear, Slack, and PostHog MCP integrations. They degrade gracefully - start with just GitHub and add integrations over time. See [SETUP.md](SETUP.md) for configuration.
 
 ## The Evolution Cycle
 
@@ -215,34 +233,34 @@ graph TD
     RN --> KB[PM: Update knowledge base]
 ```
 
-- **Daily capture** — braindump raw thoughts; COG classifies by domain and extracts action items
-- **Daily intelligence** — personalized news briefings with verified, sourced news
-- **Daily team brief** — cross-reference GitHub, Linear, Slack, PostHog, meetings into one brief with two-way sync
-- **Meeting processing** — extract decisions, action items, and team dynamics from transcripts
-- **Weekly reflection** — pattern analysis across all domains surfaces insights you'd miss
-- **Weekly deep dive** — comprehensive analysis for board prep, retros, and strategic planning
-- **Monthly synthesis** — scattered notes become consolidated frameworks and a knowledge base
-- **Strategic research** — deep multi-agent investigation of strategic questions with real sources
-- **PM workflow** — full product lifecycle from PRD to release notes to knowledge base updates
+- **Daily capture** - braindump raw thoughts; COG classifies by domain and extracts action items
+- **Daily intelligence** - personalized news briefings with verified, sourced news
+- **Daily team brief** - cross-reference GitHub, Linear, Slack, PostHog, meetings into one brief with two-way sync
+- **Meeting processing** - extract decisions, action items, and team dynamics from transcripts
+- **Weekly reflection** - pattern analysis across all domains surfaces insights you'd miss
+- **Weekly deep dive** - comprehensive analysis for board prep, retros, and strategic planning
+- **Monthly synthesis** - scattered notes become consolidated frameworks and a knowledge base
+- **Strategic research** - deep multi-agent investigation of strategic questions with real sources
+- **PM workflow** - full product lifecycle from PRD to release notes to knowledge base updates
 
 ## Features at a Glance
 
 | | | |
 |---|---|---|
-| **Self-Evolving** — Learns your patterns, auto-organizes content, builds frameworks | **Self-Healing** — Rename files or restructure; cross-references update automatically | **Verification-First** — Sources required, 7-day freshness, confidence levels on all analysis |
-| **Privacy-First** — Local `.md` files, strict domain separation, no external servers | **Multi-Device** — iCloud sync to iPhone/iPad/Mac; Git for version history | **Obsidian Tasks** — `📅 YYYY-MM-DD` emoji format works with Tasks plugin dashboards |
-| **Garry Tan Inspired** — gstack specialist sessions + gbrain knowledge patterns | **Multi-Platform** — Listed on [skills.sh](https://skills.sh), [agentskill.sh](https://agentskill.sh), [cursor.directory](https://cursor.directory) | **Worker Agents** — Sonnet handles I/O, Opus handles thinking |
-| **Runtime Trust** — memory hygiene sweeps re-verify stored facts against the live environment | **Post-Condition Checks** — mutating skills observe the artifact before reporting success | **Skill Distillation** — [explore once, execute cheap](docs/SKILL-DISTILLATION.md) with small models |
-| **V-Model Closed Loop** — every criterion has a task on the left and an evidence row on the right | **Risk Lanes** — ceremony scales with blast radius | **Cross-Model Gate** — a different model family catches a different error class |
+| **Self-Evolving** - Learns your patterns, auto-organizes content, builds frameworks | **Self-Maintaining** - `/dream` files captures, adds back-links, and reports orphans and unverified quotes; you keep or undo each change | **Verification-First** - Sources required, 7-day freshness, confidence levels on all analysis |
+| **Privacy-First** - Local `.md` files, strict domain separation, no external servers | **Multi-Device** - iCloud sync to iPhone/iPad/Mac; Git for version history | **Obsidian Tasks** - `📅 YYYY-MM-DD` emoji format works with Tasks plugin dashboards |
+| **Garry Tan Inspired** - gstack specialist sessions + gbrain knowledge patterns | **Multi-Platform** - Listed on [skills.sh](https://skills.sh), [agentskill.sh](https://agentskill.sh), [cursor.directory](https://cursor.directory) | **Worker Agents** - Sonnet handles I/O, Opus handles thinking |
+| **Runtime Trust** - memory hygiene sweeps re-verify stored facts against the live environment | **Post-Condition Checks** - mutating skills observe the artifact before reporting success | **Skill Distillation** - [explore once, execute cheap](docs/SKILL-DISTILLATION.md) with small models |
+| **V-Model Closed Loop** - every criterion has a task on the left and an evidence row on the right | **Risk Lanes** - ceremony scales with blast radius | **Cross-Model Gate** - a different model family catches a different error class |
 
 ## Your Vault
 
 ```
 COG-second-brain/
-├── .claude/skills/          # Claude Code skills (43)
-├── .claude/agents/          # Worker agent definitions (6)
-├── .claude/roles/           # Role packs (7) — personalized recommendations
-├── .agents/                 # Antigravity (agy CLI + IDE) — pointer stubs to .claude/
+├── .claude/skills/          # Claude Code skills (49)
+├── .claude/agents/          # Worker and verifier agent definitions (10)
+├── .claude/roles/           # Role packs (7) - personalized recommendations
+├── .agents/                 # Antigravity (agy CLI + IDE) - pointer stubs to .claude/
 ├── .kiro/powers/            # Kiro powers
 ├── .gemini/commands/        # Gemini CLI commands
 ├── AGENTS.md                # Universal agent docs
@@ -271,7 +289,7 @@ vault_path: "D:/Second Brain/vault"
 
 - Use an absolute path in double quotes, with forward slashes (`/`) also on Windows. Spaces are fine.
 - `"."`, an empty value, or no `cog.local.yaml` at all means the notes stay in this repository.
-- Create the folder before you start the agent. If the folder is missing or unreadable, the agent stops and tells you instead of writing into the repository.
+- Create the folder before you start the agent. If the folder is missing or unreadable, the agent stops and tells you. It never writes into the repository in its place.
 - To change the location later, edit the line. Run `/onboarding` and ask to move the vault if your existing notes should go with it.
 
 **Give your agent access to the folder.** Agents only read and write inside folders you allow:
@@ -283,7 +301,7 @@ vault_path: "D:/Second Brain/vault"
 | Gemini CLI | `gemini --include-directories "<path>"` |
 | Kiro / Cursor | Add the folder to the workspace |
 
-**Example: Codex.** Start Codex in the repository folder, not in the notes folder. Codex loads `AGENTS.md` only from the folder it starts in, and that file carries the `vault_path` rule. Then add the notes folder:
+**Example: Codex.** Start Codex in the repository folder. Do not start it in the notes folder. Codex loads `AGENTS.md` only from the folder it starts in, and that file carries the `vault_path` rule. Then add the notes folder:
 
 ```powershell
 cd D:\source\repos\COG-second-brain
@@ -308,8 +326,6 @@ network_access = false
 
 `cog.local.yaml` is ignored by Git and `cog-update.sh` never overwrites it. Notes in an external folder are outside this repository, so a `git add -A` here cannot commit them. For history of the notes, run `git init` in the notes folder. Details: [SETUP.md § Keep Your Notes in Another Folder](SETUP.md#keep-your-notes-in-another-folder).
 
-> **Real-world results:** 120+ braindumps processed, daily briefs with 95%+ source accuracy, 5 major strategic insights discovered — zero maintenance required.
-
 ## Keeping COG Updated
 
 COG separates **framework files** (skills, docs, scripts) from **your content** (braindumps, profiles, notes). Updates never touch your personal data.
@@ -323,11 +339,19 @@ COG separates **framework files** (skills, docs, scripts) from **your content** 
 Check your version: `cat COG-VERSION`  
 Validate packaged surfaces: `./scripts/validate-agent-surface.sh`
 
+## When COG Is the Wrong Tool
+
+- **Your whole vault fits in one context window.** Paste it, or point an agent at the folder and let it grep. A bare prompt does the job, and COG's folders, conventions, and skills add upkeep you do not need.
+- **You need search by meaning across thousands of notes.** COG has no embedding search and no vector index. It finds notes by folder, filename, grep, links, and the filing rules in [RESOLVER.md](RESOLVER.md). A vault that outgrows grep needs a retrieval layer, such as the database approach in [garrytan/gbrain](https://github.com/garrytan/gbrain).
+- **You need one shared store for many writers.** COG is plain Markdown in one repository, built around one person's vault.
+
+The always-loaded cost of COG is measured and published in [docs/context-bill.md](docs/context-bill.md). Run `python3 scripts/context-bill.py` for your own numbers.
+
 ## FAQ
 
 <details><summary><strong>Why not just use Notion / Roam / Obsidian alone?</strong></summary>
 
-COG adds self-evolving intelligence on top. It doesn't just store — it learns, analyzes, and synthesizes insights automatically.
+COG adds self-evolving intelligence on top. It doesn't just store - it learns, analyzes, and synthesizes insights automatically.
 </details>
 
 <details><summary><strong>How much does it cost?</strong></summary>
@@ -342,12 +366,12 @@ Yes. Everything is local markdown files. The AI agent's API is only called when 
 
 <details><summary><strong>Can I customize or add skills?</strong></summary>
 
-Yes — edit any `SKILL.md` / `POWER.md` / `AGENTS.md` file. See [SETUP.md](SETUP.md) for details on creating new skills.
+Yes - edit any `SKILL.md` / `POWER.md` / `AGENTS.md` file. See [SETUP.md](SETUP.md) for details on creating new skills.
 </details>
 
 <details><summary><strong>Will updating overwrite my customizations?</strong></summary>
 
-No. The update process detects customized files and lets you choose per-file: keep yours, use upstream, or backup + update. Nothing is overwritten without approval.
+No. The interactive update lists each changed file and asks before it replaces anything. It saves a backup of every file it replaces. A local edit looks like any other change, so read the diff before you accept.
 </details>
 
 <details><summary><strong>What if I don't use Git?</strong></summary>
@@ -364,6 +388,8 @@ Git is optional but recommended for version history. COG works fine with just iC
 - [x] ~~Worker agents, people CRM & specialist sessions~~ (shipped in v3.5)
 - [x] ~~Loop engineering for iterative skills~~ (shipped in v3.6)
 - [x] ~~Runtime trust: memory hygiene, post-condition checks, verifier pass, content factory~~ (shipped in v3.7)
+- [x] ~~Closed-loop harness, ultragoals, craft and design skills, configurable vault location~~ (shipped in v3.8 to v3.17)
+- [x] ~~Resolver, brain conventions, `/dream` maintenance, context bill, safety hooks, skill quality policy~~ (shipped in v3.18)
 - [ ] Web interface for knowledge graph visualization
 - [ ] Mobile-first commands (optimized for Obsidian mobile)
 - [ ] Team collaboration features (with privacy preservation)
@@ -381,12 +407,12 @@ Git is optional but recommended for version history. COG works fine with just iC
 Built with [Claude Code](https://claude.ai/code), [Cursor](https://cursor.com/), [Kiro](https://kiro.dev/), [Gemini CLI](https://github.com/google-gemini/gemini-cli), [OpenAI Codex](https://github.com/openai/codex), and [Obsidian](https://obsidian.md/).
 
 **Key inspirations:**
-- [**Garry Tan's gstack**](https://github.com/garrytan/gstack) — specialist sessions, clear operating gears, repo-local skill distribution. COG's worker agent architecture and model routing borrow directly from gstack's explicit mode separation.
-- [**Garry Tan's gbrain**](https://github.com/garrytan/gbrain) — Compiled Truth + Timeline pattern, tiered enrichment for people profiles, brain-first lookup protocol. COG's people CRM and knowledge-first approach are adapted from gbrain's design.
-- **Zettelkasten** — atomic, interlinked notes as the foundation of knowledge
-- **Building a Second Brain (Tiago Forte)** — PARA organization, progressive summarization
-- **GTD (David Allen)** — capture everything, process systematically
+- [**Garry Tan's gstack**](https://github.com/garrytan/gstack) - specialist sessions, clear operating gears, repo-local skill distribution. COG's worker agent architecture and model routing borrow directly from gstack's explicit mode separation.
+- [**Garry Tan's gbrain**](https://github.com/garrytan/gbrain) - Compiled Truth + Timeline pattern, tiered enrichment for people profiles, brain-first lookup protocol. COG's people CRM and knowledge-first approach are adapted from gbrain's design.
+- **Zettelkasten** - atomic, interlinked notes as the foundation of knowledge
+- **Building a Second Brain (Tiago Forte)** - PARA organization, progressive summarization
+- **GTD (David Allen)** - capture everything, process systematically
 
 ---
 
-**TL;DR:** Clone, run onboarding, braindump daily. COG evolves with you — just `.md` files, any AI agent, zero maintenance.
+**TL;DR:** Clone, run onboarding, braindump daily. COG evolves with you - just `.md` files, any AI agent, zero maintenance.

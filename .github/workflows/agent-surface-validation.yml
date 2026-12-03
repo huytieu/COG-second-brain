@@ -64,5 +64,34 @@ jobs:
       - name: Test vault location handling
         run: bash tests/test-vault-location.sh
 
+      - name: Test brain-lint
+        run: python3 tests/test-brain-lint.py
+
+      - name: Test skill reference checker
+        run: python3 tests/test-check-skill-refs.py
+
+      - name: Test context bill
+        run: python3 tests/test-context-bill.py
+
+      - name: Test safety hooks and installer
+        run: bash tests/test-hooks.sh
+
+      - name: Test best-of-n tournament script
+        run: python3 .claude/skills/best-of-n/scripts/test_tournament.py
+
+      - name: Test digest chunker
+        run: python3 .claude/skills/digest/scripts/test_chunk_markdown.py
+
+      - name: Check skill and agent references
+        run: python3 scripts/check-skill-refs.py --strict
+
+      - name: Check context budget
+        run: |
+          python3 scripts/context-bill.py --check \
+            --max-always "$(awk '$1 == "max-always" { print $2 }' scripts/context-budget.txt)" \
+            --max-skill "$(awk '$1 == "max-skill" { print $2 }' scripts/context-budget.txt)"
+
       - name: Validate packaged agent surfaces
+        env:
+          COG_MAINTAINER: "1"
         run: bash scripts/validate-agent-surface.sh

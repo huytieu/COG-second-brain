@@ -20,14 +20,14 @@ COG ships marketplace metadata in multiple formats:
 | File | Platform | Purpose |
 |---|---|---|
 | `plugin.json` | Agent Plugins standard | Root spec 1.0.0 manifest |
-| `skills/` | Agent Plugins standard | Generated mirror of all 43 Claude skills |
-| `.claude-plugin/plugin.json` | Claude Code marketplace | 43-skill packaged manifest |
-| `.cursor-plugin/plugin.json` | cursor.directory | 43 skills + 10 agents |
+| `skills/` | Agent Plugins standard | Generated mirror of all 49 Claude skills |
+| `.claude-plugin/plugin.json` | Claude Code marketplace | 49-skill packaged manifest |
+| `.cursor-plugin/plugin.json` | cursor.directory | 49 skills + 10 agents |
 | `.cursorrules` | Cursor | Cursor operating guidance |
 | `marketplace-entry.json` | General marketplaces | Lightweight catalog entry |
-| `AGENTS.md` | Universal | 43-command reference for markdown-reading agents |
+| `AGENTS.md` | Universal | 49-command reference for markdown-reading agents |
 
-Current packaged version: **3.17.0**
+Current packaged version: **3.18.0**
 
 ## Surface Model
 
@@ -35,11 +35,11 @@ COG is a multi-agent package with several distribution surfaces:
 
 | Surface | Coverage |
 |---|---:|
-| Claude Code (`.claude/`) | 43 native skills + 10 agents |
-| Antigravity (`.agents/`) | 43 skill stubs + 10 agent stubs |
-| Cursor (`.cursor-plugin/` + `.cursorrules`) | 43 skills + 10 agents |
-| Agent Plugins (`plugin.json` + `skills/`) | 43 skills |
-| Universal docs (`AGENTS.md`) | 43 documented commands |
+| Claude Code (`.claude/`) | 49 native skills + 10 agents |
+| Antigravity (`.agents/`) | 49 skill stubs + 10 agent stubs |
+| Cursor (`.cursor-plugin/` + `.cursorrules`) | 49 skills + 10 agents |
+| Agent Plugins (`plugin.json` + `skills/`) | 49 skills |
+| Universal docs (`AGENTS.md`) | 49 documented commands |
 | Kiro (`.kiro/powers/`) | 7 core powers |
 | Gemini CLI (`.gemini/commands/`) | 7 core commands |
 

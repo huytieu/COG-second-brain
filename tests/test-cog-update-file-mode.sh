@@ -49,6 +49,16 @@ chmod +x "$consumer/scripts/regular-helper.sh"
     echo "expected update_file to apply upstream 100644 mode" >&2
     exit 1
   fi
+
+  # The updated files must be readable by group and others, as a checkout would make them.
+  if [[ "$(stat -c '%a' scripts/executable-helper.sh 2>/dev/null || stat -f '%Lp' scripts/executable-helper.sh)" != "755" ]]; then
+    echo "expected an updated executable to have mode 755" >&2
+    exit 1
+  fi
+  if [[ "$(stat -c '%a' scripts/regular-helper.sh 2>/dev/null || stat -f '%Lp' scripts/regular-helper.sh)" != "644" ]]; then
+    echo "expected an updated regular file to have mode 644" >&2
+    exit 1
+  fi
 )
 
 echo "cog-update applies both supported upstream file modes with an initialized repository root"

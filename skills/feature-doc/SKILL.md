@@ -7,6 +7,8 @@ description: >
   markdown docs site) with both how-to steps and use-case content, then verifies
   the article with a fresh-context read-only verifier before reporting. Use when
   you say "write the doc for <feature>", "document issue #123", or "/feature-doc".
+roles: [all]
+integrations: [github]
 ---
 
 # feature-doc: closed-loop feature documentation
@@ -17,7 +19,7 @@ protocol. Publishing the docs PR stays a gate for you at CP-6.
 
 ## Configuration
 
-Set these once (a `.env`, your `kit.toml`, or pass them as arguments). Nothing below is hardcoded.
+Set these once (in a `.env` file or pass them as arguments). Nothing below is hardcoded.
 
 | Setting | Meaning | Example |
 |---|---|---|

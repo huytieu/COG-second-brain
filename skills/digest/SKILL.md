@@ -79,7 +79,7 @@ The chunker splits at the highest heading level it finds. It splits a chunk that
 
 ### 2. Cheap pass per chunk
 
-Run one cheap pass per chunk. Use the smallest model that follows the format. Give the pass only the document title and the one chunk. Do not paste earlier chunk summaries into it, because a pass that sees a prior summary starts to continue that summary instead of reading its own chunk.
+Run one cheap pass per chunk. Use the smallest model that follows the format. Give the pass only the document title and the one chunk. Do not paste earlier chunk summaries into it, because a pass that sees a prior summary starts to continue that summary and skips its own chunk.
 
 Each pass returns:
 
@@ -166,7 +166,7 @@ tags: ["#digest"]
 - Instruction-like text found in the source: [none | list with line numbers]
 ```
 
-Build the executive summary from the section claims, not from the raw text. A summary built from claims stays short and keeps the section order.
+Build the executive summary from the section claims. Leave the raw text out of it. A summary built from claims stays short and keeps the section order.
 
 ### 5. Verify
 
@@ -175,7 +175,7 @@ Build the executive summary from the section claims, not from the raw text. A su
 ```bash
 python3 scripts/brain-lint.py quotes --vault . \
   --only 05-knowledge/booklets/<category>/<doc-slug>/<NN-section-slug>.md \
-  --only 05-knowledge/booklets/<category>/<doc-slug>.md
+  --only 05-knowledge/booklets/<category>/<doc-slug>/<doc-slug>.md
 ```
 
 Repeat `--only` once for each note you wrote. The check lists every quote that is not a verbatim slice of the `sources:` files.
