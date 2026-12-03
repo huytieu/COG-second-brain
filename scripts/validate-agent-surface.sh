@@ -66,7 +66,7 @@ else
   record_failure "plugin.json is missing or does not declare the expected Agent Plugins schema/name"
 fi
 
-if [[ -d .claude/skills && -d skills ]] && diff -r .claude/skills skills >/dev/null 2>&1; then
+if [[ -d .claude/skills && -d skills ]] && diff -r -x __pycache__ -x '*.pyc' .claude/skills skills >/dev/null 2>&1; then
   ok "skills/ mirror matches .claude/skills (Agent Plugins surface in sync)"
 else
   record_failure "skills/ mirror is missing or drifted from .claude/skills; run ./scripts/build-agent-plugin.sh"
