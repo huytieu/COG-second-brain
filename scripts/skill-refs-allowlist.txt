@@ -1,0 +1,45 @@
+# Allowlist for scripts/check-skill-refs.py.
+#
+# One pattern per line. Blank lines and text after # are ignored.
+# A pattern ending in / matches every path under that folder.
+# Other patterns use shell-style wildcards (* and ?) and match the whole
+# token. A pattern with no / also matches the file name alone.
+# A pattern such as /name allows a slash command or skill name.
+#
+# These entries name files that skills create at runtime in the user's
+# vault, or files that live in the user's own project and not in this repo.
+
+# Profile and onboarding files created for each user
+MY-*.md
+WELCOME-TO-COG.md
+00-inbox/
+
+# Vault folders that skills write into
+01-daily/
+02-personal/
+03-professional/
+04-projects/
+06-templates/
+
+# Knowledge folders created on first use (05-knowledge/lizard/ is left out
+# on purpose: it is a dangling reference, not a runtime folder)
+05-knowledge/booklets/
+05-knowledge/consolidated/
+05-knowledge/patterns/
+05-knowledge/people/
+05-knowledge/timeline/
+05-knowledge/research/
+05-knowledge/_logs
+05-knowledge/_logs/
+
+# Project-specific files named in examples
+STATUS.md
+COMPETITIVE-WATCHLIST.md
+
+# Files in the user's own site, docs or settings, outside this repo
+build.py
+docs/features/
+docs/release-notes.md
+.claude/settings.json
+pyproject.toml
+/example
