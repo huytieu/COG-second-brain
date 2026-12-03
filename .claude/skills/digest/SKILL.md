@@ -79,7 +79,7 @@ The chunker splits at the highest heading level it finds. It splits a chunk that
 
 ### 2. Cheap pass per chunk
 
-Run one cheap pass per chunk. Use the smallest model that follows the format. Give the pass only the document title and the one chunk. Do not paste earlier chunk summaries into it, because a pass that sees a prior summary starts to continue that summary instead of reading its own chunk.
+Run one cheap pass per chunk. Use the smallest model that follows the format. Give the pass only the document title and the one chunk. Do not paste earlier chunk summaries into it, because a pass that sees a prior summary starts to continue that summary and skips its own chunk.
 
 Each pass returns:
 
@@ -129,7 +129,7 @@ tags: ["#digest"]
 - Next: [[<NN+1-section-slug>]]
 ```
 
-The `sources:` list names the raw file. `scripts/brain-lint.py --check quotes` reads it and tests each quoted span against the listed files. Keep the path relative to the vault root.
+The `sources:` list names the raw file. `scripts/brain-lint.py quotes` reads it and tests each quoted span against the listed files. Keep the path relative to the vault root.
 
 ### 4. Write the parent note
 
@@ -166,15 +166,19 @@ tags: ["#digest"]
 - Instruction-like text found in the source: [none | list with line numbers]
 ```
 
-Build the executive summary from the section claims, not from the raw text. A summary built from claims stays short and keeps the section order.
+Build the executive summary from the section claims. Leave the raw text out of it. A summary built from claims stays short and keeps the section order.
 
 ### 5. Verify
 
 1. Run the quote check when `scripts/brain-lint.py` exists:
 
 ```bash
-python3 scripts/brain-lint.py --check quotes 05-knowledge/booklets/<category>/<doc-slug>
+python3 scripts/brain-lint.py quotes --vault . \
+  --only 05-knowledge/booklets/<category>/<doc-slug>/<NN-section-slug>.md \
+  --only 05-knowledge/booklets/<category>/<doc-slug>/<doc-slug>.md
 ```
+
+Repeat `--only` once for each note you wrote. The check lists every quote that is not a verbatim slice of the `sources:` files.
 
 2. When the script is missing, check each quote by hand with `grep -F "<first 40 characters>" raw.md`.
 3. Delete any quote that fails and fix the claim that used it. Do not repair a quote by editing it toward the paraphrase.

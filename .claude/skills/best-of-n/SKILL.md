@@ -17,7 +17,7 @@ fan out N  ->  converged?  ->  ring pass  ->  pivot rounds  ->  argmax
               take it, skip                          gate the winner (closed-loop)
 ```
 
-The method follows the pivot tournament from the llm-as-a-verifier project (TurboAgent). Three rules carry the result:
+The method follows the pivot tournament from the [llm-as-a-verifier project (TurboAgent)](https://github.com/llm-as-a-verifier/TurboAgent). Three rules carry the result:
 
 1. Compare two artifacts at a time. A judge that grades one artifact alone calls every decent artifact good.
 2. Put every candidate in both slots. Judges favor the candidate they read first, so each candidate must sit in slot A once and slot B once.
@@ -39,7 +39,7 @@ Generation costs N times as much. Judging adds O(N x k) calls, and every judge p
 
 **Size:** start at N=3 and k=2, which is 6 judge calls. N=5 is 12 calls. Do not pass N=5 without a reason. The fifth candidate rarely wins.
 
-## The Script
+## Tournament Script
 
 `scripts/tournament.py` uses the Python 3 standard library and calls no model. It picks which pairs to judge and does the arithmetic. You dispatch one fresh-context judge per pair.
 
@@ -72,7 +72,7 @@ Add `--json` for machine-readable output. Run `python3 $T --help` for every opti
 5. **Select.** `select` returns the winner. Record the winner and its score in your run notes.
 6. **Gate the winner.** Hand it to the verification gate as if it were the only draft. Selection is not verification. The best of three wrong answers is still wrong.
 
-## The Judge
+## Judge Prompt
 
 The judge is a second model or a fresh-context reviewer. It must not be the model that wrote the candidates. It gets the two artifacts and the criterion, and never the author's own summary.
 
@@ -95,7 +95,7 @@ Score each on a 20-point scale, A best through T worst. Length, number of
 steps, and confident tone do not predict quality. The strongest signal is
 an artifact that checks itself against the task's stated requirements.
 
-Reason it through, then end with exactly these four lines:
+End with exactly these four lines:
 <score_A> LETTER </score_A>
 <score_B> LETTER </score_B>
 <dist_A> LETTER:weight, LETTER:weight, ... </dist_A>
@@ -116,7 +116,7 @@ On one measured run with letter grades alone, three correct answers all scored A
 
 ## Two Limits
 
-**This is a selector, not a ranker.** Only `winner` is meaningful. Pivots meet every candidate. Non-pivots meet only the pivots and their two ring neighbors, so the mean preference covers unequal opponent sets. On a synthetic ground truth the true second place landed fourth. No value of `--pivots` fixes this, because the ring pass overlaps the pivot rounds. When you need an ordering, use `plan --balanced` and `select --balanced`. That is a full round robin in both slots, costing n(n-1) calls, and it recovers the true order.
+**The tournament selects a winner and does not rank the rest.** Only `winner` is meaningful. Pivots meet every candidate. Non-pivots meet only the pivots and their two ring neighbors, so the mean preference covers unequal opponent sets. On a synthetic ground truth the true second place landed fourth. No value of `--pivots` fixes this, because the ring pass overlaps the pivot rounds. When you need an ordering, use `plan --balanced` and `select --balanced`. That is a full round robin in both slots, costing n(n-1) calls, and it recovers the true order.
 
 **A saturating judge fails silently.** When `select` reports every candidate tied, the judge graded everything the same and the result means nothing. Widen the criteria or sharpen the brief. Do not present the index-0 winner as a choice.
 

@@ -8,10 +8,10 @@
 
 ## Overview
 
-This document provides detailed, actionable steps to migrate the Light-Personal-Agent skills architecture to COG-second-brain as a generic, reusable system.
+This document provides detailed, actionable steps to migrate the source vault skills architecture to COG-second-brain as a generic, reusable system.
 
 **Prerequisites:**
-- Light-Personal-Agent skills fully read and analyzed ✅
+- the source vault skills fully read and analyzed ✅
 - Migration plan reviewed and approved
 - Decision made on which skills to include
 
@@ -93,11 +93,11 @@ mkdir -p 05-knowledge
 
 **File:** `.claude/skills/obsidian-workspace/SKILL.md`
 
-**Source:** Light-Personal-Agent `.claude/skills/obsidian-workspace/SKILL.md`
+**Source:** the source vault `.claude/skills/obsidian-workspace/SKILL.md`
 
 **Changes to Make:**
-- [ ] Replace "Light-Personal-Agent" with "COG-second-brain" in vault structure
-- [ ] Remove Scout AI references in examples
+- [ ] Replace the source vault name with "COG-second-brain" in vault structure
+- [ ] Remove [Product A] references in examples
 - [ ] Genericize project examples (use placeholders like [project-name])
 - [ ] Update file paths to COG structure
 - [ ] Keep all YAML standards (those are universal)
@@ -106,7 +106,7 @@ mkdir -p 05-knowledge
 
 **Specific Replacements:**
 ```
-FIND: Light-Personal-Agent/
+FIND: [source vault name]/
 REPLACE: COG-second-brain/
 
 FIND: scout-ai
@@ -127,11 +127,11 @@ REPLACE: [Company], [Competitor A], [Competitor B]
 
 **File:** `.claude/skills/domain-classifier/SKILL.md`
 
-**Source:** Light-Personal-Agent `.claude/skills/domain-classifier/SKILL.md`
+**Source:** the source vault `.claude/skills/domain-classifier/SKILL.md`
 
 **Changes to Make:**
 - [ ] Keep domain framework exactly as-is (universal)
-- [ ] Replace Scout AI example with generic project example
+- [ ] Replace [Product A] example with generic project example
 - [ ] Remove company-specific keywords from project detection
 - [ ] Update examples to use generic project names
 - [ ] Keep all confidence triggers and scoring logic
@@ -140,10 +140,10 @@ REPLACE: [Company], [Competitor A], [Competitor B]
 
 **Specific Replacements:**
 ```
-FIND: Scout AI, Scout
+FIND: [Product A], Scout
 REPLACE: [Project Name]
 
-FIND: AI testing, automated testing product, Ghostship (competitor)
+FIND: AI testing, automated testing product, [Competitor A] (competitor)
 REPLACE: [Your domain], [Your product description], [Competitor]
 
 FIND: scout-ai/
@@ -158,7 +158,7 @@ REPLACE: [project-name]/
 
 **File:** `.claude/skills/braindump-processor/SKILL.md`
 
-**Source:** Light-Personal-Agent `.claude/skills/braindump-processor/SKILL.md`
+**Source:** the source vault `.claude/skills/braindump-processor/SKILL.md`
 
 **Changes to Make:**
 - [ ] Keep processing framework (universal)
@@ -175,7 +175,7 @@ REPLACE: [project-name]/
 **Competitive Intelligence Detection (lines ~60-75):**
 ```markdown
 # BEFORE (Scout-specific):
-**Trigger Keywords**: Ghostship, Mabl, Testers.ai, TestSprite, QA.tech, Scout AI...
+**Trigger Keywords**: [Competitor A], [Competitor B], [Competitor C], [Competitor D], [Competitor E], [Product A]...
 
 # AFTER (Generic):
 **Trigger Keywords**: [User configures in project-intelligence skill]
@@ -199,12 +199,12 @@ REPLACE: [Competitor A], [Competitor B], etc.
 
 **File:** `.claude/skills/strategic-analyst/SKILL.md`
 
-**Source:** Light-Personal-Agent `.claude/skills/strategic-analyst/SKILL.md`
+**Source:** the source vault `.claude/skills/strategic-analyst/SKILL.md`
 
 **Changes to Make:**
 - [ ] Keep ALL frameworks as-is (SWOT, JTBD, First Principles, ICE, RICE, etc.)
-- [ ] Replace Scout AI examples with generic product examples
-- [ ] Replace Ghostship competitor with [Competitor A]
+- [ ] Replace [Product A] examples with generic product examples
+- [ ] Replace [Competitor A] competitor with [Competitor A]
 - [ ] Genericize all scenarios
 - [ ] Keep framework selection logic
 - [ ] Keep output standards
@@ -224,7 +224,7 @@ REPLACE: [Competitor A], [Competitor B], etc.
 **Example 2 (lines ~526-531):**
 ```markdown
 # BEFORE:
-"Ghostship just raised $10M..."
+"[Competitor A] just raised $10M..."
 
 # AFTER:
 "[Competitor A] just raised $XM and launched a feature that competes with our roadmap..."
@@ -240,7 +240,7 @@ REPLACE: [Competitor A], [Competitor B], etc.
 
 **File:** `.claude/skills/content-analyzer/SKILL.md`
 
-**Source:** Light-Personal-Agent `.claude/skills/content-analyzer/SKILL.md`
+**Source:** the source vault `.claude/skills/content-analyzer/SKILL.md`
 
 **Changes to Make:**
 - [ ] Keep analysis framework (universal)
@@ -271,7 +271,7 @@ REPLACE: Technical Article on [Your Domain Topic]
 
 **File:** `.claude/skills/meeting-processor/SKILL.md`
 
-**Source:** Light-Personal-Agent `.claude/skills/meeting-processor/SKILL.md`
+**Source:** the source vault `.claude/skills/meeting-processor/SKILL.md`
 
 **Changes to Make:**
 - [ ] Keep processing framework entirely (universal)
@@ -302,11 +302,11 @@ REPLACE: project-intelligence applies (if user has it)
 
 **File:** `.claude/skills/news-curator/SKILL.md`
 
-**Source:** Light-Personal-Agent `.claude/skills/news-curator/SKILL.md`
+**Source:** the source vault `.claude/skills/news-curator/SKILL.md`
 
 **Changes to Make:**
 - [ ] Keep verification standards (universal)
-- [ ] Remove Scout AI-specific interest defaults
+- [ ] Remove [Product A]-specific interest defaults
 - [ ] Make interest areas user-configurable
 - [ ] Genericize industry examples
 - [ ] Keep source credibility framework
@@ -331,7 +331,7 @@ REPLACE: project-intelligence applies (if user has it)
 
 **Example Updates:**
 ```
-FIND: Scout AI focus, Ghostship, Mabl
+FIND: [Product A] focus, [Competitor A], [Competitor B]
 REPLACE: [Your Product], [Competitor A], [Competitor B]
 
 FIND: AI testing platform news
@@ -348,7 +348,7 @@ REPLACE: [Your industry] news
 
 **File:** `.claude/skills/social-media-publisher/SKILL.md`
 
-**Source:** Light-Personal-Agent `.claude/skills/social-media-publisher/SKILL.md`
+**Source:** the source vault `.claude/skills/social-media-publisher/SKILL.md`
 
 **Changes to Make:**
 - [ ] Keep platform formatting rules (universal)
@@ -391,7 +391,7 @@ REPLACE: [Your Target Audience] examples
 
 **File:** `.claude/skills/templates/project-intelligence/SKILL-TEMPLATE.md`
 
-**Source:** Light-Personal-Agent `.claude/skills/scout-intelligence/SKILL.md`
+**Source:** the source vault `.claude/skills/scout-intelligence/SKILL.md`
 
 **Changes to Make:**
 - [ ] Convert entire skill to template format
@@ -543,7 +543,7 @@ Create a fictional example project (e.g., "Acme SaaS Platform") with the templat
 
 **File:** `.claude/skills/templates/content-publisher/SKILL-TEMPLATE.md`
 
-**Source:** Light-Personal-Agent `.claude/skills/confluence-publisher/SKILL.md`
+**Source:** the source vault `.claude/skills/confluence-publisher/SKILL.md`
 
 **Changes to Make:**
 - [ ] Convert to generic template
@@ -950,7 +950,7 @@ When you mention your project name:
 
 **Option 1: Do it yourself**
 - Follow this TODO step-by-step
-- Use Light-Personal-Agent skills as reference
+- Use the source vault skills as reference
 - Make changes as documented
 
 **Option 2: Ask Claude to help**

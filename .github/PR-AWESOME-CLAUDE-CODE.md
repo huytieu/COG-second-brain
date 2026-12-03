@@ -50,7 +50,7 @@ Adding a self-evolving second brain workflow that demonstrates advanced subagent
 
 2. **Knowledge Management Features**
    - Self-evolving: Pattern recognition across all notes
-   - Self-healing: Auto-updates cross-references when files move
+   - Self-maintaining: /dream files captures, adds back-links, and reports orphans and unverified quotes
    - Knowledge consolidation: Builds frameworks from scattered insights
 
 3. **Privacy-First Architecture**
@@ -115,7 +115,7 @@ Adding a self-evolving second brain workflow that demonstrates advanced subagent
 
 2. **Knowledge Management Features**
    - Self-evolving: Pattern recognition across all notes
-   - Self-healing: Auto-updates cross-references when files move
+   - Self-maintaining: /dream files captures, adds back-links, and reports orphans and unverified quotes
    - Knowledge consolidation: Builds frameworks from scattered insights
 
 3. **Privacy-First Architecture**

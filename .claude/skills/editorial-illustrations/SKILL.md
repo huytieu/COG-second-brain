@@ -11,6 +11,8 @@ description: >
   diagram, or illustration that carries a thesis (not decoration) in the house
   style. Triggers: "make a chart/diagram/illustration for this", "visualize this
   argument", "monotykamary/Linear style figure", "editorial graphic".
+roles: [all]
+integrations: []
 ---
 
 # Editorial illustrations — claim → geometry

@@ -6,6 +6,8 @@ description: >
   bundle. Use whenever you make or publish a video (deep dives, demos, blog
   companions) or want thumbnails, intros, video music, or channel and playlist
   consistency.
+roles: [all]
+integrations: []
 ---
 
 # YouTube video kit

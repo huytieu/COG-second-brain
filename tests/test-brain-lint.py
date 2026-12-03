@@ -60,7 +60,7 @@ class FrontmatterTests(unittest.TestCase):
         text = (
             '---\ntitle: "A: title"\ntags: [a, "b c"]\nsources:\n  - 05-knowledge/x.md\n  - "[[y]]"\n'
             "metadata:\n  last_verified: 2026-07-10\n  confidence: high\n"
-            "relations:\n  - type: extends\n    target: \"[[a]]\"\n  - {type: contradicts, target: [[b]]}\n"
+            "relations:\n  - type: supports\n    target: \"[[a]]\"\n  - {type: contradicts, target: [[b]]}\n"
             "empty:\n---\nbody\n"
         )
         meta, body, line0 = brain_lint.split_frontmatter(text)
@@ -68,7 +68,7 @@ class FrontmatterTests(unittest.TestCase):
         self.assertEqual(meta["tags"], ["a", "b c"])
         self.assertEqual(meta["sources"], ["05-knowledge/x.md", "[[y]]"])
         self.assertEqual(meta["metadata"]["last_verified"], "2026-07-10")
-        self.assertEqual(meta["relations"][0], {"type": "extends", "target": "[[a]]"})
+        self.assertEqual(meta["relations"][0], {"type": "supports", "target": "[[a]]"})
         self.assertEqual(meta["relations"][1], {"type": "contradicts", "target": "[[b]]"})
         self.assertIsNone(meta["empty"])
         self.assertEqual(body.strip(), "body")
@@ -110,7 +110,7 @@ class BacklinkTests(VaultCase):
         self.assertEqual(paths, ["01-daily/meetings/retro.md"])
         self.assertEqual(data["findings"][0]["entity"], "05-knowledge/people/jane-doe.md")
         self.assertIn("**2026-11-20**", data["findings"][0]["suggested_line"])
-        self.assertIn("../../01-daily/meetings/retro.md", data["findings"][0]["suggested_line"])
+        self.assertIn("[[01-daily/meetings/retro]]", data["findings"][0]["suggested_line"])
         self.assertEqual(code, 0)
 
     def test_undated_timeline_line_does_not_count(self):
@@ -315,9 +315,9 @@ class RelationTests(VaultCase):
         self.write("05-knowledge/consolidated/target.md", "# Target\n")
         self.write("05-knowledge/consolidated/n.md",
                    "---\nrelations:\n"
-                   "  - type: extends\n    target: \"[[target]]\"\n"
-                   "  - type: deprecates\n    target: 05-knowledge/consolidated/target.md\n"
-                   "  - type: subset-of\n    target: \"[[gone]]\"\n"
+                   "  - type: supports\n    target: \"[[target]]\"\n"
+                   "  - type: supersedes\n    target: 05-knowledge/consolidated/target.md\n"
+                   "  - type: depends_on\n    target: \"[[gone]]\"\n"
                    "  - {type: friends-with, target: \"[[target]]\"}\n"
                    "  - {type: contradicts}\n"
                    "---\n# N\n")
@@ -328,7 +328,7 @@ class RelationTests(VaultCase):
 
     def test_valid_relations_pass(self):
         self.write("05-knowledge/consolidated/t.md", "# T\n")
-        self.write("05-knowledge/consolidated/n.md", "---\nrelations:\n  - type: aggregates\n    target: \"[[t]]\"\n---\n")
+        self.write("05-knowledge/consolidated/n.md", "---\nrelations:\n  - type: depends_on\n    target: \"[[t]]\"\n---\n")
         code, data = run_json(self.vault, "relations", "--strict")
         self.assertEqual((code, data["findings"]), (0, []))
 

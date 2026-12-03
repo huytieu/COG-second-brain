@@ -24,7 +24,8 @@ emit_hard_gate() {
 }
 
 # Hard gates
-if echo "$text" | grep -qiE 'security|credential|secret|prod(uction)?|delete all|rm -rf'; then
+# prod and production match as whole words, so "product" and "productivity" do not.
+if echo "$text" | grep -qiE 'security|credential|secret|(^|[^[:alnum:]])prod(uction)?([^[:alnum:]]|$)|delete all|rm -rf'; then
   emit_hard_gate "full" "hard-security"
 fi
 

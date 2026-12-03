@@ -59,6 +59,6 @@ Show:
 ```
 
 ## Safety Guarantees
-- Content folders (`00-inbox/`, `01-daily/`, `02-personal/`, `03-professional/`, `04-projects/`, `05-knowledge/`, `06-templates/`) are NEVER modified
+- Content folders (`00-inbox/`, `01-daily/`, `02-personal/`, `03-professional/`, `04-projects/`, `05-knowledge/`, `06-templates/`) are never modified, except the two People CRM files (`05-knowledge/people/README.md`, `06-templates/people-profile-template.md`)
 - Uses `git checkout` for surgical file replacement — no merge, no rebase, zero conflict risk
 - The update script itself is a framework file and self-updates

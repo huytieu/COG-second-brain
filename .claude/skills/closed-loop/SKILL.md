@@ -6,6 +6,8 @@ description: >
   The worker never grades its own homework; evidence rows trace back to AC-n.
   Opt-in: invoke with /closed-loop or by asking for the closed loop, proper
   verification, or an evidence trail. Ordinary work does not run this.
+roles: [all]
+integrations: []
 ---
 
 # Closed-loop execute (V-model right arm)
@@ -59,6 +61,8 @@ Record: `checkpoint.sh record <run-dir> CP-2 PASS`
 
 Worker implements. Returns deliverable path only.
 
+When the deliverable is high-variance, cheap to regenerate, and does not change external state, run `/best-of-n` first to choose the best of N candidates. Then gate the winner in CP-3v.
+
 ## Phase 4 — CP-3v Component verify
 
 ```
@@ -98,7 +102,7 @@ Record: `checkpoint.sh record <run-dir> CP-5 PASS|FAIL`
 
 ## Phase 7 — Record + handoff
 
-- Append to `.claude/logs/loop-ledger.tsv`
+- Append one tab-separated row to `.claude/logs/loop-ledger.tsv` (create the file on first use): `date`, `run-id`, `lane`, `verdict` (`PASS`, `FAIL` or `ESCALATED`), and `ac_pass/ac_total`
 - Update spec traceability matrix statuses to `verified`
 - **`full` lane / big task:** write structured report data to `04-projects/harness/runs/<id>/evidence/report-data.json`, then, from the vault root, render the self-contained HTML report with `python3 scripts/render-harness-report.py --data 04-projects/harness/runs/<id>/evidence/report-data.json --output 04-projects/harness/runs/<id>/report.html`. The renderer HTML-escapes every text field, derives CSS classes from fixed status mappings, and accepts only validated base64 `data:image` media. Never substitute report template tokens or arbitrary HTML by hand. Skip report generation for `normal`/`tiny`.
 - Suggest `/retro <run-dir>` for CP-7

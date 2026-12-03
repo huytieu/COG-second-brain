@@ -68,6 +68,6 @@ Users can also update without an AI agent:
 ```
 
 ## Safety
-- Content folders (`00-inbox/`, `01-daily/`, `02-personal/`, etc.) are NEVER touched
+- Content folders (`00-inbox/`, `01-daily/`, `02-personal/`, etc.) are never touched, except the two People CRM files (`05-knowledge/people/README.md`, `06-templates/people-profile-template.md`)
 - Uses surgical `git checkout` — no merge conflicts possible
 - Backs up customized files before overwriting

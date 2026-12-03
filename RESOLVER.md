@@ -38,7 +38,7 @@ Step 4 comes before step 5 on purpose. A note about one project is a project not
 | `02-personal/` | Private life notes | `braindumps/`, `meetings/` |
 | `03-professional/` | Work notes with no single project | `braindumps/`, `meetings/` |
 | `04-projects/<slug>/` | Everything centered on one initiative | `braindumps/`, `meetings/`, `research/` |
-| `05-knowledge/` | Durable synthesis and entity pages | `booklets/`, `consolidated/`, `patterns/`, `people/`, `timeline/`, `organizations/` |
+| `05-knowledge/` | Durable synthesis and entity pages | `booklets/`, `consolidated/`, `patterns/`, `people/`, `timeline/`, `lizard/` (adoption notes), `organizations/` |
 | `06-templates/` | Templates | none |
 
 The `organizations/` subfolder does not exist until the first organization page passes the notability gate. Create it then.

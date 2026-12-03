@@ -18,8 +18,8 @@ Checks (give one as the first argument, default is "summary"):
               With --fix, failures are appended to an `unverified_claims`
               frontmatter list. Body text is never changed or deleted.
   relations   `relations:` frontmatter targets must exist, and the type
-              must be one of: extends, aggregates, subset-of, contradicts,
-              deprecates.
+              must be one of: depends_on, supports, contradicts,
+              supersedes (see docs/brain-conventions.md).
   stale       Durable notes (05-knowledge by default) older than N days
               with no `last_verified` field.
   summary     All metrics as JSON.
@@ -39,7 +39,7 @@ import sys
 import urllib.parse
 
 CHECKS = ("backlinks", "orphans", "inbox-age", "quotes", "relations", "stale", "summary")
-RELATION_TYPES = ("extends", "aggregates", "subset-of", "contradicts", "deprecates")
+RELATION_TYPES = ("depends_on", "supports", "contradicts", "supersedes")
 SKIP_DIRS = {"node_modules", "node_modules.nosync", "__pycache__"}
 DEFAULT_ENTITY_DIRS = (
     "05-knowledge/people",
@@ -539,13 +539,15 @@ def check_backlinks(vault):
             if note.rel in vault.timeline_refs[target]:
                 continue
             date, _ = vault.note_date(note, ("date", "created", "updated"))
-            rel_path = posixpath.relpath(note.rel, posixpath.dirname(target))
+            stem = note.rel[:-3] if note.rel.endswith(".md") else note.rel
             out.append(finding(
                 "backlinks", note.rel,
                 "links to %s but its timeline has no dated line for this note" % target,
                 entity=target,
-                suggested_line="- **%s** | Referenced in [%s](%s), <context>" % (
-                    date.isoformat(), note.title(), rel_path),
+                suggested_line=(
+                    "- **%s** | Referenced in [[%s]]: <context>. "
+                    "[Source: [[%s]] | %s | confidence: medium]" % (
+                        date.isoformat(), stem, stem, date.isoformat())),
             ))
     return out
 
@@ -838,8 +840,8 @@ def fail_count(findings):
 
 
 def build_summary(vault, args):
-    inbox_days = args.inbox_days if args.inbox_days is not None else (args.days if args.days is not None else 14)
-    stale_days = args.stale_days if args.stale_days is not None else (args.days if args.days is not None else 180)
+    inbox_days = args.inbox_days if args.inbox_days is not None else (args.days if args.days is not None else 7)
+    stale_days = args.stale_days if args.stale_days is not None else (args.days if args.days is not None else 90)
     results = {
         "backlinks": check_backlinks(vault),
         "orphans": check_orphans(vault),
@@ -897,7 +899,7 @@ def parse_args(argv):
     p.add_argument("--check", dest="check_opt", choices=CHECKS, help="same as the positional check name")
     p.add_argument("--vault", default=".", help="vault root (default: current directory)")
     p.add_argument("--json", action="store_true", help="print findings as JSON (summary is always JSON)")
-    p.add_argument("--days", type=int, help="age limit for inbox-age (default 14) and stale (default 180)")
+    p.add_argument("--days", type=int, help="age limit for inbox-age (default 7) and stale (default 90)")
     p.add_argument("--inbox-days", type=int, help="age limit for inbox-age only")
     p.add_argument("--stale-days", type=int, help="age limit for stale only")
     p.add_argument("--include-done", action="store_true",
@@ -956,8 +958,8 @@ def main(argv=None):
         print(json.dumps(summary, indent=2))
         return 1 if (args.strict and not summary["ok"]) else 0
 
-    inbox_days = args.inbox_days if args.inbox_days is not None else (args.days if args.days is not None else 14)
-    stale_days = args.stale_days if args.stale_days is not None else (args.days if args.days is not None else 180)
+    inbox_days = args.inbox_days if args.inbox_days is not None else (args.days if args.days is not None else 7)
+    stale_days = args.stale_days if args.stale_days is not None else (args.days if args.days is not None else 90)
     runners = {
         "backlinks": lambda: check_backlinks(vault),
         "orphans": lambda: check_orphans(vault),

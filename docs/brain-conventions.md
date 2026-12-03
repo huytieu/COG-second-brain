@@ -42,7 +42,7 @@ When a note mentions a person or entity that has its own page, add a dated line 
 - Referenced in [[04-projects/atlas/meetings/2026-11-02-sync]]: agreed to own the migration plan. [Source: [[04-projects/atlas/meetings/2026-11-02-sync]] | 2026-11-02 | confidence: high]
 ```
 
-Obsidian shows backlinks in the app. The back-link line makes the entity page readable on its own, so an agent that reads one page gets the history without a search. Skip the line when the mention adds no fact, such as a name in an attendee list with no contribution. `scripts/brain-lint.py --check backlinks` lists notes that link a page without a matching timeline line.
+Obsidian shows backlinks in the app. The back-link line makes the entity page readable on its own, so an agent that reads one page gets the history without a search. Skip the line when the mention adds no fact, such as a name in an attendee list with no contribution. `scripts/brain-lint.py backlinks` lists notes that link a page without a matching timeline line.
 
 ## Source Citations
 
@@ -144,7 +144,7 @@ Rules:
 - Do not rewrite the target note. Record the relation on the newer or more specific note.
 - Error tracking uses `supersedes`. A correction note supersedes the wrong note, and a check lists anything that still depends on the wrong note.
 
-The monthly consolidation pass reads `relations:` and reports dangling targets, open contradictions, and superseded notes still outside the archive. It reports and never rewrites.
+The monthly consolidation pass reads `relations:` and reports dangling targets, open contradictions, and superseded notes still outside the archive. It reports and never rewrites. `scripts/brain-lint.py relations` checks the type and the target of each entry.
 
 ## Trust Rule for Fetched Text
 
@@ -164,7 +164,7 @@ unverified_claims:
   - "The vendor quoted 40 percent savings (quote not found in 2026-11-02-call)"
 ```
 
-`scripts/brain-lint.py --check unverified` counts these lists. A person clears an item by finding the source or deleting the sentence.
+`scripts/brain-lint.py quotes` lists quotes that fail the check and counts the ones already listed. With `--fix` it appends failing quotes to this list. A person clears an item by finding the source or deleting the sentence.
 
 ## Protection of Confirmed Lines
 
@@ -176,4 +176,4 @@ A line the user stated or approved is a confirmed line. It carries `[Source: use
 
 ## Staleness Stamp
 
-A note you re-checked against its sources carries `metadata.last_verified: YYYY-MM-DD`, the same stamp that the `memory-hygiene` skill writes. A note with no stamp counts as unverified, and brain-lint treats a note as stale when its newest stamp or `updated` date is over 90 days old.
+A note you re-checked against its sources carries `metadata.last_verified: YYYY-MM-DD`, the same stamp that the `memory-hygiene` skill writes. A note with no stamp counts as unverified. `scripts/brain-lint.py stale` lists notes in `05-knowledge/**` that have no stamp and whose `updated` date is over 90 days old.

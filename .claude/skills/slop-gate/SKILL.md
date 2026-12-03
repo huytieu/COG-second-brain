@@ -1,6 +1,8 @@
 ---
 name: slop-gate
 description: Deterministic pre-publish scan that refuses AI-slop tells in anything about to be written, published, or sent: files, artifacts, slide titles, table headers, diagram labels, chat messages, commit messages. Use before publishing or sending any deliverable, in CI, or wired as a Claude Code hook so the check runs without being remembered. The editorial counterpart is no-ai-slop, which rewrites; this one blocks.
+roles: [all]
+integrations: []
 ---
 
 <!-- slop-ok: this skill quotes the tells it blocks -->

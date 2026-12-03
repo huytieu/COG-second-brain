@@ -56,7 +56,6 @@ Thumbs.db
 # Local COG settings (vault_path); see cog.local.yaml.example
 cog.local.yaml
 
-# Submission and marketplace tracking (keep private)
+# Submission tracking (keep private). .github/MARKETPLACE.md is tracked and shipped.
 .github/SUBMISSION-CHECKLIST.md
 .github/SUBMISSION-TEMPLATES.md
-.github/MARKETPLACE.md

@@ -8,6 +8,8 @@ description: >
   SVG) rendered to a crisp 2400x960 PNG via headless Chrome. Use when you want
   a blog, article or X-article cover image, a "hero graphic", or "make a cover
   for <title>".
+roles: [all]
+integrations: []
 ---
 
 # Vector cover

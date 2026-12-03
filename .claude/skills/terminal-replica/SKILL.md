@@ -6,6 +6,8 @@ description: >
   an asset shows a terminal, an agent transcript, a statusline, or a CLI
   banner. Capture your actual theme, font, prompt and statusline first, and
   never invent a generic "hacker terminal" look.
+roles: [all]
+integrations: []
 ---
 
 # Terminal replica

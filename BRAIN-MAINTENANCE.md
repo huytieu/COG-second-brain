@@ -19,16 +19,16 @@ Run once a week, about 20 minutes.
 
 1. **Measure.**
    ```bash
-   python3 scripts/brain-lint.py --vault . --json > /tmp/brain-lint-before.json
+   python3 scripts/brain-lint.py --vault . > /tmp/brain-lint-before.json
    ```
 2. **Run `/dream`.** It files aged inbox captures, adds missing back-links, and proposes fixes for the rest. Read its report before you accept anything it only proposes.
 3. **Check the inbox by hand.** For each file `/dream` could not place, apply the decision tree in `RESOLVER.md`. If the answer is still unclear, add a one-line reason at the top of the file.
-4. **Add missing citations.** Open the notes that `--check citations` lists. Add a citation to each factual line, or remove the line if you cannot source it.
-5. **Clear unverified claims.** Open each note that `--check unverified` lists. Find the source for each item, or delete the sentence.
+4. **Spot-check citations.** Open 5 recently changed notes in `05-knowledge/**`. Add a citation to each factual line that has none, or remove the line if you cannot source it.
+5. **Clear unverified claims.** Run `python3 scripts/brain-lint.py quotes --vault .`. Open each note it lists. Find the source for each item in `unverified_claims:`, or delete the sentence.
 6. **Review open threads.** For each "Open Threads" item older than 14 days, resolve it or carry it forward with a dated reason.
 7. **Measure again.**
    ```bash
-   python3 scripts/brain-lint.py --vault . --json > /tmp/brain-lint-after.json
+   python3 scripts/brain-lint.py --vault . > /tmp/brain-lint-after.json
    ```
    Compare the two files. Every metric should stay equal or fall.
 8. **Write the note.** Save a short summary to `05-knowledge/timeline/maintenance-YYYY-WW.md`: the before and after numbers, what changed, and what you left open and why.
@@ -45,7 +45,7 @@ Run once a month, about an hour.
    - The summary zone matches the timeline.
    - The timeline is dated and append-only. Use `git diff` to confirm that no old line changed.
    - Each citation supports its claim. Spot-check three.
-   - Each `relations:` entry has a real target. Every `contradicts` pair has a resolution or a `supersedes`.
+   - Each `relations:` entry has a real target. Every `contradicts` pair has a resolution or a `supersedes`. `/knowledge-consolidation` reports these in its "Relation findings" section.
 5. **Check confirmed lines.** Run `git diff` over the month and look for removed lines that contain `[Source: user`. Restore any line the user did not approve for removal.
 6. **Check relationships.** Open people pages with an `Ended:` line or an `until` date. Confirm that no summary line still lists the old role as current.
 7. **Write the monthly summary** to `05-knowledge/consolidated/healthcheck-YYYY-MM.md`. Include the six metrics from `BRAIN-HEALTHCHECK.md`, the change since last month, and the three notes that need the most work.
@@ -54,8 +54,8 @@ Run once a month, about an hour.
 
 - **Orphans keep returning.** The capture skill does not link the note to its subject. Fix the skill.
 - **Inbox files age out every week.** Captures arrive faster than you file them. Raise the pass frequency or file at capture time.
-- **Citation count keeps rising.** A skill writes facts without sources. Find which skill wrote the notes and fix its template.
-- **Unverified claims keep rising.** Model summaries quote loosely. Tighten the quote check in the skill that writes them.
+- **Uncited lines keep appearing.** A skill writes facts without sources. Find which skill wrote the notes and fix its template.
+- **Failing quotes keep rising.** Model summaries quote loosely. Tighten the quote check in the skill that writes them.
 
 ## Safety Gates
 

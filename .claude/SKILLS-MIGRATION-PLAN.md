@@ -1,12 +1,12 @@
 # COG Second Brain - Skills Architecture Migration Plan
 
 **Created:** 2025-10-31
-**Source:** Light-Personal-Agent v2.0 Skills Architecture
+**Source:** source vault v2.0 Skills Architecture
 **Target:** COG-second-brain (Generic, Reusable)
 
 ## Executive Summary
 
-This document outlines the migration plan to create a generic, company-agnostic skills architecture for COG-second-brain based on the proven Light-Personal-Agent system, stripping out all personal/company-specific information while preserving the powerful autonomous skill framework.
+This document outlines the migration plan to create a generic, company-agnostic skills architecture for COG-second-brain based on the proven source vault system, stripping out all personal/company-specific information while preserving the powerful autonomous skill framework.
 
 ---
 
@@ -14,10 +14,10 @@ This document outlines the migration plan to create a generic, company-agnostic 
 
 ### Personal/Company Information
 - ❌ Specific company or product names
-- ❌ Ghostship, Mabl, specific competitor names
+- ❌ [Competitor A], [Competitor B], specific competitor names
 - ❌ Personal names (Huy, Tom, Thanh, Sarah, Duke, etc.)
 - ❌ Specific URLs, account details, API keys
-- ❌ Spellar.ai, specific tool references
+- ❌ [transcription tool], specific tool references
 - ❌ Confluence-specific publishing (made optional/template)
 - ❌ Hardcoded project structures
 - ❌ Specific industry jargon (AI testing, QA-specific terms unless generic)
@@ -273,7 +273,7 @@ allowed-tools: [user's MCP tools]
 ### For You (Huy)
 1. ✅ Portable system you can use across workspaces
 2. ✅ No company-specific info leaked
-3. ✅ Proven architecture from Light-Personal-Agent
+3. ✅ Proven architecture from the source vault
 4. ✅ Easy to share with others
 
 ### For Generic Users
@@ -412,9 +412,9 @@ Before I generate the files, please confirm:
 ## Additional Notes
 
 ### Backward Compatibility
-- This COG structure is similar enough to Light-Personal-Agent that you could migrate content
+- This COG structure is similar enough to the source vault that you could migrate content
 - File paths and metadata standards are preserved
-- Skills would work if you copied files from Light-Personal-Agent
+- Skills would work if you copied files from the source vault
 
 ### Forward Compatibility
 - Based on official Claude skills architecture (docs.claude.com)

@@ -52,7 +52,7 @@ No criterion ships without a matching evidence row. No evidence row without a cr
 | **CP-0** | Intake / think | advisory | Forcing questions answered or lane=`tiny` skip | `evidence/CP-0-intake.md` |
 | **CP-1** | Spec | blocking (`normal`+) | `## Acceptance criteria` with IDs (`AC-01`…) | spec itself + matrix |
 | **CP-2** | Plan | blocking (`normal`+) | Tasks reference `AC-n`; criteria falsifiable | `evidence/CP-2-plan.md` |
-| **CP-3** | Build | — | Worker deliverable exists | deliverable path |
+| **CP-3** | Build | none | Worker deliverable exists | deliverable path |
 | **CP-3v** | Component verify | blocking | `task-verifier` PASS per task | `evidence/CP-3v-component.md` |
 | **CP-4** | Integration verify | blocking (`full`+, multi-task) | `integration-verifier` PASS | `evidence/CP-4-integration.md` |
 | **CP-5** | Acceptance | blocking (mutations) | Post-condition observed (not tool return) | `evidence/CP-5-acceptance.md` |
@@ -73,7 +73,7 @@ Verifier and post-condition steps emit these rows. Consolidate in `evidence/ledg
 
 | Class | Examples | Behavior |
 |---|---|---|
-| **Blocking** | CP-1 spec, CP-3v verifier, CP-5 post-condition, CP-6 ship, safety-gate | Stops a bad outcome |
+| **Blocking** | CP-1 spec, CP-3v verifier, CP-5 post-condition, CP-6 ship, safety-gate (once you install the hook pack in `docs/hooks.md`) | Stops a bad outcome |
 | **Advisory** | CP-0 think, roundtable, slop-cleaner, CP-7 retro, cross-model flagship gate | Surfaces findings; retro strongly expected |
 
 ### Cross-model flagship gate (`full`+ / ultragoal / irreversible)
@@ -82,13 +82,13 @@ The read-only verifiers (`task-verifier` CP-3v, `integration-verifier` CP-4) are
 
 | CP | Flagship role | What it checks |
 |---|---|---|
-| **CP-1 Spec** | advisor | Are the `AC-n` falsifiable, complete, the *right* criteria? (highest leverage — a wrong spec poisons the left arm) |
+| **CP-1 Spec** | advisor | Are the `AC-n` falsifiable, complete, the *right* criteria? (highest leverage - a wrong spec poisons the left arm) |
 | **CP-4 Integration** | critic | Cross-task wiring / global acceptance holds up under a different reasoner |
 | **CP-5 Acceptance** | critic | Artifact truly satisfies the north-star, not just a passing post-condition |
-| **CP-6 Ship** | critic | Break it before the user sees it — last gate before external/irreversible |
+| **CP-6 Ship** | critic | Break it before the user sees it - last gate before external/irreversible |
 | **Ultragoal** | critic | Per-phase gate AND final north-star acceptance (adversarial by default; wrongness compounds across sessions) |
 
-Advisory, not hard-blocking, but a **critical** cross-model finding means do not auto-ship; escalate the disagreement to the user to adjudicate. Skip entirely on `tiny`/`normal` runs (pure overhead there). If the cross-model reviewer hard-refuses (offensive-security / bio-adjacent), rerun the check on the lead's own family rather than dropping it.
+Advisory, not hard-blocking, but a **critical** cross-model finding means do not auto-ship; escalate the disagreement to the user to adjudicate. Skip entirely on `tiny`/`normal` runs (pure overhead there). If the cross-model reviewer hard-refuses (offensive-security / bio-adjacent), rerun the check on the lead's own family. Do not drop it.
 
 ## Risk lanes (checkpoint depth)
 
@@ -182,4 +182,4 @@ Run output lives under `04-projects/harness/`, which is created on the first har
 
 ## No install step
 
-The harness has no installer. `.claude/lib/*.sh` ship executable, run directories are created on demand, and COG ships no hooks. If a skill body ever tells you to run `install-harness.sh`, that reference is stale; report it.
+The harness has no installer. `.claude/lib/*.sh` ship executable, run directories are created on demand, and the harness needs no hooks. COG's optional safety hooks (`docs/hooks.md`) are separate. If a skill body ever tells you to run `install-harness.sh`, that reference is stale; report it.

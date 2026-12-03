@@ -6,6 +6,8 @@ description: >
   videos, docs updates (including retrofits of articles the release makes stale),
   a Slack announcement draft, and a lightweight marketing package. Use when you say
   "cover today's release", "write the release note", or "/release-comms".
+roles: [all]
+integrations: [github, slack]
 ---
 
 # release-comms: release note, docs, announcement and marketing pipeline
@@ -14,7 +16,7 @@ description: >
 
 ## Configuration
 
-Fill these in once (`kit.toml`, `.env` or arguments). Placeholders below are examples.
+Fill these in once (in a `.env` file or as arguments). Placeholders below are examples.
 
 | Setting | Meaning | Example |
 |---|---|---|

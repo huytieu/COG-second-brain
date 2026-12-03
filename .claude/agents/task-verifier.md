@@ -43,7 +43,7 @@ Return ONLY this block (< 2K tokens). One **EVIDENCE** row per acceptance criter
 4. For `full` lane: also check verbatim citations against sources when claims are auditable.
 5. Never agree with the worker's self-assessment without independent checks.
 6. Do not suggest "looks good" without checking each criterion.
-7. **UI/UX deliverables: verify visually, not by DOM.** If the deliverable renders UI (page/component/flow/styling), open it in browser-harness, screenshot the relevant states (`evidence_shot`, or `FlowRecorder` for a flow), and actually inspect the pixels for overflow, misalignment, clipped text, wrong color/contrast, broken responsive/overlap. An EVIDENCE row for a UI criterion must cite a screenshot you looked at, and its Observation must describe what you saw. "Element present in DOM" is not acceptance for a visual criterion — FAIL:fixable with the specific visual defect.
+7. **UI/UX deliverables: verify visually, not by DOM.** If the deliverable renders UI (page/component/flow/styling), open it in whatever browser tooling the environment has, screenshot the relevant states (record a flow as a frame sequence), and actually inspect the pixels for overflow, misalignment, clipped text, wrong color/contrast, broken responsive/overlap. An EVIDENCE row for a UI criterion must cite a screenshot you looked at, and its Observation must describe what you saw. "Element present in DOM" is not acceptance for a visual criterion — FAIL:fixable with the specific visual defect.
 
 ## Response Style — ALWAYS APPLY
 

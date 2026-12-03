@@ -1,6 +1,8 @@
 ---
 name: social-media-kit
 description: Produce and attach native media (video teaser, GIF, card images) for every social post to maximize reach and interaction. Use whenever you post to X, LinkedIn, Reddit, or prepare HN/IndieHackers handoffs, and whenever a social-publishing step runs. A text-only social post is a draft, not a post.
+roles: [all]
+integrations: []
 ---
 
 # Social media kit

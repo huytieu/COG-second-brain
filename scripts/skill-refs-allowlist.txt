@@ -21,13 +21,13 @@ WELCOME-TO-COG.md
 04-projects/
 06-templates/
 
-# Knowledge folders created on first use (05-knowledge/lizard/ is left out
-# on purpose: it is a dangling reference, not a runtime folder)
+# Knowledge folders created on first use
 05-knowledge/booklets/
 05-knowledge/consolidated/
 05-knowledge/patterns/
 05-knowledge/people/
 05-knowledge/timeline/
+05-knowledge/lizard/
 05-knowledge/research/
 05-knowledge/_logs
 05-knowledge/_logs/
@@ -36,6 +36,14 @@ WELCOME-TO-COG.md
 STATUS.md
 COMPETITIVE-WATCHLIST.md
 
+# Runtime files and folders that a skill creates or that live in the user's
+# own setup, outside this repo
+.claude/logs/loop-ledger.tsv
+.claude/commands/
+.claude/settings.local.json
+.claude/settings/hackmd-token
+.claude/skills/taste-skill/blocks/
+
 # Files in the user's own site, docs or settings, outside this repo
 build.py
 docs/features/
@@ -43,3 +51,6 @@ docs/release-notes.md
 .claude/settings.json
 pyproject.toml
 /example
+
+# A system folder named as an example of a path to refuse, not a slash command
+/etc

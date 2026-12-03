@@ -47,13 +47,13 @@ For each framework file, compare local vs upstream:
 git diff HEAD..cog-upstream/main -- <file>
 ```
 
-**Framework files** (safe to update — never contain user content):
-- Core docs: `README.md`, `SETUP.md`, `AGENTS.md`, `GEMINI.md`, `CHANGELOG.md`, `CONTRIBUTING.md`
-- Skills: `.claude/skills/*/SKILL.md`
-- Powers: `.kiro/powers/*/POWER.md`
-- Gemini: `.gemini/commands/*.toml`, `.gemini/skills/*.md`
-- Config: `.claude-plugin/plugin.json`, `marketplace-entry.json`, `.gitignore`
-- Scripts: `cog-update.sh`
+**Framework files** (safe to update; they never contain user content). The authoritative list is the `FRAMEWORK_FILES` array in `cog-update.sh`. The main groups are:
+- Core docs: `README.md`, `SETUP.md`, `AGENTS.md`, `GEMINI.md`, `CHANGELOG.md`, `CONTRIBUTING.md`, `WORKFLOW.md`, `RESOLVER.md`, `BRAIN-HEALTHCHECK.md`, `BRAIN-MAINTENANCE.md`, and the files in `docs/`
+- Skills: every file under `.claude/skills/` and `.agents/skills/`
+- Agents and roles: `.claude/agents/`, `.agents/agents/`, `.claude/roles/`
+- Helpers: `.claude/lib/`, `.claude/hooks/` (shipped, never installed into your settings), and `scripts/`
+- Powers and commands: `.kiro/powers/*/POWER.md`, `.gemini/commands/*.toml`, `.gemini/skills/*.md`
+- Manifests: `plugin.json`, `.claude-plugin/plugin.json`, `.cursor-plugin/plugin.json`, `marketplace-entry.json`, `.cursorrules`, `.gitignore`
 - Version: `COG-VERSION`
 
 ### 5. Detect Customizations
@@ -78,7 +78,15 @@ For files the user approves:
 git checkout cog-upstream/main -- <file>
 ```
 
-### 7. Verify & Summarize
+### 7. Rebuild and Validate
+After you apply updates, rebuild the plugin mirror and run the validator. Both scripts ship with COG:
+```bash
+./scripts/build-agent-plugin.sh
+./scripts/validate-agent-surface.sh
+```
+The mirror in `skills/` is generated from `.claude/skills/`, so skip nothing here. If the validator reports a problem after an update, show it to the user and do not hide it. The update itself still stands. A missing script means the user's copy predates it: say so and continue.
+
+### 8. Verify & Summarize
 After updating:
 - Show the new version number
 - List all files that were updated
@@ -98,8 +106,8 @@ For users who prefer a non-AI update, mention the update script:
 ```
 
 ## Important Notes
-- **Content folders are NEVER touched**: `00-inbox/`, `01-daily/`, `02-personal/`, `03-professional/`, `04-projects/`, `05-knowledge/`, `06-templates/` contain user data and are always ignored
-- **The .gitignore is designed** so content folders are excluded from upstream tracking (only `.gitkeep` files are tracked)
+- **Content folders are NEVER touched** by the updater, with one exception: `05-knowledge/people/README.md` and `06-templates/people-profile-template.md` are framework files and are updated. `00-inbox/`, `01-daily/`, `02-personal/`, `03-professional/`, `04-projects/` and the rest of `05-knowledge/` and `06-templates/` hold user data
+- **Your content is not in the update list.** Only the files in `FRAMEWORK_FILES` are compared with upstream. The repository tracks only `.gitkeep` files in the content folders, and `.gitignore` leaves them tracked by default (the lines that would ignore them are commented out, so you can opt in)
 - **`cog.local.yaml` is never updated** — it holds the user's `vault_path` and is not a framework file
 - **External vault** — if `vault_path` points outside the repository, never overwrite the vault copies of `05-knowledge/people/README.md` and `06-templates/people-profile-template.md`. Copy them from upstream into the vault only when they are missing there
 - **The update script updates itself** — `cog-update.sh` is in the framework file list

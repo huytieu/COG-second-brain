@@ -7,6 +7,8 @@ description: >
   phase runs CP-1→CP-6 with adversarial verification. Opt-in: invoke with
   /ultragoal or by calling something a long-running goal. Ordinary work does not
   run this.
+roles: [all]
+integrations: []
 ---
 
 # Ultragoal — the closed loop for goals too big to ship in one run
@@ -54,12 +56,14 @@ Registry rows point to each goal's `STATUS.md`; `STATUS.md` remains the detailed
 ## Phase 0 — Charter (`/ultragoal new`)
 
 1. Interview the user for the **north-star** in one sentence (what "done" looks like).
-2. Write `04-projects/<goal>/spec.md` from `../closed-loop/references/spec-template.md`:
+2. Set the **reference bar**: one real, inspectable example of what great looks like for this goal. The `AC-n` criteria define *correct*. The bar defines *good*. A critic must be able to compare the artifact with the bar side by side. Examples: screenshots of an app to match, an exemplar site or report in the same category, a test suite or a latency target for backend work. "Make it amazing" is not a bar. If the user does not know the right bar, finding one is part of P0: research candidates and propose two or three for the user to pick. The idea comes from the [Gauntlet Loop](https://somethingbig.ai/gauntlet-loop).
+3. Write `04-projects/<goal>/spec.md` from `../closed-loop/references/spec-template.md`:
    - North-star statement
+   - **Reference bar**: what it is, where the exemplar lives, and which phases it gates
    - Falsifiable `AC-n` acceptance criteria (these define done for the *whole* goal)
    - Phase decomposition `P0…Pn` — each phase is a shippable increment mapped to a subset of `AC-n`
    - Traceability matrix (`AC-n` ↔ phase ↔ status)
-3. Apply the Registry bootstrap contract above. Create `STATUS.md` (see template below), then append one registry row for the new goal without changing unrelated rows.
+4. Apply the Registry bootstrap contract above. Create `STATUS.md` (see template below), then append one registry row for the new goal without changing unrelated rows.
 
 Record: `bash .claude/lib/checkpoint.sh record 04-projects/<goal>/evidence/P0 CP-1 PASS "N criteria, M phases"`
 
@@ -75,6 +79,12 @@ CP-2 PLAN     tasks for this phase ↔ AC-n   → evidence/P<n>/CP-2-plan.md
         │
         ▼
 CP-3 BUILD    worker implements (traced to AC-n); returns paths only
+        │
+        ▼ (optional: high-variance, cheap, non-mutating artifact)
+SELECT        fan out N candidates, pivot tournament, winner (/best-of-n)
+        │
+        ▼ (only if the phase is bar-gated: see Gauntlet rounds)
+GAUNTLET      builder and fresh critic against the reference bar, largest gap per round
         │
         ▼
 CP-3v VERIFY  task-verifier (fresh context, read-only) → evidence rows per AC-n
@@ -97,6 +107,31 @@ CP-7 RETRO    /retro 04-projects/<goal>/evidence/P<n>  → harvest + STATUS
 ```
 
 Merge every verifier's `EVIDENCE` rows into `evidence/P<n>/ledger.md`.
+
+## Gauntlet rounds (quality iteration, bar-gated phases only)
+
+The verify steps catch wrong output. Nothing in them pushes an adequate artifact toward a good one. A phase that the spec marks **bar-gated** (UI, reports, content, anywhere quality is the point) adds gauntlet rounds between CP-3 and CP-3v. The method follows the [Gauntlet Loop](https://somethingbig.ai/gauntlet-loop).
+
+```
+round:
+  1. A builder makes or improves the artifact.
+  2. A fresh-context critic (a read-only subagent that gets the artifact path
+     and the reference bar, never the builder's summary) inspects the ACTUAL
+     artifact next to the bar: pixels, rendered output, test results.
+  3. The critic returns BAR-PARITY, or the SINGLE largest remaining gap.
+  4. A gap goes back to the builder, and the next round starts.
+```
+
+**Stop condition.** The loop ends on bar parity (or a critic verdict that the remaining gaps are taste, not quality), or when the user calls the phase ready. A builder saying "good enough" does not end it. When rounds go flat, change the angle (a new critic lens, a different facet split, a different builder approach) and record the flat streak in `STATUS.md` so the user can call it.
+
+Rules for the rounds:
+
+- **One gap per round.** The critic names the largest gap, not a list. Fixing the biggest gap first is the mechanism.
+- **Facets.** When a phase has independent facets (for example layout, typography, and motion), run one builder and critic loop per facet, within the delegation cap in `CLAUDE.md`.
+- **Smoothing pass.** After facet loops, `integration-verifier` reads the whole artifact for seams between facets. Its findings go to one worker that fixes cohesion only. No redesign.
+- **Evidence.** Each round writes its screenshot and critic verdict to `evidence/P<n>/gauntlet/round-<k>/`. The last verdict becomes an `EVIDENCE` row in the ledger, and `report.html` shows the progression.
+- **Correctness is a separate track.** A wrong result found mid-gauntlet goes to `fix-agent` through CP-3v with its two-attempt wall.
+- **Selection comes first.** `/best-of-n` picks the round 0 artifact, and the gauntlet then improves it. Skip selection when the artifact is expensive to regenerate or changes external state.
 
 ## The two acceptance gates
 
@@ -129,6 +164,7 @@ Every ultragoal carries a single self-contained HTML report that **covers everyt
 # <Goal> — status ledger
 
 North-star: <one sentence>
+Reference bar: <the exemplar and the phases it gates, or "none (no bar-gated phases)">
 Spec: 04-projects/<goal>/spec.md · Registry: 04-projects/harness/ultragoals.md
 Current phase: P<n> · Overall: <not-started|in-progress|blocked|done>
 
@@ -156,7 +192,8 @@ Current phase: P<n> · Overall: <not-started|in-progress|blocked|done>
 ## Rules
 
 - **Never downgrade the lane.** Even a one-line phase inside an ultragoal runs CP-3v + CP-4. The point is compounding correctness.
-- **UI/UX phases verify visually.** If a phase touches a UI/UX flow, capture rendered evidence with browser-harness (`evidence_shot` / `FlowRecorder.save_gif` / `pixel_diff`), read the image, fix any visual defect, and re-capture — do not accept a DOM check. Media lands in `evidence/P<n>/` and feeds `report.html`. See CLAUDE.md → Visual Verification.
+- **Bar-gated phases run gauntlet rounds.** The critic compares the actual artifact with the reference bar and names one gap per round. The loop ends on bar parity or when the user calls the phase ready. Quality iteration (gauntlet rounds) and correctness fixing (the two-attempt `fix-agent` wall) are separate tracks.
+- **UI/UX phases verify visually.** If a phase touches a UI/UX flow, capture screenshots of each state with whatever browser tooling the environment has, read the image, fix any visual defect, and re-capture. Do not accept a DOM check. Media lands in `evidence/P<n>/` and feeds `report.html`. See CLAUDE.md → Visual Verification.
 - **Fresh-context verifiers.** `task-verifier`, `integration-verifier`, north-star verifier get paths only — never paste worker output in (CLAUDE.md fresh-context isolation).
 - **Read-only verifiers.** They cannot edit files or mutate external state.
 - **Gate all external.** Any publish / deploy / push waits at CP-6 for the user (Review Gate = your approval).

@@ -10,6 +10,10 @@ One paragraph. What is true when this is done that is not true now.
 
 What this deliberately does not cover, so scope creep is visible.
 
+## Reference bar (ultragoal, optional)
+
+One real, inspectable example of what great looks like: screenshots to match, an exemplar in the same category, a test suite, or a latency target. Say where it lives and which phases it gates. Write "none" when no phase is bar-gated.
+
 ## Acceptance criteria
 
 Every criterion is **falsifiable**: a named observation either happens or it does not.

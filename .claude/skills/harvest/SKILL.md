@@ -3,8 +3,10 @@ name: harvest
 description: >
   Capture durable session learnings, stage for human promotion to
   05-knowledge/lizard, and propose skill/CLAUDE.md patches. Triggered by
-  /harvest, SessionEnd hook staging, or nightly enhance. Never writes
+  /harvest or a scheduled enhance run that you set up. Never writes
   durable knowledge without your approval.
+roles: [all]
+integrations: []
 ---
 
 # /harvest — session learning capture
@@ -15,7 +17,7 @@ Adapted from dwarves-kit `harvest` hook + vault lizard pipeline. Prevents tacit 
 
 - `/harvest` — manual end-of-session
 - `/harvest promote` — curate staging → lizard drafts (uses harvest-curator)
-- Staging file written by `stop` hook (`.cursor/hooks/harvest-stager.sh`)
+- A staging file that a session-end hook of your own writes, if you set one up (COG ships no harvest hook)
 
 ## Phase 1 — Collect (automatic or manual)
 
@@ -67,7 +69,7 @@ Harvest: <n> staged, <m> promoted, <k> folded
 ## Nightly enhance (optional)
 
 If you want harvest to run unattended, schedule a job that invokes the skills in
-this order. There is nothing to install first, since COG ships no hooks.
+this order. There is nothing to install first. The optional safety hooks in `docs/hooks.md` are separate and not needed here.
 
 ```
 /memory-hygiene

@@ -74,7 +74,7 @@ Never delete an inbox note. A move is the only change this phase makes to a capt
 3. Append the line to the entity page, under its timeline, in date order. Never rewrite existing timeline lines.
 4. If the entity page has no timeline section, add `## Timeline` at the end of the page first.
 
-Format: `- **YYYY-MM-DD** | Referenced in [title](relative/path.md), context`
+Format: `- **YYYY-MM-DD** | Referenced in [[path/to/note]]: context. [Source: [[path/to/note]] | YYYY-MM-DD | confidence: medium]`
 
 ### 4. Consolidate
 
@@ -132,7 +132,7 @@ changes: 7
 | D-3f9a2c | back-links | add timeline line | 05-knowledge/people/jane-doe.md | applied |
 
 ## Undo data
-- D-3f9a2c: remove the line `- **2026-12-01** | Referenced in [Kickoff](...), plan` from the target.
+- D-3f9a2c: remove the line `- **2026-12-01** | Referenced in [[01-daily/meetings/kickoff]]: plan. [Source: ...]` from the target.
 
 ## Watching
 (pattern near misses, blocked moves, skipped phases with the reason)
