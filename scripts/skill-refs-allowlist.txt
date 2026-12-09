@@ -54,3 +54,4 @@ pyproject.toml
 
 # A system folder named as an example of a path to refuse, not a slash command
 /etc
+.claude/cross-review.conf
