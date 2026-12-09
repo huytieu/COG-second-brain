@@ -1,6 +1,6 @@
 {
   "name": "cog-second-brain",
-  "version": "3.18.0",
+  "version": "3.19.0",
   "description": "Self-evolving second brain with 49 AI agent skills, 10 agents, and people CRM. Closed-loop harness release: a V-model verification lifecycle (spec to evidence, criterion-traced checkpoints), read-only verifier agents that observe artifacts instead of trusting worker summaries, risk lanes, multi-session ultragoals with a north-star acceptance gate, plus craft skills for writing, visual work, and a paired anti-slop design system for marketing and product UI. Inspired by Garry Tan's gstack specialist sessions, gbrain knowledge patterns, and dwarves-kit closed-loop execution. Works with Claude Code, Antigravity, Cursor, Kiro, Gemini CLI, Codex, and any markdown-reading agent.",
   "author": {
     "name": "Huy Tieu",
@@ -343,7 +343,7 @@
       "Read-only verifier agents (task-verifier, integration-verifier) that observe artifacts, not worker summaries",
       "Risk lanes: ceremony scales with blast radius instead of applying uniformly",
       "Ultragoals: multi-session goals with per-phase verification and a final north-star acceptance gate",
-      "Cross-model flagship gate - a different model family catches a different error class",
+      "Cross-vendor review - verifiers send the verdict to Codex, Gemini, or any CLI you name, so no model grades its own work",
       "Paired anti-slop design skills: taste-skill owns marketing surfaces, product-ui-taste owns dense product UI"
     ],
     "requirements": {

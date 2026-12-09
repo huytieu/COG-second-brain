@@ -2,6 +2,19 @@
 
 All notable changes to COG (Cognition + Obsidian + Git) will be documented in this file.
 
+## [3.19.0] - 2026-12-09
+
+The verifiers now send their verdict to a model from a different vendor. Before this release the README promised a cross-model gate, but `task-verifier` and `integration-verifier` ran on Claude and only a Claude model override was suggested, which keeps the same vendor and the same blind spots.
+
+### Added
+- `.claude/lib/cross-review.sh` sends a review prompt to the first reviewer that answers: the Codex CLI (read-only sandbox), the Gemini CLI, Antigravity (`agy`, sandboxed terminal, told not to edit files), or any command in `$CROSS_REVIEW_CMD`. Set the order in `.claude/cross-review.conf` (`ORDER="codex agy"`) or `$CROSS_REVIEW_ORDER`. A reviewer that returns a spend-cap, quota, or login error is skipped. Exit 2 means no other vendor answered.
+- `tests/test-cross-review.sh` covers fall-through, the custom command, the conf file, and a long review that mentions "rate limit". It uses fake binaries and makes no model call. CI runs it.
+
+### Changed
+- `task-verifier` and `integration-verifier` write the review prompt to a file, run `cross-review.sh`, and add a `REVIEWER:` row to every verdict. With no other vendor they review on Claude and mark the verdict `SAME-VENDOR`. On a `full` lane or an irreversible step, a SAME-VENDOR verdict escalates to the user.
+- `WORKFLOW.md` describes the gate as cross-vendor and says a Claude subagent on another Claude model does not count.
+- The updater installs `.claude/lib/cross-review.sh`.
+
 ## [3.18.0] - 2026-12-03
 
 Six new skills, filing rules and note conventions for the vault, maintenance tooling with hermetic tests, and an opt-in safety hook pack. This release answers issues [#38](https://github.com/huytieu/COG-second-brain/issues/38), [#41](https://github.com/huytieu/COG-second-brain/issues/41), [#42](https://github.com/huytieu/COG-second-brain/issues/42), [#48](https://github.com/huytieu/COG-second-brain/issues/48), and [#52](https://github.com/huytieu/COG-second-brain/issues/52).

@@ -251,7 +251,7 @@ graph TD
 | **Privacy-First** - Local `.md` files, strict domain separation, no external servers | **Multi-Device** - iCloud sync to iPhone/iPad/Mac; Git for version history | **Obsidian Tasks** - `📅 YYYY-MM-DD` emoji format works with Tasks plugin dashboards |
 | **Garry Tan Inspired** - gstack specialist sessions + gbrain knowledge patterns | **Multi-Platform** - Listed on [skills.sh](https://skills.sh), [agentskill.sh](https://agentskill.sh), [cursor.directory](https://cursor.directory) | **Worker Agents** - Sonnet handles I/O, Opus handles thinking |
 | **Runtime Trust** - memory hygiene sweeps re-verify stored facts against the live environment | **Post-Condition Checks** - mutating skills observe the artifact before reporting success | **Skill Distillation** - [explore once, execute cheap](docs/SKILL-DISTILLATION.md) with small models |
-| **V-Model Closed Loop** - every criterion has a task on the left and an evidence row on the right | **Risk Lanes** - ceremony scales with blast radius | **Cross-Model Gate** - a different model family catches a different error class |
+| **V-Model Closed Loop** - every criterion has a task on the left and an evidence row on the right | **Risk Lanes** - ceremony scales with blast radius | **Cross-Vendor Review** - Codex, Gemini, or any CLI you name checks Claude's work, and each verdict names its reviewer |
 
 ## Your Vault
 

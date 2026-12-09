@@ -28,6 +28,9 @@ jobs:
       - name: Test lane classifier hard gates
         run: bash tests/test-lane-classify.sh
 
+      - name: Test cross-vendor review runner
+        run: bash tests/test-cross-review.sh
+
       - name: Test checkpoint evidence integrity
         run: bash tests/test-checkpoint.sh
 

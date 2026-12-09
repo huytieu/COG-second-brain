@@ -9,7 +9,7 @@
 
 You are in a harness run when you invoked `/closed-loop`, `/ultragoal`, `/retro`, `/harvest`, or `/review-cockpit`; asked for the closed loop, proper verification, or an evidence trail in those words; or set `verification_harness: on` in `00-inbox/MY-PROFILE.md`. Otherwise you are not, and the two rules in `CLAUDE.md` § Verification Harness are the whole of what applies.
 
-Nothing here needs installing. The two helper scripts (`.claude/lib/checkpoint.sh`, `.claude/lib/lane-classify.sh`) ship executable, and the run directories are created on first use.
+Nothing here needs installing. The three helper scripts (`.claude/lib/checkpoint.sh`, `.claude/lib/lane-classify.sh`, `.claude/lib/cross-review.sh`) ship executable, and the run directories are created on first use.
 
 ## The V-model (primary mental model)
 
@@ -78,7 +78,9 @@ Verifier and post-condition steps emit these rows. Consolidate in `evidence/ledg
 
 ### Cross-model flagship gate (`full`+ / ultragoal / irreversible)
 
-The read-only verifiers (`task-verifier` CP-3v, `integration-verifier` CP-4) are **same-family mechanical** checks that share the lead's blind spots. On high-stakes runs, overlay a **flagship model that is NOT the lead's own** (spawn the verifier with an explicit `model` override from a different family) as a cross-model second opinion. Fresh context (paths + question, never the lead's draft-reasoning), read-only, advisory.
+The read-only verifiers (`task-verifier` CP-3v, `integration-verifier` CP-4) send their review to a model from a **different vendor** through `.claude/lib/cross-review.sh`: Codex, the Gemini CLI, Antigravity (`agy`), or any command you name. A Claude subagent on another Claude model is still the same vendor and shares the author's training blind spots, so it does not count. Set the order once in `.claude/cross-review.conf`, for example `ORDER="codex agy"`, or with `$CROSS_REVIEW_ORDER`. Every verdict records its reviewer in a `REVIEWER:` row. When no other vendor answers, the script exits 2, the verifier reviews on Claude, and the verdict says `SAME-VENDOR`.
+
+On high-stakes runs, also overlay the same different-vendor reviewer at the checkpoints below. Fresh context (paths and the question, never the lead's draft reasoning), read-only, advisory.
 
 | CP | Flagship role | What it checks |
 |---|---|---|
@@ -88,7 +90,7 @@ The read-only verifiers (`task-verifier` CP-3v, `integration-verifier` CP-4) are
 | **CP-6 Ship** | critic | Break it before the user sees it - last gate before external/irreversible |
 | **Ultragoal** | critic | Per-phase gate AND final north-star acceptance (adversarial by default; wrongness compounds across sessions) |
 
-Advisory, not hard-blocking, but a **critical** cross-model finding means do not auto-ship; escalate the disagreement to the user to adjudicate. Skip entirely on `tiny`/`normal` runs (pure overhead there). If the cross-model reviewer hard-refuses (offensive-security / bio-adjacent), rerun the check on the lead's own family. Do not drop it.
+Advisory, not hard-blocking, but a **critical** cross-model finding means do not auto-ship; escalate the disagreement to the user to adjudicate. Skip entirely on `tiny`/`normal` runs (pure overhead there). If the cross-vendor reviewer hard-refuses (offensive-security / bio-adjacent), rerun the check on the lead's own family, mark it `SAME-VENDOR`, and do not drop it.
 
 ## Risk lanes (checkpoint depth)
 

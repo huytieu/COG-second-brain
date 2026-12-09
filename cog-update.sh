@@ -41,6 +41,7 @@ FRAMEWORK_FILES=(
   "WORKFLOW.md"
   ".claude/lib/checkpoint.sh"
   ".claude/lib/lane-classify.sh"
+  ".claude/lib/cross-review.sh"
   ".github/MARKETPLACE.md"
   "scripts/validate-agent-surface.sh"
   "scripts/render-harness-report.py"
