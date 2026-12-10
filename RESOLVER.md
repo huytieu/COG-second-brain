@@ -100,6 +100,16 @@ Before you create any page, run the exact-match check in `docs/brain-conventions
 
 The exit rule: 7 days is the target for an unsorted capture, and the healthcheck flags any capture older than that. The maintenance pass applies the decision tree above and proposes the move. It moves the note only after your yes, so a declined capture stays in the inbox. If the tree still gives no answer, the note stays in `00-inbox/` with a one-line reason at the top. A note with a reason still counts as aged after 7 days and shows up in the healthcheck.
 
+### Voice captures (drop convention)
+
+A phone app, a dictation tool, or any other capture source can add a voice capture to the vault by writing one markdown file into `00-inbox/`. That folder sits under `vault_path` when `cog.local.yaml` sets one (see CLAUDE.md § Vault Location), and under the repository root otherwise. COG does not transcribe audio. The capture source does that step, and COG only reads the result. The file follows this shape:
+
+- **File name:** `voice-YYYY-MM-DD-HHMM-<slug>.md`, with the local capture time. The slug is a short lowercase hyphenated summary, and it may be empty.
+- **Frontmatter:** `captured_at` (ISO 8601 with UTC offset), `source: mobile-voice`, `duration_sec`, and `stt_engine` (for example `whisper.cpp distil-large-v3`). Optional fields are `location` (coarse, such as a city) and `context` (what you were doing).
+- **Body:** the transcript as plain text, with no edits from the capture source.
+
+The maintenance pass files these like any other capture. It finds them by age, applies the decision tree above, and moves the file after your yes. A voice capture that is about one project goes to `04-projects/<slug>/braindumps/`. A capture that is a meeting goes to the matching `meetings/` folder. Any other capture follows the usual tree.
+
 `00-inbox/archive/` holds notes that a newer note superseded or that you retired. Notes in `archive/` are exempt from the age rule. Archive a note by moving it, never by deleting it, and add a line saying why and what replaced it.
 
 ## Cross-Link Policy
