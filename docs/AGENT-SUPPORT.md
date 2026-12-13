@@ -57,7 +57,7 @@ If you add, remove, rename, or materially change a public COG skill or agent:
 1. Update the authoritative Claude definition under `.claude/`
 2. Update the matching Antigravity pointer stub under `.agents/`
 3. Update `AGENTS.md` for the universal command surface when a public skill changes
-4. Update `.claude-plugin/plugin.json` so its skill manifest stays exact
+4. Update `.claude-plugin/catalog.json` so its skill manifest stays exact
 5. Update `.cursor-plugin/plugin.json` so its skills and agents stay exact
 6. Run `./scripts/build-agent-plugin.sh` after Claude skill changes so root `skills/` stays identical to `.claude/skills/`
 7. Update Kiro or Gemini files only when that workflow belongs to their intentionally smaller core surface

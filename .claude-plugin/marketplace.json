@@ -1,0 +1,36 @@
+{
+  "name": "cog-second-brain",
+  "owner": {
+    "name": "Huy Tieu",
+    "url": "https://github.com/huytieu"
+  },
+  "metadata": {
+    "description": "COG: a self-evolving second brain for Claude Code"
+  },
+  "plugins": [
+    {
+      "name": "cog-second-brain",
+      "source": "./",
+      "description": "Self-evolving second brain with 49 AI agent skills, 10 agents, and people CRM.",
+      "version": "3.20.0",
+      "category": "productivity",
+      "tags": [
+        "knowledge-management",
+        "obsidian",
+        "second-brain",
+        "ai-agents",
+        "productivity",
+        "garry-tan",
+        "gstack",
+        "gbrain",
+        "worker-agents",
+        "people-crm",
+        "claude-code",
+        "cursor",
+        "specialist-sessions"
+      ],
+      "homepage": "https://github.com/huytieu/COG-second-brain",
+      "license": "MIT"
+    }
+  ]
+}

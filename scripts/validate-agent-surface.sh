@@ -47,6 +47,8 @@ validate_json() {
 }
 
 validate_json ".claude-plugin/plugin.json"
+validate_json ".claude-plugin/catalog.json"
+validate_json ".claude-plugin/marketplace.json"
 validate_json ".cursor-plugin/plugin.json"
 validate_json "marketplace-entry.json"
 validate_json "plugin.json"
@@ -172,7 +174,7 @@ else:
         if f"### /{name}" not in agents_doc:
             add(f"AGENTS.md is missing /{name}")
 
-manifest_path = Path(".claude-plugin/plugin.json")
+manifest_path = Path(".claude-plugin/catalog.json")
 if manifest_path.is_file():
     try:
         manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
@@ -206,7 +208,7 @@ if manifest_path.is_file():
             elif not Path(path).is_file():
                 add(f"Plugin manifest path missing for {name}: {path}")
     except (OSError, json.JSONDecodeError) as exc:
-        add(f"Could not inspect .claude-plugin/plugin.json: {exc}")
+        add(f"Could not inspect .claude-plugin/catalog.json: {exc}")
 
 cursor_manifest_path = Path(".cursor-plugin/plugin.json")
 if cursor_manifest_path.is_file():
@@ -344,6 +346,7 @@ for name in sorted(claude_skills):
 count_docs = (
     "README.md", "SETUP.md", "CLAUDE.md", ".cursorrules", "docs/AGENT-SUPPORT.md",
     ".github/MARKETPLACE.md", "plugin.json", ".claude-plugin/plugin.json",
+    ".claude-plugin/catalog.json", ".claude-plugin/marketplace.json",
     ".cursor-plugin/plugin.json", "marketplace-entry.json",
 )
 count_pattern = re.compile(
@@ -416,6 +419,7 @@ try:
     values = {
         ".claude-plugin/plugin.json": json.loads(Path(".claude-plugin/plugin.json").read_text())["version"],
         ".cursor-plugin/plugin.json": json.loads(Path(".cursor-plugin/plugin.json").read_text())["version"],
+        ".claude-plugin/marketplace.json": json.loads(Path(".claude-plugin/marketplace.json").read_text())["plugins"][0]["version"],
         "plugin.json": json.loads(Path("plugin.json").read_text())["version"],
         "marketplace-entry.json": json.loads(Path("marketplace-entry.json").read_text())["version"],
         ".github/MARKETPLACE.md": marketplace_match.group(1).strip(),
@@ -444,7 +448,7 @@ if len(versions) != 1:
 print(next(iter(versions)))
 PY
 )"; then
-  ok "Version is aligned across .claude-plugin/plugin.json, .cursor-plugin/plugin.json, plugin.json, marketplace-entry.json, .github/MARKETPLACE.md, and COG-VERSION ($version_report)"
+  ok "Version is aligned across .claude-plugin/plugin.json, .claude-plugin/marketplace.json, .cursor-plugin/plugin.json, plugin.json, marketplace-entry.json, .github/MARKETPLACE.md, and COG-VERSION ($version_report)"
 else
   record_failure "$version_report"
 fi

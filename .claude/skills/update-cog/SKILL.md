@@ -53,7 +53,7 @@ git diff HEAD..cog-upstream/main -- <file>
 - Agents and roles: `.claude/agents/`, `.agents/agents/`, `.claude/roles/`
 - Helpers: `.claude/lib/`, `.claude/hooks/` (shipped, never installed into your settings), and `scripts/`
 - Powers and commands: `.kiro/powers/*/POWER.md`, `.gemini/commands/*.toml`, `.gemini/skills/*.md`
-- Manifests: `plugin.json`, `.claude-plugin/plugin.json`, `.cursor-plugin/plugin.json`, `marketplace-entry.json`, `.cursorrules`, `.gitignore`
+- Manifests: `plugin.json`, `.claude-plugin/plugin.json`, `.claude-plugin/catalog.json`, `.claude-plugin/marketplace.json`, `.cursor-plugin/plugin.json`, `marketplace-entry.json`, `.cursorrules`, `.gitignore`
 - Version: `COG-VERSION`
 
 ### 5. Detect Customizations

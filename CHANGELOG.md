@@ -2,6 +2,17 @@
 
 All notable changes to COG (Cognition + Obsidian + Git) will be documented in this file.
 
+## [3.20.0] - 2026-12-13
+
+COG now installs as a Claude Code plugin with two commands. Before this release `claude plugin validate` rejected `.claude-plugin/plugin.json` (the skill list and the `repository` object did not match the Claude Code schema), and the repo had no marketplace file, so the only install paths were a git clone or skills.sh.
+
+### Added
+- `.claude-plugin/marketplace.json`, so `claude plugin marketplace add huytieu/COG-second-brain` followed by `claude plugin install cog-second-brain@cog-second-brain` installs all 49 skills.
+- `.claude-plugin/icon.png` (1024 px), the listing icon for the Claude plugin directory.
+
+### Changed
+- The skill catalog moved from `.claude-plugin/plugin.json` to `.claude-plugin/catalog.json`. `plugin.json` now holds only fields that Claude Code reads, and `repository` is a URL string. `validate-agent-surface.sh` checks the catalog file, and the updater installs both new files.
+
 ## [3.19.0] - 2026-12-09
 
 The verifiers now send their verdict to a model from a different vendor. Before this release the README promised a cross-model gate, but `task-verifier` and `integration-verifier` ran on Claude and only a Claude model override was suggested, which keeps the same vendor and the same blind spots.

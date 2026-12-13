@@ -21,13 +21,15 @@ COG ships marketplace metadata in multiple formats:
 |---|---|---|
 | `plugin.json` | Agent Plugins standard | Root spec 1.0.0 manifest |
 | `skills/` | Agent Plugins standard | Generated mirror of all 49 Claude skills |
-| `.claude-plugin/plugin.json` | Claude Code marketplace | 49-skill packaged manifest |
+| `.claude-plugin/plugin.json` | Claude Code plugin | Manifest that Claude Code reads |
+| `.claude-plugin/marketplace.json` | Claude Code marketplace | `claude plugin marketplace add huytieu/COG-second-brain` |
+| `.claude-plugin/catalog.json` | COG validator | 49-skill packaged manifest |
 | `.cursor-plugin/plugin.json` | cursor.directory | 49 skills + 10 agents |
 | `.cursorrules` | Cursor | Cursor operating guidance |
 | `marketplace-entry.json` | General marketplaces | Lightweight catalog entry |
 | `AGENTS.md` | Universal | 49-command reference for markdown-reading agents |
 
-Current packaged version: **3.19.0**
+Current packaged version: **3.20.0**
 
 ## Surface Model
 

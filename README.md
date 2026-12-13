@@ -42,6 +42,12 @@ cd COG-second-brain
 | OpenAI Codex | `codex` → "Run onboarding" | `AGENTS.md` |
 | Other agents | Point at `AGENTS.md` → "Run onboarding" | `AGENTS.md` |
 
+**Or install the skills as a Claude Code plugin:**
+```bash
+claude plugin marketplace add huytieu/COG-second-brain
+claude plugin install cog-second-brain@cog-second-brain
+```
+
 **Or install via [skills.sh](https://skills.sh):**
 ```bash
 npx skills add huytieu/COG-second-brain
