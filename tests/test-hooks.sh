@@ -168,7 +168,7 @@ AWS="AKIA""Q3XJ7KLM2PW9RT4V"
 GH="ghp_""a1B2c3D4e5F6g7H8i9J0k1L2m3N4o5P6q7R8"
 SLACK="xoxb-""123456789012-abcdefghijklmnop"
 PEM="-----BEGIN RSA ""PRIVATE KEY-----"
-GENERIC='api_key = "k9X2mQ7vL4pR8sT1wZ5yB3nC6dF0"'
+GENERIC='api_''key = "k9X2mQ7v''L4pR8sT1wZ5yB3nC6dF0"'
 
 mkdir -p "$TMP/repo/notes" "$TMP/repo/private"
 git -C "$TMP/repo" init -q 2>/dev/null
