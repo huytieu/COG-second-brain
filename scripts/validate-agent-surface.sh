@@ -507,7 +507,7 @@ if [[ "${COG_MAINTAINER:-}" == "1" ]]; then
     fi
   fi
 
-  # The fast tests for the maintenance scripts and the two skill scripts. The slower
+  # The fast tests for the maintenance scripts and the skill scripts. The slower
   # hook test (tests/test-hooks.sh) runs in CI only. Set COG_MAINTAINER_SKIP_TESTS=1 to skip.
   if [[ "${COG_MAINTAINER_SKIP_TESTS:-}" != "1" ]]; then
     for maint_test in \
@@ -515,7 +515,8 @@ if [[ "${COG_MAINTAINER:-}" == "1" ]]; then
       tests/test-check-skill-refs.py \
       tests/test-context-bill.py \
       .claude/skills/best-of-n/scripts/test_tournament.py \
-      .claude/skills/digest/scripts/test_chunk_markdown.py
+      .claude/skills/digest/scripts/test_chunk_markdown.py \
+      .claude/skills/braindump/scripts/test_import_wispr_notes.py
     do
       [[ -f "$maint_test" ]] || continue
       if python3 "$maint_test" >/dev/null 2>&1; then

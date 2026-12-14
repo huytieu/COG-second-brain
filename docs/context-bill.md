@@ -32,11 +32,11 @@ Frontmatter is the name plus description, loaded every session. Body is the SKIL
 | social-media-kit | 78 | 3,911 | 3,989 | 3 | 4,778 |
 | url-dump | 29 | 3,678 | 3,707 | 0 | 0 |
 | comprehensive-analysis | 32 | 3,594 | 3,626 | 0 | 0 |
+| braindump | 30 | 3,550 | 3,580 | 2 | 2,797 |
 | auto-research | 44 | 3,482 | 3,526 | 0 | 0 |
 | weekly-checkin | 22 | 3,415 | 3,437 | 0 | 0 |
 | knowledge-consolidation | 24 | 3,405 | 3,429 | 1 | 3,267 |
 | ultragoal | 102 | 3,284 | 3,386 | 0 | 0 |
-| braindump | 30 | 3,249 | 3,279 | 0 | 0 |
 | update-knowledge-base | 33 | 2,684 | 2,717 | 0 | 0 |
 | dream | 58 | 2,592 | 2,650 | 1 | 226 |
 | release-video | 114 | 2,545 | 2,659 | 11 | 8,491 |
@@ -62,8 +62,8 @@ Frontmatter is the name plus description, loaded every session. Body is the SKIL
 | slop-gate | 105 | 1,528 | 1,633 | 2 | 5,441 |
 | skillify | 76 | 1,519 | 1,595 | 3 | 630 |
 | content-factory | 61 | 1,471 | 1,532 | 0 | 0 |
+| update-cog | 30 | 1,467 | 1,497 | 0 | 0 |
 | closed-loop | 97 | 1,453 | 1,550 | 1 | 354 |
-| update-cog | 30 | 1,450 | 1,480 | 0 | 0 |
 | terminal-replica | 90 | 1,444 | 1,534 | 0 | 0 |
 | loop-engineering | 74 | 1,423 | 1,497 | 0 | 0 |
 | review-cockpit | 147 | 1,272 | 1,419 | 1 | 168 |
@@ -72,4 +72,4 @@ Frontmatter is the name plus description, loaded every session. Body is the SKIL
 | voice-baseline | 99 | 851 | 950 | 1 | 2,003 |
 | harvest | 62 | 558 | 620 | 0 | 0 |
 | retro | 53 | 509 | 562 | 1 | 216 |
-| **Total (49 skills)** | **3,451** | **145,735** | | | |
+| **Total (49 skills)** | **3,451** | **146,053** | | | |
