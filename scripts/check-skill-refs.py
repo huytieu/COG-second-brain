@@ -243,7 +243,7 @@ class Finding(dict):
 
 def scan_file(repo, path, patterns):
     findings = []
-    rel = os.path.relpath(path, repo.root)
+    rel = os.path.relpath(path, repo.root).replace(os.sep, "/")
     text = read_text(path)
     in_fence = False
     fence_marker = ""

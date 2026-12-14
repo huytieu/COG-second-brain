@@ -332,13 +332,19 @@ class QuoteTests(VaultCase):
         os.chmod(real, 0o640)
         link = os.path.join(self.vault, "05-knowledge", "consolidated", "linked.md")
         os.makedirs(os.path.dirname(link), exist_ok=True)
-        os.symlink(real, link)
+        try:
+            os.symlink(real, link)
+        except OSError as exc:
+            if os.name == "nt" and getattr(exc, "winerror", None) == 1314:
+                self.skipTest("Windows symlink privilege unavailable")
+            raise
         _, data = run_json(self.vault, "quotes", "--fix")
         self.assertEqual(data["fixed"], ["05-knowledge/consolidated/linked.md"])
         self.assertTrue(os.path.islink(link))
         with open(real, encoding="utf-8") as fh:
             self.assertIn("unverified_claims", fh.read())
-        self.assertEqual(os.stat(real).st_mode & 0o777, 0o640)
+        if os.name != "nt":
+            self.assertEqual(os.stat(real).st_mode & 0o777, 0o640)
 
     def test_blockquote_lines_are_checked(self):
         self.write("05-knowledge/booklets/src.md", self.SOURCE)
@@ -505,6 +511,10 @@ class DefaultVaultTests(VaultCase):
             ("# nothing\n", None),
         ]
         for body, want in cases:
+            if want is not None and want.startswith("/data/") and os.name == "nt":
+                drive = os.path.splitdrive(os.path.abspath(cfg))[0]
+                body = body.replace("/data/", drive + "/data/")
+                want = drive + want
             with open(cfg, "w", encoding="utf-8", newline="") as fh:
                 fh.write(body)
             self.assertEqual(brain_lint.read_vault_path(cfg), want, body)
