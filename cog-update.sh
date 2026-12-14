@@ -273,6 +273,7 @@ FRAMEWORK_FILES=(
   "docs/skill-quality.md"
   "docs/context-bill.md"
   "docs/hooks.md"
+  "docs/voice-capture.md"
 
   # Maintenance scripts and the opt-in safety hook pack (the updater never edits your settings)
   "scripts/brain-lint.py"
@@ -283,6 +284,10 @@ FRAMEWORK_FILES=(
   "scripts/install-hooks.sh"
   ".claude/hooks/safety-gate.py"
   ".claude/hooks/secrets-guard.py"
+
+  # Voice capture importer added in 3.21.0
+  ".claude/skills/braindump/scripts/import_wispr_notes.py"
+  ".claude/skills/braindump/scripts/test_import_wispr_notes.py"
 
   # Skills added in 3.18.0
   ".claude/skills/best-of-n/SKILL.md"

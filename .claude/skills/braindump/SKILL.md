@@ -15,6 +15,7 @@ Transform raw thoughts into strategic intelligence through quick capture, system
 - User says "braindump", "brain dump", "capture thoughts", or "write down ideas"
 - User has ideas they want to quickly record
 - User mentions wanting to get thoughts out of their head
+- User says "import my Wispr notes", "pull my voice notes", or "sync Wispr Flow" (see "Import Voice Captures")
 
 ## Agent Mode Awareness
 
@@ -319,6 +320,20 @@ analysis_needed: "true"
 - **Very Low Confidence (<50%):** Major uncertainty requiring clarification
 
 Always explicitly state confidence levels and reasoning in the processing notes.
+
+## Import Voice Captures
+
+Voice captures land in `00-inbox/` as `voice-*.md` files in the format that `RESOLVER.md` § "Voice captures (drop convention)" defines. An iPhone shortcut writes them directly; `docs/voice-capture.md` has the recipe. Wispr Flow keeps its notes in a local database, so pull them with the bundled script:
+
+```bash
+python3 .claude/skills/braindump/scripts/import_wispr_notes.py --vault <vault root> --dry-run
+python3 .claude/skills/braindump/scripts/import_wispr_notes.py --vault <vault root>
+```
+
+1. Use the vault root from CLAUDE.md § Vault Location. Run the dry run first and show the user the file list.
+2. Run it for real after the user agrees. Add `--since YYYY-MM-DD` to skip old notes on a first import.
+3. The script skips any note whose `wispr_note_id` is already in the vault, also after `/dream` has filed it. Exit 2 means the database is missing or its columns changed; report the message and stop.
+4. Do not rewrite the imported transcripts. Process them like any braindump only when the user asks, and file them through the decision tree in `RESOLVER.md`.
 
 ## Integration with Other Skills
 

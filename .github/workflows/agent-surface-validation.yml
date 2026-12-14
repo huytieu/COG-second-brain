@@ -88,6 +88,9 @@ jobs:
       - name: Test digest chunker
         run: python3 .claude/skills/digest/scripts/test_chunk_markdown.py
 
+      - name: Test Wispr Flow importer
+        run: python3 .claude/skills/braindump/scripts/test_import_wispr_notes.py
+
       - name: Check skill and agent references
         run: python3 scripts/check-skill-refs.py --strict
 

@@ -2,6 +2,18 @@
 
 All notable changes to COG (Cognition + Obsidian + Git) will be documented in this file.
 
+## [3.21.0] - 2026-12-14
+
+Voice notes can reach the vault from a phone or from Wispr Flow. A capture lands in `00-inbox/` as a `voice-*.md` file, and `/dream` files it like any other capture. COG still does not record or transcribe audio.
+
+### Added
+- `RESOLVER.md` section "Voice captures (drop convention)". It defines the file name `voice-YYYY-MM-DD-HHMM-<slug>.md`, the required frontmatter (`captured_at`, `source`), optional fields (`duration_sec`, `stt_engine`, `location`, `context`, a source id), and a plain-text transcript body. It also says where a filed capture goes when it is about one project or is a meeting. Contributed by @R316N-BD for #16.
+- `docs/voice-capture.md`: an iPhone shortcut that dictates on the device and writes the capture through the Obsidian URI, and the Wispr Flow import steps.
+- `.claude/skills/braindump/scripts/import_wispr_notes.py` copies Wispr Flow notes into `00-inbox/`. It opens the local database read-only, skips notes whose `wispr_note_id` is already anywhere in the vault, supports `--dry-run` and `--since`, and exits 2 with the missing column when the app changes its database. The braindump skill runs it when you say "import my Wispr notes". `test_import_wispr_notes.py` covers it in CI.
+
+### Fixed
+- `docs/context-bill.md` is regenerated. It went stale in 3.20.0 and failed the validator on main.
+
 ## [3.20.0] - 2026-12-13
 
 COG now installs as a Claude Code plugin with two commands. Before this release `claude plugin validate` rejected `.claude-plugin/plugin.json` (the skill list and the `repository` object did not match the Claude Code schema), and the repo had no marketplace file, so the only install paths were a git clone or skills.sh.
