@@ -57,9 +57,9 @@ Frontmatter is the name plus description, loaded every session. Body is the SKIL
 | context-audit | 88 | 1,830 | 1,918 | 1 | 245 |
 | youtube-video-kit | 83 | 1,823 | 1,906 | 2 | 2,612 |
 | scout | 24 | 1,767 | 1,791 | 0 | 0 |
+| slop-gate | 105 | 1,764 | 1,869 | 2 | 6,046 |
 | data-forms | 151 | 1,588 | 1,739 | 1 | 5,837 |
 | vector-cover | 119 | 1,539 | 1,658 | 1 | 308 |
-| slop-gate | 105 | 1,528 | 1,633 | 2 | 5,441 |
 | skillify | 76 | 1,519 | 1,595 | 3 | 630 |
 | content-factory | 61 | 1,471 | 1,532 | 0 | 0 |
 | update-cog | 30 | 1,467 | 1,497 | 0 | 0 |
@@ -72,4 +72,4 @@ Frontmatter is the name plus description, loaded every session. Body is the SKIL
 | voice-baseline | 99 | 851 | 950 | 1 | 2,003 |
 | harvest | 62 | 558 | 620 | 0 | 0 |
 | retro | 53 | 509 | 562 | 1 | 216 |
-| **Total (49 skills)** | **3,451** | **146,053** | | | |
+| **Total (49 skills)** | **3,451** | **146,289** | | | |
