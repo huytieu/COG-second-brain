@@ -2,5 +2,5 @@
 # Raise a number in the same commit that raises the bill on purpose.
 # max-always: the always-loaded layer (instruction files plus skill frontmatter).
 # max-skill: the largest single skill body.
-max-always 29400
+max-always 18200
 max-skill 20100

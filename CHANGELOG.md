@@ -2,6 +2,18 @@
 
 All notable changes to COG (Cognition + Obsidian + Git) will be documented in this file.
 
+## [3.22.0] - 2026-12-16
+
+The text every agent loads at session start is 38% smaller: an estimated 26,721 tokens before, 16,562 now. The cut comes from an audit of every agent-facing rule in the repo. Text that repeated a skill file was removed, and the budget check now holds the lower number.
+
+### Changed
+- `AGENTS.md` went from 66 KB to 26 KB. Each of the 49 commands keeps its heading, one-line description and trigger phrases, and points at its `SKILL.md` for the procedure. Before, the file repeated every skill's steps, so the two copies could drift apart.
+- The ten agent definitions in `.claude/agents/` no longer repeat the Response Style block. `CLAUDE.md` already reaches subagents. 23 KB to 16 KB.
+- `scripts/context-budget.txt`: `max-always` drops from 29,400 to 18,200, so CI fails if the always-loaded text grows back.
+
+### Removed
+- `.claude/IMPLEMENTATION-TODO.md` and `.claude/SKILLS-MIGRATION-PLAN.md`. Both were planning notes for work that finished long ago, and nothing referenced them.
+
 ## [3.21.0] - 2026-12-14
 
 Voice notes can reach the vault from a phone or from Wispr Flow. A capture lands in `00-inbox/` as a `voice-*.md` file, and `/dream` files it like any other capture. COG still does not record or transcribe audio.
