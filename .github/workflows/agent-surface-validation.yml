@@ -79,6 +79,9 @@ jobs:
       - name: Test context bill
         run: python3 tests/test-context-bill.py
 
+      - name: Test slop-gate Portuguese patterns
+        run: python3 tests/test-slop-gate-pt.py
+
       - name: Test safety hooks and installer
         run: bash tests/test-hooks.sh
 

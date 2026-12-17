@@ -5,6 +5,7 @@ Usage
 -----
     python3 scan.py FILE [FILE...]      # scan files
     cat draft.md | python3 scan.py -    # scan stdin
+    python3 scan.py --lang pt FILE ...  # Portuguese patterns (default: English)
     python3 scan.py --hook              # Claude Code PreToolUse/Stop hook mode (JSON on stdin)
 
 Exit codes: 0 clean, 1 tells found (so it works in CI and in a pre-commit hook).
@@ -17,6 +18,10 @@ decoration.
 
 Text inside backticks or quotation marks is stripped before scanning, so a piece
 that quotes a tell as an exhibit does not fail on its own examples.
+
+By default the gate is English-only. `--lang pt` adds Portuguese (pt-BR) patterns.
+In Portuguese the em dash is ordinary punctuation, so it is not a per-hit tell
+there; it fails only at 5+ per text.
 """
 import json
 import os
@@ -57,6 +62,31 @@ FILLER = re.compile(
     r"|load-bearing|unlock the (potential|power)|genuinely|quietly|deep dive|dive in(to)?"
     r"|clean|plain|simple|elegant|powerful|lightweight)\b", re.I)
 
+# Portuguese (pt-BR). English stays the default; these only run with --lang pt.
+# The em dash is ordinary punctuation in Portuguese, so it is not a per-hit HARD
+# rule there: PT_DASH_THRESHOLD or more in one text fails instead.
+PT_DASH_THRESHOLD = 5
+
+HARD_PT = [
+    ("pt honesty framing",
+     r"\b(sinceramente|sendo honesto|a verdade é)\b", re.I),
+    ("pt not-X-it's-Y contrast",
+     r"\bnão é (só |apenas |sobre )?.{2,60}, é ", re.I),
+    ("pt not-X-it's-Y contrast",
+     r"\bnão apenas [^.\n]{2,60}, mas ", re.I),
+    ("pt throat-clearing",
+     r"\b(vale ressaltar|é importante notar|no fim das contas)\b", re.I),
+    ("pt fake-profound closer",
+     r"\b(isso muda tudo)\b", re.I),
+    ("pt sycophancy",
+     r"\b(ótima pergunta)\b", re.I),
+    ("pt summary-recap ending",
+     r"^\s*(em suma|em resumo|concluindo)\b", re.I | re.M),
+]
+
+FILLER_PT = re.compile(
+    r"\b(robusto|alavancar|jornada|ecossistema|divisor de águas)\b", re.I)
+
 QUOTED = re.compile(r"`[^`\n]*`|\"[^\"\n]{0,160}\"|“[^”\n]{0,160}”|^```.*?^```", re.M | re.S)
 
 TEXT_EXT = {".md", ".mdx", ".html", ".htm", ".txt", ".svg", ".rst", ""}
@@ -69,19 +99,26 @@ def strip_quoted(text):
     return QUOTED.sub(" ", text)
 
 
-def scan(text, soft_limit=SOFT_LIMIT):
+def scan(text, soft_limit=SOFT_LIMIT, lang="en"):
     body = strip_quoted(text)
     hits = []
-    for label, rx, flags in HARD:
+    rules = HARD_PT if lang == "pt" else HARD
+    filler = FILLER_PT if lang == "pt" else FILLER
+    if lang == "pt":
+        dashes = body.count("—")
+        if dashes >= PT_DASH_THRESHOLD:
+            hits.append("[em dash (5+ per text)] ...%d em dashes in this text..." % dashes)
+    for label, rx, flags in rules:
         for m in re.finditer(rx, body, flags):
             frag = body[max(0, m.start() - 28):m.end() + 28].replace("\n", " ").strip()
             hits.append("[%s] ...%s..." % (label, frag))
             if len(hits) >= 12:
                 return hits
     soft = []
-    for m in re.finditer(FILLER, body):
+    for m in re.finditer(filler, body):
         frag = body[max(0, m.start() - 28):m.end() + 28].replace("\n", " ").strip()
-        soft.append("[filler word, %d of %d allowed] ...%s..." % (len(soft) + 1, soft_limit, frag))
+        soft.append("[%sfiller word, %d of %d allowed] ...%s..."
+                     % ("pt " if lang == "pt" else "", len(soft) + 1, soft_limit, frag))
     if len(soft) >= soft_limit:
         hits.extend(soft[:6])
     return hits
@@ -99,13 +136,14 @@ def exempt(path, text):
 
 
 # --------------------------------------------------------------------------- hook mode
-def hook():
+def hook(lang="en"):
     """Claude Code hook mode. Reads the hook payload on stdin, writes a decision on stdout."""
     try:
         d = json.loads(sys.stdin.read())
     except Exception:
         print("{}")
         return 0
+    lang = d.get("lang") or os.environ.get("SLOP_GATE_LANG") or lang
 
     if d.get("hook_event_name") == "Stop":
         if d.get("stop_hook_active"):
@@ -126,7 +164,7 @@ def hook():
                     text += c.get("text", "") + "\n"
         except Exception:
             pass
-        hits = scan(text)
+        hits = scan(text, lang=lang)
         if hits:
             print(json.dumps({"decision": "block",
                               "reason": "slop-gate (reply): rewrite without these tells, then stop.\n"
@@ -165,7 +203,7 @@ def hook():
         print("{}")
         return 0
 
-    hits = scan(text)
+    hits = scan(text, lang=lang)
     if hits:
         reason = ("slop-gate: %s blocked. Rewrite without these tells. "
                   "For a deliberate exhibit add `slop-ok: <reason>` to the file.\n" % tool) + "\n".join(hits)
@@ -177,10 +215,36 @@ def hook():
     return 0
 
 
+def parse_lang(argv):
+    lang = "en"
+    paths = []
+    options = True
+    i = 0
+    while i < len(argv):
+        arg = argv[i]
+        if arg == "--":
+            options = False
+        elif options and arg == "--lang":
+            i += 1
+            if i >= len(argv):
+                print("--lang needs a value: en or pt", file=sys.stderr)
+                raise SystemExit(2)
+            lang = argv[i].lower()
+        elif options and arg.startswith("--lang="):
+            lang = arg.split("=", 1)[1].lower()
+        else:
+            paths.append(arg)
+        i += 1
+    if lang not in ("en", "pt"):
+        print("unknown --lang %r (use en or pt)" % lang, file=sys.stderr)
+        raise SystemExit(2)
+    return lang, paths
+
+
 def main():
-    args = [a for a in sys.argv[1:] if a != "--"]
+    lang, args = parse_lang(sys.argv[1:])
     if "--hook" in args:
-        return hook()
+        return hook(lang)
     if not args or "--help" in args or "-h" in args:
         print(__doc__)
         return 0
@@ -191,7 +255,7 @@ def main():
         if path != "-" and exempt(path, text):
             print("%s: exempt" % label)
             continue
-        hits = scan(text)
+        hits = scan(text, lang=lang)
         if hits:
             failed = 1
             print("%s: %d tell(s)" % (label, len(hits)))
