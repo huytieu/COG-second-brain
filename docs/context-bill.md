@@ -10,12 +10,12 @@ An agent loads these at session start. Rows are sorted by estimated tokens, high
 
 | Item | Kind | Tokens |
 | --- | --- | ---: |
-| AGENTS.md | instruction file | 16,550 |
+| AGENTS.md | instruction file | 6,391 |
 | CLAUDE.md | instruction file | 5,050 |
 | Skill catalog (49 names and descriptions) | frontmatter | 3,451 |
 | .cursorrules | instruction file | 1,003 |
 | GEMINI.md | instruction file | 667 |
-| **Total** | | **26,721** |
+| **Total** | | **16,562** |
 
 ## Skills
 

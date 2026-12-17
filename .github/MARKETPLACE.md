@@ -29,7 +29,7 @@ COG ships marketplace metadata in multiple formats:
 | `marketplace-entry.json` | General marketplaces | Lightweight catalog entry |
 | `AGENTS.md` | Universal | 49-command reference for markdown-reading agents |
 
-Current packaged version: **3.22.0**
+Current packaged version: **3.23.0**
 
 ## Surface Model
 
