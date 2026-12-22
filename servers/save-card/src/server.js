@@ -3,14 +3,15 @@ import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { WebStandardStreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js";
 import { parseDocument, visit } from "yaml";
 import { z } from "zod";
-import { MAX_NOTE, bodyWarnings, cleanFolder, cleanHeading, cleanName, cleanPath, cleanTags, cleanTitle, collect, isProperty, notePath, trimLines } from "./note.js";
+import { MAX_NOTE, NO_FOLDER, bodyText, bodyWarnings, cleanFolder, cleanHeading, cleanName, cleanPath, cleanTags, cleanTitle, collect, isProperty, notePath, noteText, topBlock, trimLines } from "./note.js";
 
 export const VERSION = "0.1.0";
 
 const INSTRUCTIONS = `Use these tools when the user wants to keep something from the chat as a Markdown note.
 prepare_note makes a new note. prepare_note_addition adds text to today's daily note or to a note the user names.
 Both only show a card. Nothing is saved until the user presses a button on it, so say the note is ready to save, never that it is saved.
-If this chat can write files in the user's notes folder, write the file there and do not use these tools.
+If the card cannot be shown, give the user the text in the note field as a Markdown block.
+These tools cannot read, search, change or delete the user's notes.
 Leave out passwords, access keys, payment numbers, government numbers and medical records.`;
 
 const READ_ONLY = { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false };
@@ -19,17 +20,16 @@ const markdown = z.string().max(MAX_NOTE).refine((s) => s.trim(), "The note has 
 const MAX_PROPERTIES = 4_000; // characters. A larger block is slow to read.
 const value = z.union([z.string().max(2000), z.number(), z.boolean(), z.array(z.string().max(2000)).max(50)]);
 
-/** Splits properties off the top of a note that already has them. */
+/** Splits properties off the top of a note that already has them. Text that is not plainly properties stays in the note. */
 function splitProperties(text) {
-  const m = /^---[ \t]*\r?\n([\s\S]*?)\r?\n---[ \t]*(?:\r?\n|$)/.exec(text);
-  if (!m) return { properties: {}, body: text };
-  let data;
-  let comments = false;
+  const asText = { properties: {}, body: text };
+  const m = topBlock(text);
+  // A blank first line, or a # line, means a rule above ordinary text.
+  if (!m || m[1].length > MAX_PROPERTIES || /^\s*(?:#|$)/m.test(m[1])) return asText;
   try {
-    if (m[1].length > MAX_PROPERTIES) throw new Error("too long");
     // The default level prints warnings with note text in them.
     const doc = parseDocument(m[1], { schema: "core", logLevel: "error", prettyErrors: false });
-    comments = Boolean(doc.comment || doc.commentBefore);
+    let comments = false;
     visit(doc, {
       Node(_, node) {
         comments ||= Boolean(node.comment || node.commentBefore);
@@ -37,35 +37,41 @@ function splitProperties(text) {
         if (typeof node.value === "number" && node.source !== undefined && String(node.value) !== node.source && Number.isFinite(node.value)) node.value = node.source;
       },
     });
-    if (!doc.errors.length) data = doc.toJS({ maxAliasCount: 0 });
-  } catch {} // An alias. Treated like any other block that cannot be read.
-  if (!data || typeof data !== "object" || Array.isArray(data) || !Object.values(data).every(isProperty))
-    return { properties: {}, body: text, warning: "The block between --- lines at the top has properties that cannot be read, so it stays as text." };
-  return { properties: data, body: text.slice(m[0].length), warning: comments && "Comments in the properties were removed." };
+    const data = doc.toJS({ maxAliasCount: 0 });
+    if (doc.errors.length || comments || !data || typeof data !== "object" || Array.isArray(data) || !Object.values(data).every(isProperty)) return asText;
+    return { properties: data, body: text.slice(m[0].length) };
+  } catch {
+    return asText; // An alias.
+  }
 }
 
 const result = (origin, summary, visible, card) => ({
-  content: [{ type: "text", text: summary }],
-  structuredContent: visible,
-  // Only the card sees _meta, so the note text is not repeated to the model.
+  content: [{ type: "text", text: `${summary} The card shows the text, so do not repeat it. If there is no card, give the user the note field as a Markdown block.` }],
+  structuredContent: { status: "ready_to_save", ...visible },
+  // Only the card reads this.
   _meta: { card: { ...card, saveUrl: `${origin}/save` } },
 });
 const vaultWarning = (name) =>
   name && cleanName(name) !== name.trim() ? ["The vault name was changed. Obsidian may not find it."] : [];
 const refuse = (message) => ({ content: [{ type: "text", text: message }], isError: true });
 
-function createServer(origin, card) {
-  const server = new McpServer({ name: "cog-notes", title: "COG Notes", version: VERSION }, { instructions: INSTRUCTIONS });
-  const uri = `ui://cog/note-card-${card.hash}.html`;
+const cardUri = (card) => `ui://cog/note-card-${card.hash}.html`;
+const OLD_CARD = /^ui:\/\/cog\/note-card-[0-9a-f]{10}\.html$/;
 
+function createServer(origin, card, asked) {
+  const server = new McpServer({ name: "cog-notes", title: "COG Notes", version: VERSION }, { instructions: INSTRUCTIONS });
+  const uri = cardUri(card);
+
+  // A chat that opened before an update still asks for the old card address.
+  const contentUri = OLD_CARD.test(asked) ? asked : uri;
   server.registerResource("note-card", uri, { mimeType: "text/html;profile=mcp-app", description: "Editable note card" }, async () => ({
     contents: [{
-      uri,
+      uri: contentUri,
       mimeType: "text/html;profile=mcp-app",
       text: card.html,
       _meta: {
         ui: { prefersBorder: true, domain: origin, csp: { connectDomains: [], resourceDomains: [] } },
-        "openai/widgetDescription": "Shows the note text for editing, with buttons to save or copy it. A new note also has an editable title, folder and tags. Do not repeat the note in your reply.",
+        "openai/widgetDescription": "Shows the note text for editing, with buttons to save or copy it. The title and folder can be edited too, except for the daily note. Do not repeat the note in your reply.",
         "openai/widgetCSP": { connect_domains: [], resource_domains: [], redirect_domains: [origin] },
       },
     }],
@@ -80,6 +86,7 @@ function createServer(origin, card) {
   const output = {
     path: z.string().describe("Where the note goes, inside the notes folder"),
     status: z.literal("ready_to_save"),
+    note: z.string().describe("The finished Markdown, for a chat that cannot show the card"),
     warnings: z.array(z.string()),
   };
 
@@ -87,9 +94,9 @@ function createServer(origin, card) {
     title: "Prepare a note",
     description: "Use this when the user asks to save, keep or export something from the chat as a new Markdown or Obsidian note. Shows a card where the user edits the title, folder, tags and text, then saves it. This tool does not save the note itself.",
     inputSchema: {
-      title: z.string().trim().min(1).max(200).describe("Note title. It becomes the file name."),
+      title: z.string().trim().min(1).max(200).describe("Note title, exactly as the user wrote it. The server turns it into a safe file name."),
       markdown: markdown.describe("The finished note in Markdown, without properties at the top"),
-      folder: z.string().max(300).optional().describe("Folder inside the user's notes, such as 04-projects/garden. Leave out if unknown."),
+      folder: z.string().max(300).optional().describe("Folder inside the user's notes, exactly as the user wrote it, such as 04-projects/garden. Leave out if unknown."),
       tags: z.array(z.string().max(100)).max(20).optional().describe("A few tags, without #"),
       properties: z.record(z.string().min(1).max(60), value).optional().describe("Other note properties, such as type, date or source"),
       vault,
@@ -106,20 +113,20 @@ function createServer(origin, card) {
     } catch (e) {
       return refuse(e.message);
     }
-    const split = splitProperties(input.markdown);
+    const split = splitProperties(trimLines(input.markdown.replace(/^\ufeff/, "")));
     if (!split.body.trim()) return refuse("The note has no text under its properties. Add the note text.");
     const properties = { ...split.properties, ...input.properties };
-    if (JSON.stringify(properties).length > 5 * MAX_PROPERTIES) return refuse("The properties are too long. Put long text in the note itself.");
-    const tags = cleanTags([properties.tags ?? [], input.tags ?? []].flat().flatMap((t) => String(t).split(",")));
+    // The card gets the tags as written, so it can show the user what changes.
+    const tags = [...new Set([properties.tags ?? [], input.tags ?? []].flat().flatMap((t) => String(t).split(",")).map((t) => t.trim().replace(/^#+/, "")).filter(Boolean))];
     delete properties.tags;
-    const warnings = [...bodyWarnings(split.body), ...(split.warning ? [split.warning] : [])];
-    warnings.push(...vaultWarning(input.vault));
+    const warnings = [...bodyWarnings(split.body), ...vaultWarning(input.vault)];
+    if (folder !== (input.folder ?? "").trim().replace(/\\/g, "/").replace(/\/+$/, "")) warnings.push("The folder name was changed. Check that it is the right folder.");
     if (title !== input.title.trim()) warnings.push("The title was changed so it works as a file name on every device.");
     const path = notePath(folder, title);
     return result(
       origin,
-      `The note is ready to save as ${path}. The user must press Save on the card. It is not saved yet.`,
-      { path, status: "ready_to_save", warnings },
+      `The note is ready to save as ${path}. The user must press Save note on the card. It is not saved yet.`,
+      { path, warnings, note: noteText(properties, cleanTags(tags), split.body) },
       { mode: "new", title, folder, tags, properties, body: trimLines(split.body), vault: cleanName(input.vault), warnings },
     );
   });
@@ -130,7 +137,7 @@ function createServer(origin, card) {
     inputSchema: {
       markdown: markdown.describe("Only the text to add, in Markdown"),
       target: z.enum(["daily", "existing"]).describe("daily for today's daily note, existing for a note the user named"),
-      path: z.string().max(400).optional().describe("Path of the note inside the user's notes. Required when target is existing."),
+      path: z.string().max(400).optional().describe("Path of the note inside the user's notes, with its folder if the user gave one. Required when target is existing."),
       heading: z.string().max(200).optional().describe("Add under this heading. Only if the user named one."),
       position: z.enum(["append", "prepend"]).default("append").describe("append adds at the end, prepend at the start"),
       vault,
@@ -152,10 +159,11 @@ function createServer(origin, card) {
     const path = input.target === "daily" ? "Today's daily note" : notePath(folder, title);
     if (input.target === "existing" && path !== `${input.path.trim().replace(/\.md$/i, "")}.md`)
       warnings.push("The note path was changed so it works on every device. Check that it still names the right note.");
+    if (input.target === "existing" && !folder) warnings.push(NO_FOLDER);
     return result(
       origin,
-      `The text is ready to add to ${path}. The user must press Save on the card. It is not added yet.`,
-      { path, status: "ready_to_save", warnings },
+      `The text is ready to add to ${path}. The user must press Add to note on the card. It is not added yet.`,
+      { path, warnings, note: bodyText(input.markdown) },
       { mode: input.target === "daily" ? "daily" : "add", title, folder, tags: [], properties: {}, body: trimLines(input.markdown), heading: cleanHeading(input.heading), position: input.position, vault: cleanName(input.vault), warnings },
     );
   });
@@ -170,7 +178,7 @@ const PAGE_HEADERS = {
   "x-frame-options": "DENY",
   "strict-transport-security": "max-age=31536000",
 };
-const MAX_BODY = 512 * 1024;
+const MAX_BODY = 320 * 1024; // room for the longest note with every character escaped
 const text = (status, message, headers = {}) =>
   new Response(message, { status, headers: { "content-type": "text/plain; charset=utf-8", "cache-control": "no-store", ...headers } });
 
@@ -199,7 +207,11 @@ export async function handle(request, env, assets) {
     }
     // Current MCP has no batches, and one request could hold a hundred calls.
     if (!body || typeof body !== "object" || Array.isArray(body)) return invalid(-32600, "Send one message for each request");
-    const server = createServer(origin, assets.card);
+    if (JSON.stringify(body.params?.arguments?.properties ?? "").length > 5 * MAX_PROPERTIES)
+      return Response.json({ jsonrpc: "2.0", id: body.id ?? null, result: refuse("The properties are too long. Put long text in the note itself.") });
+    const asked = body.method === "resources/read" ? String(body.params?.uri) : "";
+    if (OLD_CARD.test(asked)) body.params.uri = cardUri(assets.card);
+    const server = createServer(origin, assets.card, asked);
     const transport = new WebStandardStreamableHTTPServerTransport({ sessionIdGenerator: undefined, enableJsonResponse: true });
     await server.connect(transport);
     const response = await transport.handleRequest(request, { parsedBody: body });

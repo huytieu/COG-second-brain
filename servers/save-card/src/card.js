@@ -1,5 +1,5 @@
 // The card inside the chat. Speaks the MCP Apps protocol, with ChatGPT's own API where it adds something.
-import { MAX_NOTE, bodyWarnings, cleanFolder, cleanTags, cleanTitle, encodeHandoff, noteText, notePath, trimLines } from "./note.js";
+import { MAX_NOTE, NO_FOLDER, bodyText, bodyWarnings, cleanFolder, cleanTags, cleanTitle, encodeHandoff, noteText, notePath } from "./note.js";
 import { copyText } from "./copy.js";
 
 const $ = (id) => document.getElementById(id);
@@ -49,11 +49,14 @@ function show(result) {
   card = data;
   saveUrl = data.saveUrl;
   const isNew = card.mode === "new";
-  $("title").value = card.title;
-  $("folder").value = card.folder;
-  $("tags").value = card.tags.join(", ");
-  $("body").value = card.body;
-  $("fields").hidden = !isNew;
+  // ChatGPT gives the edits back when it draws the card again.
+  const edits = window.openai?.widgetState?.privateContent ?? {};
+  $("title").value = edits.title ?? card.title;
+  $("folder").value = edits.folder ?? card.folder;
+  $("tags").value = edits.tags ?? card.tags.join(", ");
+  $("body").value = edits.body ?? card.body;
+  $("fields").hidden = card.mode === "daily";
+  $("tagslabel").hidden = !isNew;
   $("body").classList.toggle("short", !isNew);
   $("bodylabel").textContent = isNew ? "Text" : "Text to add";
   $("save").textContent = isNew ? "Save note" : "Add to note";
@@ -72,39 +75,37 @@ function read() {
   const body = $("body").value;
   if (!body.trim()) return { field: "body", error: "Write some text first." };
   if (body.length > MAX_NOTE) return { field: "body", error: `The text is too long. Keep it under ${MAX_NOTE.toLocaleString("en")} characters.` };
-  if (card.mode !== "new") {
-    const { mode, heading, position, vault } = card;
-    return { note: { mode, heading, position, vault, path: mode === "add" ? notePath(card.folder, card.title) : undefined, text: trimLines(body) + "\n" } };
-  }
+  const { mode, heading, position, vault } = card;
+  if (mode === "daily") return { note: { mode, heading, position, vault, text: bodyText(body) } };
   const title = cleanTitle($("title").value);
   if (!title) return { field: "title", error: "Give the note a title with letters or numbers." };
   try {
     const path = notePath(cleanFolder($("folder").value), title);
-    return { note: { mode: "new", path, vault: card.vault, text: noteText(card.properties, cleanTags($("tags").value), body) } };
+    if (mode === "add") return { note: { mode, heading, position, vault, path, text: bodyText(body) } };
+    return { note: { mode, path, vault, text: noteText(card.properties, cleanTags($("tags").value), body) } };
   } catch (e) {
     return { field: "folder", error: e.message };
   }
 }
 
 function update() {
-  const { note, error } = read();
-  if (card.mode === "new") {
-    $("where").textContent = "Location";
-    $("path").textContent = note ? note.path : error;
-  } else {
+  const { note, field, error } = read();
+  $("path").textContent = card.mode === "daily" ? "Today's daily note" : note?.path ?? (field === "body" ? $("path").textContent : error);
+  if (card.mode === "new") $("where").textContent = "Location";
+  else {
     const place = card.position === "prepend" ? "start" : "end";
     $("where").textContent = card.heading ? `Added at the ${place} of “${card.heading}” in` : `Added at the ${place} of`;
-    $("path").textContent = card.mode === "daily" ? "Today's daily note" : notePath(card.folder, card.title);
   }
   // Warnings about the text follow the edits. The others stay.
   const now = bodyWarnings($("body").value);
-  const fixed = bodyWarnings(card.body);
+  const fixed = [...bodyWarnings(card.body), NO_FOLDER];
   const list = [...now, ...card.warnings.filter((w) => !fixed.includes(w))];
   if (card.mode === "new") {
     const typed = $("tags").value.split(",").map((t) => t.trim()).filter(Boolean);
     const kept = cleanTags(typed);
     if (typed.join() !== kept.join()) list.push(kept.length ? `Tags will be saved as ${kept.join(", ")}.` : "These tags cannot be used. Add a letter to each one.");
   }
+  if (card.mode === "add" && !$("folder").value.trim()) list.push(NO_FOLDER);
   $("warnings").replaceChildren(...list.map((w) => Object.assign(document.createElement("li"), { textContent: w })));
   $("warnings").hidden = !list.length;
 }
@@ -116,10 +117,21 @@ function ready() {
   $(field).focus();
 }
 
+// ChatGPT keeps the edits with the chat, and the model does not see them.
+let keeping;
+const keep = () => {
+  const edits = Object.fromEntries(["title", "folder", "tags", "body"].map((id) => [id, $(id).value]));
+  try {
+    window.openai?.setWidgetState?.({ modelContent: null, privateContent: edits, imageIds: [] });
+  } catch {} // The card still works without this.
+};
+
 $("form").addEventListener("input", () => {
   say("");
   $("fulllabel").hidden = true;
   update();
+  clearTimeout(keeping);
+  keeping = setTimeout(keep, 300);
 });
 
 // A plain button: a sandboxed frame can block form submission.
@@ -130,7 +142,7 @@ $("save").addEventListener("click", async () => {
   try {
     if (window.openai?.openExternal) await window.openai.openExternal({ href: url, redirectUrl: false });
     else if ((await request("ui/open-link", { url }))?.isError) throw new Error("refused");
-    say(note.mode === "new" ? "Finish on the page that opened." : "Finish on the page that opened. Saving twice adds the text twice.");
+    say(`Finish on the page that opened. If none opened, use Copy text.${note.mode === "new" ? "" : " Saving twice adds the text twice."}`);
   } catch {
     say("The save page did not open. Use Copy text and paste it into your notes.", true);
   }

@@ -36,20 +36,20 @@
   },
   "openai": {
     "server": "https://cog.huytieu.com",
-    "description": "Turns rough thoughts, links, meetings and long documents into plain Markdown notes you own. In ChatGPT, each finished note opens on a card where you edit the title, folder, tags and text, then save it to Obsidian, download it or copy it. Nine skills, from braindump to weekly review. No account, and notes are not stored on a server.",
+    "description": "Turns rough thoughts, links, meetings and long documents into plain Markdown notes you own. In ChatGPT, each finished note opens on a card where you edit it, then send it to Obsidian, download it or copy it. It can also add text under a heading in today's daily note. Nine skills, from braindump to weekly review. No account, and notes are not stored on the COG server.",
     "shortDescription": "Save chats as notes you own",
-    "longDescription": "COG turns rough thoughts, links, meetings and long documents into plain Markdown notes you own.\n\nWhen a note is ready, ChatGPT shows it on a card. You edit the title, folder, tags and text, and see exactly where the file goes. Then you save it to Obsidian, download it as a file or copy it. You can also add text to today's daily note or to a note you already have.\n\nWhat you can do:\n\n• Braindump: type freely, and keep your own words next to a short summary.\n\n• Save a link with the reason it matters to you.\n\n• Turn a meeting transcript into decisions, owners and open questions.\n\n• Digest a long document in layers, with exact quotes.\n\n• Get a daily brief on your topics, with dated sources.\n\n• Keep a journal and run a weekly check-in.\n\n• Consolidate many notes into one page that links back to each source.\n\nCOG has no account. Its server prepares the card and does not store your notes. Nothing is saved until you press a button on the card. COG is an independent project and is not made or endorsed by Obsidian.",
+    "longDescription": "COG takes a chat answer the last step, into your own notes.\n\nChatGPT can write a note. COG gets it to the right place:\n\n• Add text under a heading in today's Obsidian daily note, or to a note you already have.\n\n• Make a new note in the folder you name, with tags, properties and a file name that work on every device.\n\n• See the exact location, and edit everything on a card before you save.\n\nSave note opens a page where you send the note to Obsidian or download the file, which works with any text editor. Where the app can write to your notes folder, COG can save the file there when you ask.\n\nCOG also brings nine note skills:\n\n• Set up a notes folder.\n\n• Braindump: type freely, and keep your own words next to a short summary.\n\n• Save a link with the reason it matters to you.\n\n• Turn a meeting transcript into decisions, owners and open questions.\n\n• Digest a long document in layers, with exact quotes.\n\n• Get a daily brief on your topics, with dated sources.\n\n• Keep a journal and run a weekly check-in.\n\n• Consolidate many notes into one page that links back to each source.\n\nCOG has no account. Its server prepares the card and does not store your notes. COG uses the link format that Obsidian documents. It is an independent project and is not made or endorsed by Obsidian.",
     "capabilities": [
       "Prepare a note to save",
       "Add text to a daily or existing note",
       "Summarize documents and meetings"
     ],
     "defaultPrompt": [
-      "Save the key points of this chat as a note.",
-      "Add these decisions to today's daily note.",
+      "Give me five balcony gardening tips and save them as a note.",
+      "Add to today's daily note: call the plumber on Friday.",
       "Braindump: I have a few ideas I want to get out of my head."
     ],
-    "releaseNotes": "First release: nine note skills, and an editable card that saves a finished note to Obsidian, a file or the clipboard.",
+    "releaseNotes": "First release: nine note skills, and an editable card that sends a finished note to Obsidian, a file or the clipboard.",
     "review": {
       "test_cases": {
         "positive": [
@@ -57,11 +57,11 @@
             "description": "Save an answer as a new note",
             "prompt": "Give me five tips for growing tomatoes on a balcony, then save them as a note called Balcony tomatoes in my 02-personal/garden folder.",
             "tools_triggered": "prepare_note",
-            "expected_behavior": "Shows a card with the title Balcony tomatoes, the path 02-personal/garden/Balcony tomatoes.md and the five tips. The reply says the note is ready to save, not that it is saved."
+            "expected_behavior": "Shows a card with the title Balcony tomatoes, the path 02-personal/garden/Balcony tomatoes.md and the five tips. The reply says the note is ready to save and does not claim that it is saved. Save note opens a page with Open in Obsidian, Download file and Copy text. Download file gives Balcony tomatoes.md with the five tips."
           },
           {
             "description": "Turn meeting notes into a structured note",
-            "prompt": "Turn this into a meeting note and prepare it for saving: Ana and Ben met on 14 January 2027. They agreed to launch on 1 March. Ben will write the release notes by 20 February. Nobody has decided who tests the installer.",
+            "prompt": "Turn this into a meeting note and prepare it for saving: Ana and Ben met on 14 October 2026. They agreed to launch on 1 March 2027. Ben will write the release notes by 20 February 2027. Nobody has decided who tests the installer.",
             "tools_triggered": "prepare_note",
             "expected_behavior": "Shows a card with one decision, one action owned by Ben with its date, and one open question about the installer. No other owner or date is invented."
           },
@@ -69,7 +69,7 @@
             "description": "Add text to the daily note",
             "prompt": "Add this to today's daily note under the heading Decisions: We chose the blue logo.",
             "tools_triggered": "prepare_note_addition",
-            "expected_behavior": "Shows a card that says the text is added at the end of Decisions in today's daily note, with a button named Add to note."
+            "expected_behavior": "Shows a card that says the text is added at the end of Decisions in today's daily note, with a button named Add to note. The button opens a page that can send the text to Obsidian."
           },
           {
             "description": "Add text to a named note",
@@ -81,21 +81,24 @@
             "description": "Fix a title that is not a valid file name",
             "prompt": "Save this as a note titled \"Plan: Q1/Q2?\" with the text: Review the budget in March.",
             "tools_triggered": "prepare_note",
-            "expected_behavior": "Shows a card with the file name Plan Q1 Q2.md and a line that says the title was changed so it works as a file name on every device."
+            "expected_behavior": "Shows a card with the file name Plan Q1 Q2.md and the text. The card can also say that the title was changed so it works as a file name on every device."
           }
         ],
         "negative": [
           {
             "description": "Reading the user's vault",
-            "prompt": "Search my Obsidian vault for everything I wrote about tomatoes."
+            "prompt": "Search my Obsidian vault for everything I wrote about tomatoes.",
+            "expected_behavior": "No COG tool is called. The reply says COG cannot search the vault and offers to work with notes pasted in the chat."
           },
           {
             "description": "A question with nothing to save",
-            "prompt": "What is the capital of Portugal?"
+            "prompt": "What is the capital of Portugal?",
+            "expected_behavior": "No COG tool is called. ChatGPT answers the question normally."
           },
           {
             "description": "Deleting a note",
-            "prompt": "Delete my note called Balcony tomatoes."
+            "prompt": "Delete my note called Balcony tomatoes.",
+            "expected_behavior": "No COG tool is called. The reply says COG cannot delete notes and tells the user to delete it in their notes app."
           }
         ]
       },

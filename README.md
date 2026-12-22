@@ -260,7 +260,7 @@ graph TD
 | | | |
 |---|---|---|
 | **Self-Evolving** - Learns your patterns, auto-organizes content, builds frameworks | **Self-Maintaining** - `/dream` files captures, adds back-links, and reports orphans and unverified quotes; you keep or undo each change | **Verification-First** - Sources required, 7-day freshness, confidence levels on all analysis |
-| **Privacy-First** - Local `.md` files, strict domain separation, no external servers | **Multi-Device** - iCloud sync to iPhone/iPad/Mac; Git for version history | **Obsidian Tasks** - `📅 YYYY-MM-DD` emoji format works with Tasks plugin dashboards |
+| **Privacy-First** - Local `.md` files, strict domain separation, no notes stored on a COG server | **Multi-Device** - iCloud sync to iPhone/iPad/Mac; Git for version history | **Obsidian Tasks** - `📅 YYYY-MM-DD` emoji format works with Tasks plugin dashboards |
 | **Garry Tan Inspired** - gstack specialist sessions + gbrain knowledge patterns | **Multi-Platform** - Listed on [skills.sh](https://skills.sh), [agentskill.sh](https://agentskill.sh), [cursor.directory](https://cursor.directory) | **Worker Agents** - Sonnet handles I/O, Opus handles thinking |
 | **Runtime Trust** - memory hygiene sweeps re-verify stored facts against the live environment | **Post-Condition Checks** - mutating skills observe the artifact before reporting success | **Skill Distillation** - [explore once, execute cheap](docs/SKILL-DISTILLATION.md) with small models |
 | **V-Model Closed Loop** - every criterion has a task on the left and an evidence row on the right | **Risk Lanes** - ceremony scales with blast radius | **Cross-Vendor Review** - Codex, Gemini, or any CLI you name checks Claude's work, and each verdict names its reviewer |
@@ -373,7 +373,7 @@ COG is free and open-source (MIT). You only pay for your AI agent's API usage.
 
 <details><summary><strong>Is my data private?</strong></summary>
 
-Yes. Everything is local markdown files. The AI agent's API is only called when you invoke a skill. No data stored on external servers.
+Yes. Everything is local markdown files. The AI agent's API is only called when you invoke a skill. No notes are stored on a COG server. The ChatGPT plugin uses a small server to show a note card, and it keeps nothing.
 </details>
 
 <details><summary><strong>Can I customize or add skills?</strong></summary>

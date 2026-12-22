@@ -11,7 +11,9 @@ const env = {
   OPENAI_CHALLENGE: process.env.OPENAI_CHALLENGE,
 };
 
-const http = createServer(async (req, res) => {
+// Node uses the longer of two timeouts for a stalled body, so both are set.
+const limits = { headersTimeout: 10_000, requestTimeout: 15_000, connectionsCheckingInterval: 5_000 };
+const http = createServer(limits, async (req, res) => {
   try {
     if (!["GET", "HEAD", "POST"].includes(req.method)) return void res.writeHead(405, { connection: "close" }).end();
     if (!/^\/(?!\/)/.test(req.url)) return void res.writeHead(400, { connection: "close" }).end();
@@ -32,5 +34,5 @@ const http = createServer(async (req, res) => {
     res.end();
   }
 });
-http.requestTimeout = 15_000;
+http.maxConnections = 500;
 http.listen(port, () => console.log(`cog-save-card on port ${port}`));

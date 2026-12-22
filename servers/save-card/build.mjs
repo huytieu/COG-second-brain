@@ -17,9 +17,14 @@ async function bundle(name) {
 
 async function page(html, script) {
   let out = read(html).replace("/*theme*/", () => theme);
+  if (out.includes("/*shot*/")) {
+    const png = readFileSync(new URL("src/card.png", import.meta.url));
+    // A PNG holds its height at byte 20.
+    out = out.replace("/*shot*/", `data:image/png;base64,${png.toString("base64")}`).replace("/*height*/", png.readUInt32BE(20));
+  }
   const js = script ? await bundle(script) : "";
   if (js) out = out.replace("/*script*/", () => js);
-  const csp = `default-src 'none'; style-src 'unsafe-inline'; script-src ${js ? `'sha256-${sha(js)}'` : "'none'"}; base-uri 'none'; form-action 'none'; frame-ancestors 'none'`;
+  const csp = `default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src ${js ? `'sha256-${sha(js)}'` : "'none'"}; base-uri 'none'; form-action 'none'; frame-ancestors 'none'`;
   return { html: out, csp };
 }
 

@@ -4,9 +4,12 @@ export const MAX_NOTE = 40_000; // characters of Markdown
 const MAX_NAME = 100;
 const encoder = new TextEncoder();
 
+// Half an emoji breaks a link.
+const wellFormed = (text) => text.replace(/[\ud800-\udbff](?![\udc00-\udfff])|(?<![\ud800-\udbff])[\udc00-\udfff]/g, "\ufffd");
+
 // Removes characters that Windows, iOS or Android refuse, or that break an Obsidian link.
 const plainName = (raw) =>
-  String(raw ?? "")
+  wellFormed(String(raw ?? ""))
     .normalize("NFC")
     .replace(/[\u0000-\u001f\u007f\u200e\u200f\u202a-\u202e\u2066-\u2069]/g, " ")
     .replace(/[\\/:*?"<>|#^[\]]/g, " ")
@@ -45,13 +48,13 @@ export function cleanPath(raw) {
   return { title, folder: cleanFolder(parts.length === 1 && !parts[0] ? "/" : parts.join("/")) };
 }
 
-/** Obsidian tags hold letters, digits, _ - and /, and need one character that is not a digit. */
+/** Obsidian tags hold letters, digits, emoji, _ - and /, and need one character that is not a digit. */
 export function cleanTags(raw) {
   const list = Array.isArray(raw) ? raw : String(raw ?? "").split(",");
   const tags = list
     .map((t) =>
       String(t).normalize("NFC").trim().replace(/^#+/, "").replace(/\s+/g, "-")
-        .replace(/[^\p{L}\p{M}\p{N}_/-]/gu, "").replace(/\/{2,}/g, "/").replace(/^\/|\/$/g, ""))
+        .replace(/[^\p{L}\p{M}\p{N}\p{Extended_Pictographic}\u{1f3fb}-\u{1f3ff}\u200d_/-]/gu, "").replace(/\/{2,}/g, "/").replace(/^\/|\/$/g, ""))
     .filter((t) => t && !/^[\d/]+$/.test(t));
   return [...new Set(tags)];
 }
@@ -67,6 +70,12 @@ export const isProperty = (v) => {
 /** Removes blank lines around the text. Keeps the indent of the first line. */
 export const trimLines = (text) => text.replace(/\r\n?/g, "\n").replace(/^(?:[ \t]*\n)+/, "").trimEnd();
 
+/** The text as it is saved. A rule on the first line would be read as the start of properties. */
+export const bodyText = (body) => {
+  const text = `${trimLines(body)}\n`;
+  return text.startsWith("---") ? `\n${text}` : text;
+};
+
 const PLAIN_KEY = /^(?!(?:true|false|null|yes|no|on|off|y|n)$)[a-z_][\w-]*$/i;
 
 /** JSON values are valid YAML, so quoting is always right. */
@@ -75,17 +84,21 @@ export function noteText(properties, tags, body) {
   delete all.tags;
   if (tags.length) all.tags = tags;
   const lines = Object.entries(all).map(([k, v]) => `${PLAIN_KEY.test(k) ? k : JSON.stringify(k)}: ${JSON.stringify(v)}`);
-  let text = trimLines(body) + "\n";
-  // A rule on the first line would be read as the start of properties.
-  if (!lines.length && text.startsWith("---")) text = `\n${text}`;
-  return lines.length ? `---\n${lines.join("\n")}\n---\n\n${text}` : text;
+  return lines.length ? `---\n${lines.join("\n")}\n---\n\n${trimLines(body)}\n` : bodyText(body);
 }
 
-/** Problems that make a note render wrongly. */
+/** The block between --- lines at the top of a note, with or without a blank line before it. */
+export const topBlock = (text) => /^---[ \t]*\n([\s\S]*?)\n---[ \t]*(?:\n|$)/.exec(text);
+
+export const NO_FOLDER = "If this note is in a folder, add the folder. Without it, Obsidian can make a new note at the top of your notes.";
+
+/** Things in the text that the user may not expect. */
 export function bodyWarnings(body) {
+  const text = trimLines(body);
+  const warnings = topBlock(text) ? ["The block between --- lines at the top is saved as text, not as properties."] : [];
   let fence = null;
-  for (const line of body.split("\n")) {
-    const m = /^ {0,3}(`{3,}|~{3,})(.*)$/.exec(line);
+  for (const line of text.split("\n")) {
+    const m = /^ {0,3}(`{3,}|~{3,})(.*)$/s.exec(line);
     if (!m) continue;
     if (!fence) {
       // Backticks later on the line make it inline code.
@@ -93,7 +106,8 @@ export function bodyWarnings(body) {
     }
     else if (m[1][0] === fence[0] && m[1].length >= fence.length && !m[2].trim()) fence = null;
   }
-  return fence ? [`A code block is not closed. Add ${fence} at the end of the code.`] : [];
+  if (fence) warnings.push(`A code block is not closed. Add ${fence.length > 8 ? "its closing line" : fence} at the end of the code.`);
+  return warnings;
 }
 
 // Handoff from the card to the save page. The data sits after the # in the link,
@@ -138,9 +152,7 @@ export async function decodeHandoff(link) {
   if (version === "1") bytes = await through(bytes, new DecompressionStream("deflate-raw"), 400_000);
   const note = JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(bytes));
   if (typeof note.text !== "string" || !note.text.trim()) throw new Error("bad note");
-  // Half an emoji cannot go in a link.
-  const text = note.text.replace(/[\ud800-\udbff](?![\udc00-\udfff])|(?<![\ud800-\udbff])[\udc00-\udfff]/g, "\ufffd");
-  const out = { mode: note.mode, text, vault: cleanName(note.vault) };
+  const out = { mode: note.mode, text: wellFormed(note.text), vault: cleanName(note.vault) };
   if (note.mode === "daily") {
     out.heading = cleanHeading(note.heading);
     out.position = note.position === "prepend" ? "prepend" : "append";
@@ -155,7 +167,7 @@ export async function decodeHandoff(link) {
   return out;
 }
 
-export const cleanHeading = (raw) => String(raw ?? "").replace(/^[#\s]+/, "").replace(/\s+/g, " ").trim().slice(0, 200);
+export const cleanHeading = (raw) => wellFormed(String(raw ?? "")).replace(/^[#\s]+/, "").replace(/\s+/g, " ").trim().slice(0, 200);
 
 /** Obsidian link. A long note goes by clipboard, because Windows cuts off long links. */
 export function obsidianLink(note, useClipboard) {

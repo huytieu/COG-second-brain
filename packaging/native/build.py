@@ -5,7 +5,7 @@ Source (edit these):
   plugins/cog-second-brain/skills/        the skills, hand written
   plugins/cog-second-brain/README.md      the Claude listing text
   packaging/native/notes-folder.md        the block every skill shares
-  packaging/native/notes-card.md          extra text for the block, only in the ChatGPT package
+  packaging/native/notes-card.md          text before the block, only in the ChatGPT package
   packaging/native/listing.json           name, descriptions, links, prompts. "openai" replaces
                                           the shared values in the ChatGPT package
 
@@ -105,7 +105,7 @@ def outputs():
         "keywords": info["keywords"],
     }
     block = (PACK / "notes-folder.md").read_text()
-    openai_block = block.strip() + "\n\n" + (PACK / "notes-card.md").read_text()
+    openai_block = (PACK / "notes-card.md").read_text() + "\n" + block
     openai = {**info, **info["openai"]}
     out = {}
     for path in skill_files():
@@ -140,7 +140,7 @@ def outputs():
                 "developerName": "Huy Tieu",
                 "category": "Productivity",
                 "capabilities": openai["capabilities"],
-                "websiteURL": links["website"],
+                "websiteURL": openai["server"] + "/",
                 "supportURL": links["support"],
                 "privacyPolicyURL": openai["server"] + "/privacy",
                 "termsOfServiceURL": openai["server"] + "/terms",
