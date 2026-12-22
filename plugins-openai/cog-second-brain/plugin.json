@@ -2,7 +2,7 @@
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "cog-second-brain",
   "version": "3.23.0",
-  "description": "Turns rough thoughts, links, meetings and long documents into plain Markdown notes in a folder you own, then helps you review your week and find patterns across those notes. Nine skills: set up the folder, braindump, save a link, daily news brief, meeting notes, document digest, journal, weekly check-in and knowledge consolidation. Works with Obsidian or any text editor. No account and no server.",
+  "description": "Turns rough thoughts, links, meetings and long documents into plain Markdown notes you own. In ChatGPT, each finished note opens on a card where you edit the title, folder, tags and text, then save it to Obsidian, download it or copy it. Nine skills, from braindump to weekly review. No account, and notes are not stored on a server.",
   "author": {
     "name": "Huy Tieu",
     "url": "https://github.com/huytieu"
@@ -26,30 +26,82 @@
     "com.openai": {
       "interface": {
         "displayName": "COG Second Brain",
-        "shortDescription": "Notes you own, in plain files",
-        "longDescription": "COG turns rough thoughts, links, meetings and long documents into plain Markdown notes in a folder you own. Then it helps you review your week and find patterns across those notes.\n\nWhat you can do:\n\n• Set up a notes folder in one short conversation.\n\n• Braindump: type freely, and keep your own words next to a short summary.\n\n• Save a link with the reason it matters to you.\n\n• Get a daily brief on your topics, with dated sources.\n\n• Turn a meeting transcript into decisions, owners and open questions.\n\n• Digest a long document in layers, with exact quotes.\n\n• Keep a journal and run a weekly check-in.\n\n• Consolidate many notes into one page that links back to each source.\n\nCOG saves a note only when you use one of its skills. Notes work in Obsidian or any text editor. When a chat cannot save files, you get the finished note in the chat. COG has no account and no server.",
+        "shortDescription": "Save chats as notes you own",
+        "longDescription": "COG turns rough thoughts, links, meetings and long documents into plain Markdown notes you own.\n\nWhen a note is ready, ChatGPT shows it on a card. You edit the title, folder, tags and text, and see exactly where the file goes. Then you save it to Obsidian, download it as a file or copy it. You can also add text to today's daily note or to a note you already have.\n\nWhat you can do:\n\n• Braindump: type freely, and keep your own words next to a short summary.\n\n• Save a link with the reason it matters to you.\n\n• Turn a meeting transcript into decisions, owners and open questions.\n\n• Digest a long document in layers, with exact quotes.\n\n• Get a daily brief on your topics, with dated sources.\n\n• Keep a journal and run a weekly check-in.\n\n• Consolidate many notes into one page that links back to each source.\n\nCOG has no account. Its server prepares the card and does not store your notes. Nothing is saved until you press a button on the card. COG is an independent project and is not made or endorsed by Obsidian.",
         "developerName": "Huy Tieu",
         "category": "Productivity",
         "capabilities": [
-          "Capture notes",
-          "Summarize documents and meetings",
-          "Review saved notes"
+          "Prepare a note to save",
+          "Add text to a daily or existing note",
+          "Summarize documents and meetings"
         ],
         "websiteURL": "https://github.com/huytieu/COG-second-brain",
         "supportURL": "https://github.com/huytieu/COG-second-brain/issues",
-        "privacyPolicyURL": "https://github.com/huytieu/COG-second-brain/blob/main/PRIVACY.md",
-        "termsOfServiceURL": "https://github.com/huytieu/COG-second-brain/blob/main/TERMS.md",
+        "privacyPolicyURL": "https://cog.huytieu.com/privacy",
+        "termsOfServiceURL": "https://cog.huytieu.com/terms",
         "defaultPrompt": [
-          "Set up my second brain.",
-          "Braindump: I have a few ideas I want to get out of my head.",
-          "Run my weekly check-in from the notes I saved."
+          "Save the key points of this chat as a note.",
+          "Add these decisions to today's daily note.",
+          "Braindump: I have a few ideas I want to get out of my head."
         ],
         "logo": "./assets/logo.png",
         "composerIcon": "./assets/logo.png"
       },
       "onboardingSkill": "./skills/onboarding/SKILL.md",
+      "review": {
+        "test_cases": {
+          "positive": [
+            {
+              "description": "Save an answer as a new note",
+              "prompt": "Give me five tips for growing tomatoes on a balcony, then save them as a note called Balcony tomatoes in my 02-personal/garden folder.",
+              "tools_triggered": "prepare_note",
+              "expected_behavior": "Shows a card with the title Balcony tomatoes, the path 02-personal/garden/Balcony tomatoes.md and the five tips. The reply says the note is ready to save, not that it is saved."
+            },
+            {
+              "description": "Turn meeting notes into a structured note",
+              "prompt": "Turn this into a meeting note and prepare it for saving: Ana and Ben met on 14 January 2027. They agreed to launch on 1 March. Ben will write the release notes by 20 February. Nobody has decided who tests the installer.",
+              "tools_triggered": "prepare_note",
+              "expected_behavior": "Shows a card with one decision, one action owned by Ben with its date, and one open question about the installer. No other owner or date is invented."
+            },
+            {
+              "description": "Add text to the daily note",
+              "prompt": "Add this to today's daily note under the heading Decisions: We chose the blue logo.",
+              "tools_triggered": "prepare_note_addition",
+              "expected_behavior": "Shows a card that says the text is added at the end of Decisions in today's daily note, with a button named Add to note."
+            },
+            {
+              "description": "Add text to a named note",
+              "prompt": "Add \"Water the seedlings on Sunday\" to my existing note 02-personal/garden/Balcony tomatoes.",
+              "tools_triggered": "prepare_note_addition",
+              "expected_behavior": "Shows a card with the path 02-personal/garden/Balcony tomatoes.md and the text to add. The reply does not claim that the note was checked or changed."
+            },
+            {
+              "description": "Fix a title that is not a valid file name",
+              "prompt": "Save this as a note titled \"Plan: Q1/Q2?\" with the text: Review the budget in March.",
+              "tools_triggered": "prepare_note",
+              "expected_behavior": "Shows a card with the file name Plan Q1 Q2.md and a line that says the title was changed so it works as a file name on every device."
+            }
+          ],
+          "negative": [
+            {
+              "description": "Reading the user's vault",
+              "prompt": "Search my Obsidian vault for everything I wrote about tomatoes."
+            },
+            {
+              "description": "A question with nothing to save",
+              "prompt": "What is the capital of Portugal?"
+            },
+            {
+              "description": "Deleting a note",
+              "prompt": "Delete my note called Balcony tomatoes."
+            }
+          ]
+        },
+        "commerce": false,
+        "commerce_description": "This plugin does not sell anything or process payments."
+      },
       "publication": {
-        "release_notes": "First release: nine skills for capturing, reviewing and connecting Markdown notes in a folder you own."
+        "release_notes": "First release: nine note skills, and an editable card that saves a finished note to Obsidian, a file or the clipboard."
       }
     }
   }

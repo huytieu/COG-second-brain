@@ -5,7 +5,9 @@ Source (edit these):
   plugins/cog-second-brain/skills/        the skills, hand written
   plugins/cog-second-brain/README.md      the Claude listing text
   packaging/native/notes-folder.md        the block every skill shares
-  packaging/native/listing.json           name, descriptions, links, prompts
+  packaging/native/notes-card.md          extra text for the block, only in the ChatGPT package
+  packaging/native/listing.json           name, descriptions, links, prompts. "openai" replaces
+                                          the shared values in the ChatGPT package
 
 Generated (never edit):
   plugins/cog-second-brain/.claude-plugin/, LICENSE
@@ -64,10 +66,12 @@ def lint(errors, files):
             errors.append(f"{rel}: only Markdown files belong in the listed skills")
             continue
         text = files[path].decode() if path in files else path.read_text()
-        for label, pattern in BANNED.items():
-            for hit in re.finditer(pattern, text, re.IGNORECASE):
-                line = text.count("\n", 0, hit.start()) + 1
-                errors.append(f"{rel}:{line}: {label}: {hit.group(0)!r}")
+        shipped = {rel: text, (OPENAI / path.relative_to(SRC)).relative_to(ROOT): files[OPENAI / path.relative_to(SRC)].decode()}
+        for where, content in shipped.items():
+            for label, pattern in BANNED.items():
+                for hit in re.finditer(pattern, content, re.IGNORECASE):
+                    line = content.count("\n", 0, hit.start()) + 1
+                    errors.append(f"{where}:{line}: {label}: {hit.group(0)!r}")
         if path.name == "SKILL.md":
             front = re.match(r"---\nname: ([a-z0-9-]+)\ndescription: (.+)\n---\n", text)
             if not front:
@@ -101,12 +105,15 @@ def outputs():
         "keywords": info["keywords"],
     }
     block = (PACK / "notes-folder.md").read_text()
+    openai_block = block.strip() + "\n\n" + (PACK / "notes-card.md").read_text()
+    openai = {**info, **info["openai"]}
     out = {}
     for path in skill_files():
         data = path.read_bytes()
         if path.name == "SKILL.md":
             data = with_shared_block(path.read_text(), block, path.relative_to(ROOT)).encode()
             out[path] = data
+            data = with_shared_block(path.read_text(), openai_block, path.relative_to(ROOT)).encode()
         out[OPENAI / path.relative_to(SRC)] = data
     out[SRC / ".claude-plugin" / "plugin.json"] = dump({
         **common,
@@ -124,24 +131,35 @@ def outputs():
     out[OPENAI / "plugin.json"] = dump({
         "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
         **common,
+        "description": openai["description"],
         "extensions": {"com.openai": {
             "interface": {
                 "displayName": info["displayName"],
-                "shortDescription": info["shortDescription"],
-                "longDescription": info["longDescription"],
+                "shortDescription": openai["shortDescription"],
+                "longDescription": openai["longDescription"],
                 "developerName": "Huy Tieu",
                 "category": "Productivity",
-                "capabilities": info["capabilities"],
+                "capabilities": openai["capabilities"],
                 "websiteURL": links["website"],
                 "supportURL": links["support"],
-                "privacyPolicyURL": links["privacy"],
-                "termsOfServiceURL": links["terms"],
-                "defaultPrompt": info["defaultPrompt"],
+                "privacyPolicyURL": openai["server"] + "/privacy",
+                "termsOfServiceURL": openai["server"] + "/terms",
+                "defaultPrompt": openai["defaultPrompt"],
                 "logo": "./assets/logo.png",
                 "composerIcon": "./assets/logo.png",
             },
             "onboardingSkill": "./skills/onboarding/SKILL.md",
-            "publication": {"release_notes": info["releaseNotes"]},
+            # The portal needs a recording, but an upload is accepted without one.
+            "review": {k: v for k, v in openai["review"].items() if v != ""},
+            "publication": {"release_notes": openai["releaseNotes"]},
+        }},
+    })
+    out[OPENAI / "mcp.json"] = dump({
+        "$schema": "https://agent-plugins.org/schemas/1.0.0/mcp.schema.json",
+        "mcpServers": {"cog-notes": {
+            "type": "streamable-http",
+            "url": openai["server"] + "/mcp",
+            "extensions": {"com.openai": {"auth": {"type": "none"}}},
         }},
     })
     out[ROOT / ".agents" / "plugins" / "marketplace.json"] = dump({

@@ -1,0 +1,21 @@
+{
+  "name": "cog-save-card",
+  "version": "0.1.0",
+  "private": true,
+  "description": "MCP server behind the COG plugin for ChatGPT: turns a finished note into a card the user can edit and save. Stores nothing.",
+  "license": "MIT",
+  "type": "module",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "build": "node build.mjs",
+    "start": "node src/node.js"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "1.32.3",
+    "yaml": "^2.8.0",
+    "zod": "^4.0.0"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.0"
+  }
+}

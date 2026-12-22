@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Note</title>
+<style>/*theme*/
+#form { display: grid; gap: 14px; padding: 16px; }
+label { display: grid; gap: 4px; font-size: 13px; color: var(--muted); min-width: 0; }
+input, textarea { width: 100%; padding: 9px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--field); color: var(--text); font-size: 16px; }
+textarea { font: 14px/1.55 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; height: 220px; resize: vertical; }
+textarea.short { height: 120px; }
+@media (pointer: coarse) { textarea { font-size: 16px; } }
+.pair { display: grid; gap: 14px; }
+@media (min-width: 480px) { .pair { grid-template-columns: 1fr 1fr; } }
+.small { font-size: 13px; overflow-wrap: anywhere; }
+ul { margin: 0; padding: 0; list-style: none; font-size: 13px; }
+</style>
+</head>
+<body>
+<p id="wait" class="muted" style="padding:16px">Preparing the note</p>
+<div id="form" hidden>
+  <div>
+    <p class="muted small" id="where">Location</p>
+    <p class="path" id="path"></p>
+    <p class="muted small" id="vault" hidden></p>
+  </div>
+  <div id="fields" class="pair" style="grid-template-columns:1fr">
+    <label>Title <input id="title" autocomplete="off" maxlength="200"></label>
+    <div class="pair">
+      <label>Folder <input id="folder" autocomplete="off" autocapitalize="off" maxlength="300" placeholder="Top of your notes"></label>
+      <label>Tags <input id="tags" autocomplete="off" autocapitalize="off" placeholder="garden, plans"></label>
+    </div>
+  </div>
+  <label><span id="bodylabel">Text</span> <textarea id="body" spellcheck="true"></textarea></label>
+  <p class="muted small" id="props" hidden></p>
+  <ul id="warnings" class="warn" hidden></ul>
+  <label id="fulllabel" hidden>Note to copy <textarea id="full" class="short" readonly></textarea></label>
+  <p id="status" class="small" role="status" hidden></p>
+  <div class="actions">
+    <button type="button" class="main" id="save">Save note</button>
+    <button type="button" id="copy">Copy text</button>
+  </div>
+</div>
+<script>/*script*/</script>
+</body>
+</html>
