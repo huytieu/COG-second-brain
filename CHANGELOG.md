@@ -2,6 +2,18 @@
 
 All notable changes to COG (Cognition + Obsidian + Git) will be documented in this file.
 
+## [3.23.0] - 2026-12-22
+
+COG now has small plugins built for the Claude directory and the ChatGPT and Codex directory. They need no clone, no vault layout and no scripts. The 49-skill pack is unchanged.
+
+### Added
+- `plugins/cog-second-brain/`: nine core skills rewritten to stand alone (onboarding, braindump, url-dump, daily-brief, meeting-transcript, digest, daily-journal, weekly-checkin, knowledge-consolidation). When a chat cannot save files, each skill returns the finished note with the folder and file name it belongs in.
+- `plugins-openai/cog-second-brain/`: the same skills packaged for ChatGPT and Codex, generated from the Claude folder.
+- `.agents/plugins/marketplace.json`, so Codex can add this repository as a plugin marketplace.
+- `packaging/native/build.py`: builds both packages and the upload ZIP from one source. It rejects skill text with web addresses, shell commands or paths outside the plugin. CI runs it with `--check`.
+- `gemini-extension.json`, so Gemini CLI can install this repository as an extension.
+- `PRIVACY.md` and `TERMS.md` for the plugin listings.
+
 ## [3.22.0] - 2026-12-16
 
 The text every agent loads at session start is 38% smaller: an estimated 26,721 tokens before, 16,562 now. The cut comes from an audit of every agent-facing rule in the repo. Text that repeated a skill file was removed, and the budget check now holds the lower number.

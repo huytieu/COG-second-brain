@@ -1,0 +1,22 @@
+{
+  "displayName": "COG Second Brain",
+  "description": "Turns rough thoughts, links, meetings and long documents into plain Markdown notes in a folder you own, then helps you review your week and find patterns across those notes. Nine skills: set up the folder, braindump, save a link, daily news brief, meeting notes, document digest, journal, weekly check-in and knowledge consolidation. Works with Obsidian or any text editor. No account and no server.",
+  "geminiDescription": "A second brain in plain Markdown files you own. The full pack of 49 skills covers capture, daily briefs, reviews, research, meetings and product work. Works with Obsidian or any text editor.",
+  "shortDescription": "Notes you own, in plain files",
+  "longDescription": "COG turns rough thoughts, links, meetings and long documents into plain Markdown notes in a folder you own. Then it helps you review your week and find patterns across those notes.\n\nWhat you can do:\n\n• Set up a notes folder in one short conversation.\n\n• Braindump: type freely, and keep your own words next to a short summary.\n\n• Save a link with the reason it matters to you.\n\n• Get a daily brief on your topics, with dated sources.\n\n• Turn a meeting transcript into decisions, owners and open questions.\n\n• Digest a long document in layers, with exact quotes.\n\n• Keep a journal and run a weekly check-in.\n\n• Consolidate many notes into one page that links back to each source.\n\nCOG saves a note only when you use one of its skills. Notes work in Obsidian or any text editor. When a chat cannot save files, you get the finished note in the chat. COG has no account and no server.",
+  "capabilities": ["Capture notes", "Summarize documents and meetings", "Review saved notes"],
+  "defaultPrompt": [
+    "Set up my second brain.",
+    "Braindump: I have a few ideas I want to get out of my head.",
+    "Run my weekly check-in from the notes I saved."
+  ],
+  "releaseNotes": "First release: nine skills for capturing, reviewing and connecting Markdown notes in a folder you own.",
+  "keywords": ["second-brain", "notes", "knowledge-management", "obsidian", "markdown", "journal", "braindump", "meeting-notes", "weekly-review", "daily-brief"],
+  "links": {
+    "website": "https://github.com/huytieu/COG-second-brain",
+    "repository": "https://github.com/huytieu/COG-second-brain",
+    "support": "https://github.com/huytieu/COG-second-brain/issues",
+    "privacy": "https://github.com/huytieu/COG-second-brain/blob/main/PRIVACY.md",
+    "terms": "https://github.com/huytieu/COG-second-brain/blob/main/TERMS.md"
+  }
+}

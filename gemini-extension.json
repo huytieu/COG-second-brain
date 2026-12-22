@@ -1,0 +1,6 @@
+{
+  "name": "cog-second-brain",
+  "version": "3.23.0",
+  "description": "A second brain in plain Markdown files you own. The full pack of 49 skills covers capture, daily briefs, reviews, research, meetings and product work. Works with Obsidian or any text editor.",
+  "contextFileName": "packaging/native/gemini-context.md"
+}

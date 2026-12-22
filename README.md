@@ -48,6 +48,12 @@ claude plugin marketplace add huytieu/COG-second-brain
 claude plugin install cog-second-brain@cog-second-brain
 ```
 
+**Or add the nine core skills to Codex:**
+```bash
+codex plugin marketplace add huytieu/COG-second-brain
+codex plugin add cog-second-brain@cog-second-brain
+```
+
 **Or install via [skills.sh](https://skills.sh):**
 ```bash
 npx skills add huytieu/COG-second-brain

@@ -316,6 +316,8 @@ else:
                     or path.suffix == ".pyc"
                     or path.name == ".DS_Store"
                     or ".backup-" in path.name
+                    # The Codex marketplace file serves the repository, not a vault install.
+                    or rel == ".agents/plugins/marketplace.json"
                 ):
                     continue
                 if rel not in declared:
