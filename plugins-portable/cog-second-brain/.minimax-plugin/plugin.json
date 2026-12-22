@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "name": "cog-second-brain",
+  "version": "3.23.0",
+  "description": "Turns thoughts, links, meetings and long documents into plain Markdown notes in a folder you own, then helps you review them each week.",
+  "displayName": "COG Second Brain",
+  "author": "Huy Tieu",
+  "icon": "assets/logo.png",
+  "category": "Productivity",
+  "exampleQueries": [
+    "Set up my second brain.",
+    "Braindump: I have a few ideas I want to get out of my head.",
+    "Run my weekly check-in from the notes I saved."
+  ],
+  "apps": [],
+  "mcpServers": [],
+  "skills": [
+    "skills/braindump/SKILL.md",
+    "skills/daily-brief/SKILL.md",
+    "skills/daily-journal/SKILL.md",
+    "skills/digest/SKILL.md",
+    "skills/knowledge-consolidation/SKILL.md",
+    "skills/meeting-transcript/SKILL.md",
+    "skills/onboarding/SKILL.md",
+    "skills/url-dump/SKILL.md",
+    "skills/weekly-checkin/SKILL.md"
+  ]
+}

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build the directory plugins for Claude and for ChatGPT/Codex from one source.
+"""Build the directory plugins for Claude, ChatGPT/Codex and other clients from one source.
 
 Source (edit these):
   plugins/cog-second-brain/skills/        the skills, hand written
@@ -7,9 +7,12 @@ Source (edit these):
   packaging/native/notes-folder.md        the block every skill shares
   packaging/native/listing.json           name, descriptions, links, prompts
 
+  packaging/native/logo-padded.png        the logo with a transparent border, for Antigravity
+
 Generated (never edit):
   plugins/cog-second-brain/.claude-plugin/, LICENSE
   plugins-openai/cog-second-brain/        the ChatGPT and Codex package
+  plugins-portable/cog-second-brain/      one skills-only package for Kiro, Antigravity, Kimi and MiniMax
   .agents/plugins/marketplace.json        the Codex marketplace file
   gemini-extension.json                   the Gemini CLI manifest for the whole repository
   dist/cog-second-brain-chatgpt.zip       the upload for the OpenAI portal (git-ignored)
@@ -26,6 +29,7 @@ ROOT = Path(__file__).resolve().parents[2]
 NAME = "cog-second-brain"
 SRC = ROOT / "plugins" / NAME
 OPENAI = ROOT / "plugins-openai" / NAME
+PORTABLE = ROOT / "plugins-portable" / NAME
 PACK = ROOT / "packaging" / "native"
 ZIP = ROOT / "dist" / f"{NAME}-chatgpt.zip"
 START, END = "<!-- notes-folder:start -->", "<!-- notes-folder:end -->"
@@ -83,6 +87,73 @@ def lint(errors, files):
     for folder in (SRC / "skills").iterdir():
         if folder.is_dir() and folder.name not in names:
             errors.append(f"{folder.relative_to(ROOT)}: no SKILL.md")
+
+
+def portable_readme(links):
+    """The Claude listing text, without the name of one assistant, plus the links reviewers look for."""
+    text = (SRC / "README.md").read_text()
+    for old, new in (
+        ("In Claude Code, and in any session", "In any session"),
+        ("Claude", "your assistant"),
+        ("the support link on the listing", "the support link below"),
+        ("\nLicense: MIT.", "\n## Links\n\n"
+            f"[Support]({links['support']}) | [Privacy policy]({links['privacy']}) | [Terms]({links['terms']})\n"
+            "\nLicense: MIT."),
+    ):
+        if old not in text:
+            sys.exit(f"plugins/{NAME}/README.md: the portable README needs the text {old!r}")
+        text = text.replace(old, new)
+    return text.encode()
+
+
+def portable(info, common, claude_files):
+    """One folder that holds the manifest of each client. All of them read the same skills/."""
+    links = info["links"]
+    out = {}
+    for path in skill_files():
+        out[PORTABLE / path.relative_to(SRC)] = claude_files.get(path, path.read_bytes())
+    out[PORTABLE / "README.md"] = portable_readme(links)
+    out[PORTABLE / "LICENSE"] = (ROOT / "LICENSE").read_bytes()
+    out[PORTABLE / "assets" / "logo.png"] = (ROOT / ".claude-plugin" / "icon.png").read_bytes()
+    out[PORTABLE / "assets" / "logo-padded.png"] = (PACK / "logo-padded.png").read_bytes()
+    # Kiro and every other Agent Plugins client.
+    out[PORTABLE / "plugin.json"] = dump({
+        "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+        **common,
+    })
+    short = {**common, "description": info["portableDescription"]}
+    out[PORTABLE / ".antigravity-plugin" / "plugin.json"] = dump({
+        "$schema": "https://antigravity.google/schemas/v1/plugin.json",
+        **short,
+        "displayName": info["displayName"],
+        "logo": "assets/logo-padded.png",
+        "suggestedPrompts": info["defaultPrompt"],
+    })
+    author = common["author"]["name"]
+    out[PORTABLE / "kimi.plugin.json"] = dump({
+        **{key: short[key] for key in ("name", "version", "description", "homepage", "license", "keywords")},
+        "author": author,
+        "skills": "./skills/",
+        "interface": {
+            "displayName": info["displayName"],
+            "shortDescription": info["shortDescription"],
+            "developerName": author,
+            "websiteURL": links["website"],
+        },
+    })
+    out[PORTABLE / ".minimax-plugin" / "plugin.json"] = dump({
+        "schemaVersion": 1,
+        **{key: short[key] for key in ("name", "version", "description")},
+        "displayName": info["displayName"],
+        "author": author,
+        "icon": "assets/logo.png",
+        "category": "Productivity",
+        "exampleQueries": info["defaultPrompt"],
+        "apps": [],
+        "mcpServers": [],
+        "skills": [p.relative_to(SRC).as_posix() for p in skill_files() if p.name == "SKILL.md"],
+    })
+    return out
 
 
 def outputs():
@@ -162,6 +233,7 @@ def outputs():
         "description": info["geminiDescription"],
         "contextFileName": "packaging/native/gemini-context.md",
     })
+    out.update(portable(info, common, out))
     return out
 
 
@@ -176,7 +248,10 @@ def main():
         if path.is_symlink() or (path.is_file() and path not in files and path not in sources):
             errors.append(f"{path.relative_to(ROOT)}: unexpected file in the Claude plugin")
     stale = [p for p, data in files.items() if not p.is_file() or p.read_bytes() != data]
-    extra = [p for p in OPENAI.rglob("*") if p.is_symlink() or (p.is_file() and p not in files)] if OPENAI.is_dir() else []
+    extra = [
+        p for folder in (OPENAI, PORTABLE) if folder.is_dir()
+        for p in folder.rglob("*") if p.is_symlink() or (p.is_file() and p not in files)
+    ]
     if check:
         errors += [f"{p.relative_to(ROOT)}: out of date, run packaging/native/build.py" for p in stale]
         errors += [f"{p.relative_to(ROOT)}: not produced by the build" for p in extra]
