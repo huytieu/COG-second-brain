@@ -36,7 +36,7 @@ Rules for every note:
 
 1. If `00-inbox/MY-INTERESTS.md` already exists, ask what to change. Change only that, read the file back, and stop.
 2. Ask one open question: which topics and projects do they want to keep notes on? Do not ask for a name, a job, or anything about other people.
-3. If you have no tool that can write files, do this and stop: list the folders to create, and give the topics file and any project files as Markdown blocks. Do not name a folder path, and do not ask for a yes.
+3. If you have no lasting folder (no file writing tool, or only a temporary sandbox), do this and stop: list the folders to create, and give the topics file and any project files as Markdown blocks. Do not name a folder path, and do not ask for a yes.
 4. Otherwise show the plan in one message: the folder path, the folders below, every file you will create, and the full text of the topics file. Wait for a yes.
 5. After the yes, create the folders and the topics file. For each project they named, create `04-projects/<project>/PROJECT-OVERVIEW.md` with its purpose in their words. Skip a file that already exists.
 6. Read the files back. Reply with the path and one suggestion: try a braindump.
