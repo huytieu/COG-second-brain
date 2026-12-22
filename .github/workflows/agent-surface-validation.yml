@@ -94,6 +94,9 @@ jobs:
       - name: Check skill and agent references
         run: python3 scripts/check-skill-refs.py --strict
 
+      - name: Check Claude and ChatGPT directory plugins
+        run: python3 packaging/native/build.py --check
+
       - name: Check context budget
         run: |
           python3 scripts/context-bill.py --check \

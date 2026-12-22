@@ -59,3 +59,6 @@ cog.local.yaml
 # Submission tracking (keep private). .github/MARKETPLACE.md is tracked and shipped.
 .github/SUBMISSION-CHECKLIST.md
 .github/SUBMISSION-TEMPLATES.md
+
+# ZIP for the ChatGPT plugin directory
+dist/

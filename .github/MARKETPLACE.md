@@ -10,6 +10,10 @@ This guide covers packaging metadata, platform-specific requirements, and releas
 | **skills.sh** (Vercel) | Auto-detected via `npx skills add huytieu/COG-second-brain` | Ready: skill frontmatter shipped |
 | **agentskill.sh** | Submit repo URL at agentskill.sh/submit | Ready: SKILL.md files auto-indexed |
 | **cursor.directory** | Submit at cursor.directory/plugins/new | Ready: `.cursor-plugin/plugin.json` + `.cursorrules` shipped |
+| **Claude directory** | `plugins/cog-second-brain` at claude.ai/directory/manage | Built, not submitted |
+| **ChatGPT and Codex directory** | Upload `dist/cog-second-brain-chatgpt.zip` at platform.openai.com/plugins | Built, not submitted |
+| **Codex repository marketplace** | `.agents/plugins/marketplace.json` | Ready |
+| **Gemini CLI extension** | `gemini-extension.json` | Ready; the gallery also needs the `gemini-cli-extension` topic |
 | **Claude Code Marketplace** | `.claude-plugin/plugin.json` + `marketplace-entry.json` | Ready: canonical manifest shipped |
 | **GitHub** | Repository topics and description | Ready |
 
@@ -29,7 +33,7 @@ COG ships marketplace metadata in multiple formats:
 | `marketplace-entry.json` | General marketplaces | Lightweight catalog entry |
 | `AGENTS.md` | Universal | 49-command reference for markdown-reading agents |
 
-Current packaged version: **3.22.0**
+Current packaged version: **3.23.0**
 
 ## Surface Model
 
@@ -99,7 +103,7 @@ Do not describe installation as copying only `.claude/` into another folder. COG
 7. Update `CHANGELOG.md`
 8. Add any new framework files to `FRAMEWORK_FILES` in `cog-update.sh`
 9. Regenerate root `skills/` if Claude skills changed
-10. Run `./scripts/validate-agent-surface.sh`
+10. Run `./scripts/validate-agent-surface.sh` and `python3 packaging/native/build.py`
 11. Update GitHub repository topics if keywords changed
 12. Smoke test onboarding from a clean clone
 13. Cut a GitHub Release tagged `vX.Y.Z` with the matching CHANGELOG section

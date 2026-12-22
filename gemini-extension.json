@@ -1,0 +1,6 @@
+{
+  "name": "cog-second-brain",
+  "version": "3.23.0",
+  "description": "Turns rough thoughts, links, meetings and long documents into plain Markdown notes in a folder you own, then helps you review your week and find patterns across those notes. Nine skills: set up the folder, braindump, save a link, daily news brief, meeting notes, document digest, journal, weekly check-in and knowledge consolidation. Works with Obsidian or any text editor. No account and no server.",
+  "contextFileName": "packaging/native/gemini-context.md"
+}
