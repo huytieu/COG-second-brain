@@ -317,7 +317,7 @@ else:
                     or path.name == ".DS_Store"
                     or ".backup-" in path.name
                     # The Codex marketplace file serves the repository, not a vault install.
-                    or rel.startswith(".agents/plugins/")
+                    or rel == ".agents/plugins/marketplace.json"
                 ):
                     continue
                 if rel not in declared:

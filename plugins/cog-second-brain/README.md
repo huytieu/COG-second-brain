@@ -36,8 +36,8 @@ In Claude Code, and in any session with access to a folder on your computer, COG
 - COG saves a note only when you use one of its skills. It does not log in the background.
 - Some skills read related notes in your folder. For example, the weekly check-in reads that week's notes.
 - Meeting notes can name other people. Get any consent you need before you share a transcript.
-- COG skills leave out passwords, access keys, payment numbers, government numbers and medical records.
-- It does not read your chat history or Claude's memory.
+- The skills tell Claude to leave out passwords, access keys, payment numbers, government numbers and medical records. It is still safer not to share them.
+- The skills tell Claude not to use your other chats or its memory as a source.
 - It has no account, no server and no tracking. The author receives nothing from it.
 - Two skills use the web, through the tools Claude already has: daily-brief searches for your topics, and url-dump opens the link you give it.
 - Everything is a text file. Edit, move or delete any note yourself.

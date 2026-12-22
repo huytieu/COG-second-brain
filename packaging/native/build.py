@@ -10,6 +10,7 @@ Source (edit these):
 Generated (never edit):
   plugins/cog-second-brain/.claude-plugin/, LICENSE
   plugins-openai/cog-second-brain/        the ChatGPT and Codex package
+  .agents/plugins/marketplace.json        the Codex marketplace file
   gemini-extension.json                   the Gemini CLI manifest for the whole repository
   dist/cog-second-brain-chatgpt.zip       the upload for the OpenAI portal (git-ignored)
 
@@ -32,9 +33,10 @@ START, END = "<!-- notes-folder:start -->", "<!-- notes-folder:end -->"
 # The Claude directory policy review refuses or holds these in skill text.
 BANNED = {
     "web address": r"https?://|www\.",
-    "package or shell command": r"\b(npx|npm|pnpm|pip3?|uvx|brew|curl|wget|sudo|chmod|python3?|bash|git clone)\b",
+    "package or shell command": r"\b(npx|npm|pnpm|bunx|yarn|pipx?|pip3|uvx?|deno|brew|curl|wget|sudo|chmod|python3?|bash|zsh|git (clone|pull|push|commit))\b",
+    "inline shell": r"!`",
     "shell variable": r"\$[A-Z_{(]",
-    "path outside the plugin": r"\.\./|\.claude/|cog\.local\.yaml|RESOLVER\.md|scripts/",
+    "path outside the plugin": r"\.\./|~/|\.(claude|agents|gemini)/|cog\.local\.yaml|(RESOLVER|AGENTS|CLAUDE|GEMINI)\.md|scripts/",
 }
 
 
@@ -43,26 +45,27 @@ def dump(data):
 
 
 def skill_files():
-    return sorted(p for p in (SRC / "skills").rglob("*") if p.is_file() and p.name != ".DS_Store")
+    return sorted(p for p in (SRC / "skills").rglob("*") if p.is_file())
 
 
 def with_shared_block(text, block, path):
-    if text.count(START) != 1 or text.count(END) != 1:
+    if text.count(START) != 1 or text.count(END) != 1 or text.index(START) > text.index(END):
         sys.exit(f"{path}: needs exactly one notes-folder block")
     head, rest = text.split(START)
     return head + START + "\n" + block.strip() + "\n" + END + rest.split(END)[1]
 
 
-def lint(errors):
+def lint(errors, files):
+    """Check the skill text as it ships, with the shared block already in place."""
     names = set()
     for path in skill_files():
         rel = path.relative_to(ROOT)
         if path.suffix != ".md":
             errors.append(f"{rel}: only Markdown files belong in the listed skills")
             continue
-        text = path.read_text()
+        text = files[path].decode() if path in files else path.read_text()
         for label, pattern in BANNED.items():
-            for hit in re.finditer(pattern, text):
+            for hit in re.finditer(pattern, text, re.IGNORECASE):
                 line = text.count("\n", 0, hit.start()) + 1
                 errors.append(f"{rel}:{line}: {label}: {hit.group(0)!r}")
         if path.name == "SKILL.md":
@@ -141,11 +144,22 @@ def outputs():
             "publication": {"release_notes": info["releaseNotes"]},
         }},
     })
+    out[ROOT / ".agents" / "plugins" / "marketplace.json"] = dump({
+        "name": NAME,
+        "interface": {"displayName": info["displayName"]},
+        "plugins": [{
+            "name": NAME,
+            "source": {"source": "local", "path": f"./{OPENAI.relative_to(ROOT).as_posix()}"},
+            "policy": {"installation": "AVAILABLE", "authentication": "ON_INSTALL"},
+            "category": "Productivity",
+        }],
+    })
+    # The Gemini extension is the whole repository, so it carries the full skill pack.
     # Without contextFileName, Gemini CLI loads the root GEMINI.md, which holds vault rules, in every session.
     out[ROOT / "gemini-extension.json"] = dump({
         "name": NAME,
         "version": version,
-        "description": info["description"],
+        "description": info["geminiDescription"],
         "contextFileName": "packaging/native/gemini-context.md",
     })
     return out
@@ -154,10 +168,15 @@ def outputs():
 def main():
     check = "--check" in sys.argv[1:]
     errors = []
-    lint(errors)
     files = outputs()
+    lint(errors, files)
+    # The listed folders hold only known files, and never a symlink.
+    sources = {SRC / "README.md", *skill_files()}
+    for path in SRC.rglob("*"):
+        if path.is_symlink() or (path.is_file() and path not in files and path not in sources):
+            errors.append(f"{path.relative_to(ROOT)}: unexpected file in the Claude plugin")
     stale = [p for p, data in files.items() if not p.is_file() or p.read_bytes() != data]
-    extra = [p for p in OPENAI.rglob("*") if p.is_file() and p not in files] if OPENAI.is_dir() else []
+    extra = [p for p in OPENAI.rglob("*") if p.is_symlink() or (p.is_file() and p not in files)] if OPENAI.is_dir() else []
     if check:
         errors += [f"{p.relative_to(ROOT)}: out of date, run packaging/native/build.py" for p in stale]
         errors += [f"{p.relative_to(ROOT)}: not produced by the build" for p in extra]
