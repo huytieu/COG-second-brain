@@ -28,6 +28,21 @@ record_warning() {
   warnings=$((warnings + 1))
 }
 
+# A check that crashes prints its error to stderr and leaves the report empty.
+# That is a failure too, never a pass.
+record_report() {
+  local report="$1" label="$2" line recorded=0
+  while IFS= read -r line; do
+    if [[ -n "$line" ]]; then
+      record_failure "$line"
+      recorded=1
+    fi
+  done <<< "$report"
+  if [[ $recorded -eq 0 ]]; then
+    record_failure "$label stopped before it could report; see the error above"
+  fi
+}
+
 if ! command -v python3 >/dev/null 2>&1; then
   record_failure "python3 is required for validation"
   exit 1
@@ -214,21 +229,30 @@ cursor_manifest_path = Path(".cursor-plugin/plugin.json")
 if cursor_manifest_path.is_file():
     try:
         cursor_manifest = json.loads(cursor_manifest_path.read_text(encoding="utf-8"))
-        cursor_entries = cursor_manifest.get("skills", [])
-        cursor_names = [entry.get("name") for entry in cursor_entries]
-        cursor_paths = [entry.get("path") for entry in cursor_entries]
-        duplicate_cursor_names = {
-            name for name, count in Counter(cursor_names).items() if name and count > 1
-        }
-        duplicate_cursor_paths = {
-            path for path, count in Counter(cursor_paths).items() if path and count > 1
-        }
-        if duplicate_cursor_names:
-            add(f"Cursor plugin has duplicate skill names: {format_names(duplicate_cursor_names)}")
-        if duplicate_cursor_paths:
-            add(f"Cursor plugin has duplicate skill paths: {format_names(duplicate_cursor_paths)}")
+        # The Cursor schema takes one path or a list of paths, and rejects objects.
+        def cursor_paths(field):
+            value = cursor_manifest.get(field)
+            values = [value] if isinstance(value, str) else value
+            if not isinstance(values, list) or not values or not all(isinstance(v, str) for v in values):
+                add(f"Cursor plugin {field} must be a path or a list of paths")
+                return []
+            if len(set(values)) != len(values):
+                add(f"Cursor plugin has duplicate {field} paths")
+            found = []
+            for item in values:
+                path = Path(item)
+                if path.is_absolute() or ".." in path.parts or not path.exists():
+                    add(f"Cursor plugin {field} path is missing or leaves the repository: {item}")
+                else:
+                    found.append(path)
+            return found
 
-        cursor_skill_names = {name for name in cursor_names if name}
+        cursor_skill_names = set()
+        for path in cursor_paths("skills"):
+            if path.is_dir() and not (path / "SKILL.md").is_file():
+                cursor_skill_names |= skill_names(path)
+            else:
+                cursor_skill_names.add(path.parent.name if path.is_file() else path.name)
         missing_cursor_skills = claude_skills - cursor_skill_names
         extra_cursor_skills = cursor_skill_names - claude_skills
         if missing_cursor_skills:
@@ -236,32 +260,25 @@ if cursor_manifest_path.is_file():
         if extra_cursor_skills:
             add(f"Cursor plugin declares unknown skills: {format_names(extra_cursor_skills)}")
 
-        for entry in cursor_entries:
-            name = entry.get("name")
-            path = entry.get("path")
-            if not name:
-                add("Cursor plugin contains a skill entry without a name")
-                continue
-            expected_path = f".claude/skills/{name}/SKILL.md"
-            if path != expected_path:
-                add(f"Cursor plugin path for {name} is {path!r}; expected {expected_path!r}")
-            elif not Path(path).is_file():
-                add(f"Cursor plugin path missing for {name}: {path}")
-
-        cursor_agent_entries = cursor_manifest.get("agents", [])
-        duplicate_cursor_agents = {
-            name for name, count in Counter(cursor_agent_entries).items() if name and count > 1
-        }
-        if duplicate_cursor_agents:
-            add(f"Cursor plugin has duplicate agents: {format_names(duplicate_cursor_agents)}")
-
-        cursor_agents = {name for name in cursor_agent_entries if name}
+        cursor_agents = set()
+        for path in cursor_paths("agents"):
+            cursor_agents |= agent_names(path) if path.is_dir() else {path.stem}
         missing_cursor_agents = claude_agents - cursor_agents
         extra_cursor_agents = cursor_agents - claude_agents
         if missing_cursor_agents:
             add(f"Cursor plugin is missing agents: {format_names(missing_cursor_agents)}")
         if extra_cursor_agents:
             add(f"Cursor plugin has unknown agents: {format_names(extra_cursor_agents)}")
+
+        author = cursor_manifest.get("author")
+        if not isinstance(author, dict) or not author.get("name") or set(author) - {"name", "email"}:
+            add("Cursor plugin author must hold a name, and only email besides it")
+        for field in ("homepage", "repository", "logo"):
+            if not isinstance(cursor_manifest.get(field), str):
+                add(f"Cursor plugin {field} must be a string")
+        logo = cursor_manifest.get("logo")
+        if isinstance(logo, str) and not Path(logo).is_file():
+            add(f"Cursor plugin logo is missing: {logo}")
     except (OSError, json.JSONDecodeError) as exc:
         add(f"Could not inspect .cursor-plugin/plugin.json: {exc}")
 
@@ -382,9 +399,7 @@ PY
 )"; then
   ok "$surface_report"
 else
-  while IFS= read -r line; do
-    [[ -n "$line" ]] && record_failure "$line"
-  done <<< "$surface_report"
+  record_report "$surface_report" "The surface parity check"
 fi
 
 for doc in README.md SETUP.md CONTRIBUTING.md .github/MARKETPLACE.md; do
@@ -452,7 +467,7 @@ PY
 )"; then
   ok "Version is aligned across .claude-plugin/plugin.json, .claude-plugin/marketplace.json, .cursor-plugin/plugin.json, plugin.json, marketplace-entry.json, .github/MARKETPLACE.md, and COG-VERSION ($version_report)"
 else
-  record_failure "$version_report"
+  record_report "$version_report" "The version check"
 fi
 
 if [[ -d .kiro/powers ]]; then
@@ -503,9 +518,7 @@ if [[ "${COG_MAINTAINER:-}" == "1" ]]; then
     if refs_report="$(python3 scripts/check-skill-refs.py --strict 2>&1)"; then
       ok "No dangling skill or agent references"
     else
-      while IFS= read -r line; do
-        [[ -n "$line" ]] && record_failure "$line"
-      done <<< "$refs_report"
+      record_report "$refs_report" "The reference check"
     fi
   fi
 
@@ -535,9 +548,7 @@ if [[ "${COG_MAINTAINER:-}" == "1" ]]; then
     if bill_report="$(python3 scripts/context-bill.py --check --max-always "$max_always" --max-skill "$max_skill" 2>&1)"; then
       ok "Context bill is within the budget in scripts/context-budget.txt"
     else
-      while IFS= read -r line; do
-        [[ -n "$line" ]] && record_failure "$line"
-      done <<< "$bill_report"
+      record_report "$bill_report" "The context budget check"
     fi
 
     bill_tmp="$(mktemp "${TMPDIR:-/tmp}/cog-context-bill.XXXXXX")"

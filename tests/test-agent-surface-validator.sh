@@ -54,7 +54,8 @@ import sys
 
 path = Path(sys.argv[1])
 data = json.loads(path.read_text(encoding='utf-8'))
-data['agents'].remove('fix-agent')
+agents = path.parent.parent / '.claude' / 'agents'
+data['agents'] = [f'./.claude/agents/{p.name}' for p in sorted(agents.glob('*.md')) if p.stem != 'fix-agent']
 path.write_text(json.dumps(data, indent=2) + '\n', encoding='utf-8')
 PY
 run_expect_failure \

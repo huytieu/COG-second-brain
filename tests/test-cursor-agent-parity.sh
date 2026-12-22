@@ -8,7 +8,15 @@ import sys
 
 claude_agents = {path.stem for path in Path('.claude/agents').glob('*.md')}
 with open('.cursor-plugin/plugin.json', encoding='utf-8') as handle:
-    cursor_agents = set(json.load(handle).get('agents', []))
+    declared = json.load(handle).get('agents', [])
+
+# Cursor takes one path or a list of paths, each to an agent file or a folder of them.
+cursor_agents = set()
+for entry in [declared] if isinstance(declared, str) else declared:
+    path = Path(entry)
+    cursor_agents |= {p.stem for p in path.glob('*.md')} if path.is_dir() else {path.stem}
+    if not path.exists():
+        sys.exit(f'Cursor plugin agent path is missing: {entry}')
 
 missing = sorted(claude_agents - cursor_agents)
 extra = sorted(cursor_agents - claude_agents)
