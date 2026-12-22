@@ -1,10 +1,10 @@
 # Privacy policy: COG Second Brain plugins
 
-Effective 2026-12-22. This policy covers the COG Second Brain plugin for Claude and the skills in this repository, published by Huy Tieu. The plugin in the ChatGPT and Codex directory also uses a small server that shows a note card. Its policy is at https://cog.huytieu.com/privacy.
+Effective 2026-12-22. This policy covers the COG Second Brain plugins for Claude and other AI assistants, and the skills in this repository, published by Huy Tieu. The plugin in the ChatGPT and Codex directory also uses a small server that shows a note card. Its policy is at https://cog.huytieu.com/privacy.
 
 ## What the plugin is
 
-The plugin is a set of text instructions that your AI assistant follows. The Claude plugin has no server, account, analytics or tracking code.
+The plugin is a set of text instructions that your AI assistant follows. Except for the ChatGPT and Codex plugin named above, it has no server, account, analytics or tracking code.
 
 ## Data the author collects
 
