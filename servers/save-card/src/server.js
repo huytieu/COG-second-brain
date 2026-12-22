@@ -12,6 +12,7 @@ prepare_note makes a new note. prepare_note_addition adds text to today's daily 
 Both only show a card. Nothing is saved until the user presses a button on it, so say the note is ready to save, never that it is saved.
 If the card cannot be shown, give the user the text in the note field as a Markdown block.
 These tools cannot read, search, change or delete the user's notes.
+Call this plugin COG in replies. It is not an Obsidian product. Name the button on the card exactly: Save note, or Add to note.
 Leave out passwords, access keys, payment numbers, government numbers and medical records.`;
 
 const READ_ONLY = { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false };
