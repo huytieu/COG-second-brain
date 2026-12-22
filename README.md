@@ -413,6 +413,7 @@ Git is optional but recommended for version history. COG works fine with just iC
 |---|---|---|
 | [Contribute](CONTRIBUTING.md) | [Report bugs](https://github.com/huytieu/COG-second-brain/issues) | [Discussions](https://github.com/huytieu/COG-second-brain/discussions) |
 | [Sponsor on GitHub](https://github.com/sponsors/huytieu) | [Buy me a coffee](https://buymeacoffee.com/0xlight) | [MIT License](LICENSE) |
+| [Privacy policy](PRIVACY.md) | [Terms](TERMS.md) | [Security](SECURITY.md) |
 
 ## Acknowledgments & Inspiration
 

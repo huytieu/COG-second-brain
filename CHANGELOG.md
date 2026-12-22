@@ -2,6 +2,18 @@
 
 All notable changes to COG (Cognition + Obsidian + Git) will be documented in this file.
 
+## [Unreleased]
+
+### Added
+- `plugins-portable/cog-second-brain/`: the nine core skills in one skills-only package, with the manifests that Kiro, Google Antigravity, Kimi and MiniMax read. `packaging/native/build.py` generates it and `--check` covers it.
+- Links to the privacy policy, terms and security policy in the README.
+
+### Changed
+- `.cursor-plugin/plugin.json` now passes Cursor's published schema. Its `skills` and `agents` fields name folders instead of listing every entry, so a new skill needs no edit there. It also has a logo.
+
+### Fixed
+- `scripts/validate-agent-surface.sh` fails when one of its Python checks crashes. Before, a crash in the parity check was reported as a pass.
+
 ## [3.23.0] - 2026-12-22
 
 COG now has small plugins built for the Claude directory and the ChatGPT and Codex directory. They need no clone, no vault layout and no scripts. The 49-skill pack is unchanged.
