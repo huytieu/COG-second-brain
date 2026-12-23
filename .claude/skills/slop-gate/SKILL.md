@@ -44,6 +44,25 @@ cat draft.md | python3 scripts/scan.py -      # stdin
 Exit code 0 is clear, 1 is tells found, so it drops into CI or a pre-commit hook
 unchanged. Every hit prints its label and the surrounding text.
 
+## Portuguese
+
+By default the gate is English-only. For pt-BR drafts, add `--lang pt`; it adds
+the same shapes in Portuguese and changes the em-dash rule (ordinary punctuation
+there, so 5+ per text instead of any single dash). Default behavior is unchanged.
+
+- Honest framing: `sinceramente`, `sendo honesto`, `a verdade é`
+- "Not X, it's Y": `não é X, é Y`, `não apenas X, mas Y`
+- Throat-clearing: `vale ressaltar`, `é importante notar`, `no fim das contas`
+- Fake-profound / sycophancy: `isso muda tudo`, `ótima pergunta`
+- Recap closers: `em suma`, `em resumo`, `concluindo`
+- Inflated vocabulary: `robusto`, `alavancar`, `jornada`, `ecossistema`,
+  `divisor de águas` — counted at three or more, like the English list
+- Em dash: not a per-hit tell; 5+ in one text fails
+
+```bash
+python3 scripts/scan.py --lang pt draft.md
+```
+
 ## Wire it as a hook (Claude Code, optional)
 
 COG ships no hooks by default. If you want the check enforced rather than remembered,
@@ -70,6 +89,9 @@ and answers with a permission decision.
 
 The `Stop` entry scans the agent's own reply, which is where most of these land in a
 working session. Expect it to fire on you within the hour; that is the point of it.
+
+For a Portuguese-only vault, add `--lang pt` to both commands (or set
+`SLOP_GATE_LANG=pt` in the environment).
 
 ## What fails on one hit
 
