@@ -1,0 +1,20 @@
+{
+  "name": "cog-second-brain",
+  "interface": {
+    "displayName": "COG Second Brain"
+  },
+  "plugins": [
+    {
+      "name": "cog-second-brain",
+      "source": {
+        "source": "local",
+        "path": "./plugins-openai/cog-second-brain"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Productivity"
+    }
+  ]
+}
