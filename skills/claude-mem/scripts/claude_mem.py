@@ -9,6 +9,7 @@ durable saves with pre-save private-tag and secret redaction.
 from __future__ import annotations
 
 import argparse
+import http.client
 import json
 import os
 import re
@@ -23,15 +24,18 @@ USER_AGENT = "claude-mem-cog-second-brain/0.1.0"
 LOOPBACK_HOSTS = {"127.0.0.1", "localhost", "::1"}
 DEFAULT_TIMEOUT_SECONDS = 5.0
 MAX_PRIVATE_PASSES = 64
+MAX_RESPONSE_BYTES = 4 * 1024 * 1024
 
+# Restrict tag attributes with [^<>]* so repeated malformed "<private " prefixes
+# stop at the next "<" in O(1) instead of scanning quadratically to EOF.
 _PRIVATE_INNER_RE = re.compile(
-    r"<private(?:\s[^>]*)?>(?:(?!</?private\b).)*?</private>",
+    r"<private(?:\s[^<>]*)?>(?:(?!</?private\b).)*?</private>",
     re.IGNORECASE | re.DOTALL,
 )
-_PRIVATE_UNCLOSED_RE = re.compile(r"<private\b[^>]*>.*$", re.IGNORECASE | re.DOTALL)
+_PRIVATE_UNCLOSED_RE = re.compile(r"<private(?:\s[^<>]*)?>.*$", re.IGNORECASE | re.DOTALL)
 _PRIVATE_CLOSE_RE = re.compile(r"</private>", re.IGNORECASE)
 
-_BEARER_RE = re.compile(r"(?i)\bBearer\s+[A-Za-z0-9._~+/=-]+")
+_BEARER_RE = re.compile(r"(?i)(?<![A-Za-z0-9])Bearer\s+[A-Za-z0-9._~+/=-]+")
 _PEM_BLOCK_RE = re.compile(
     r"-----BEGIN (?:[A-Z0-9 ]+ )?PRIVATE KEY-----[\s\S]*?-----END (?:[A-Z0-9 ]+ )?PRIVATE KEY-----",
     re.IGNORECASE,
@@ -39,14 +43,15 @@ _PEM_BLOCK_RE = re.compile(
 _SECRET_PATTERNS: tuple[tuple[re.Pattern[str], str], ...] = (
     (_PEM_BLOCK_RE, "[REDACTED_PRIVATE_KEY]"),
     (_BEARER_RE, "Bearer [REDACTED]"),
-    (re.compile(r"\bsk-(?:proj-|ant-|live-|test-)?[A-Za-z0-9_-]{16,}\b"), "[REDACTED_API_KEY]"),
-    (re.compile(r"\bgh[pousr]_[A-Za-z0-9_]{16,}\b"), "[REDACTED_GITHUB_TOKEN]"),
-    (re.compile(r"\bgithub_pat_[A-Za-z0-9_]{20,}\b"), "[REDACTED_GITHUB_TOKEN]"),
-    (re.compile(r"\bAIza[0-9A-Za-z_-]{20,}\b"), "[REDACTED_API_KEY]"),
-    (re.compile(r"\bAKIA[0-9A-Z]{16}\b"), "[REDACTED_AWS_KEY]"),
-    (re.compile(r"\bxox[bpas]-[0-9A-Za-z-]{10,}\b"), "[REDACTED_SLACK_TOKEN]"),
+    (re.compile(r"(?<![A-Za-z0-9])sk-(?:proj-|ant-|live-|test-)?[A-Za-z0-9_-]{16,}(?![A-Za-z0-9])"), "[REDACTED_API_KEY]"),
+    (re.compile(r"(?<![A-Za-z0-9])gh[pousr]_[A-Za-z0-9_]{16,}(?![A-Za-z0-9])"), "[REDACTED_GITHUB_TOKEN]"),
+    (re.compile(r"(?<![A-Za-z0-9])github_pat_[A-Za-z0-9_]{20,}(?![A-Za-z0-9])"), "[REDACTED_GITHUB_TOKEN]"),
+    (re.compile(r"(?<![A-Za-z0-9])AIza[0-9A-Za-z_-]{20,}(?![A-Za-z0-9])"), "[REDACTED_API_KEY]"),
+    (re.compile(r"(?<![A-Za-z0-9])AKIA[0-9A-Z]{16}(?![A-Za-z0-9])"), "[REDACTED_AWS_KEY]"),
+    (re.compile(r"(?<![A-Za-z0-9])xox[bpas]-[0-9A-Za-z-]{10,}(?![A-Za-z0-9])"), "[REDACTED_SLACK_TOKEN]"),
 )
 _CLOSING_CONTEXT_RE = re.compile(r"</claude-mem-context>", re.IGNORECASE)
+_USER_PROMPT_HEADING_RE = re.compile(r"\bUser Prompt\s+#\d+\b", re.IGNORECASE)
 _OBS_ID_RE = re.compile(r"#(\d+)\b")
 
 
@@ -80,7 +85,11 @@ def sanitize_text(text: str) -> str:
     for _ in range(MAX_PRIVATE_PASSES):
         updated = _PRIVATE_INNER_RE.sub("", cleaned)
         if updated == cleaned:
-            break
+            # Strip stray closing tags inside the loop so reconstructed openers
+            # like <pri</private>vate> are caught before the final unclosed check.
+            updated = _PRIVATE_CLOSE_RE.sub("", cleaned)
+            if updated == cleaned:
+                break
         cleaned = updated
     cleaned = _PRIVATE_UNCLOSED_RE.sub("", cleaned)
     cleaned = _PRIVATE_CLOSE_RE.sub("", cleaned)
@@ -139,9 +148,10 @@ def _filter_rows_by_project(rows: Any, project: str) -> list[dict[str, Any]]:
 def parse_observation_ids(text: str) -> list[int]:
     ids: list[int] = []
     seen: set[int] = set()
-    for match in _OBS_ID_RE.finditer(text or ""):
+    cleaned = _USER_PROMPT_HEADING_RE.sub("", text or "")
+    for match in _OBS_ID_RE.finditer(cleaned):
         oid = int(match.group(1))
-        if oid not in seen:
+        if oid > 0 and oid not in seen:
             seen.add(oid)
             ids.append(oid)
     return ids
@@ -163,6 +173,27 @@ def format_context_block(project: str, observations: list[dict[str, Any]]) -> st
     return "\n".join(lines)
 
 
+class _NoRedirectHandler(urllib.request.HTTPRedirectHandler):
+    def redirect_request(
+        self,
+        req: urllib.request.Request,
+        fp: Any,
+        code: int,
+        msg: str,
+        headers: Any,
+        newurl: str,
+    ) -> urllib.request.Request | None:
+        if fp is not None:
+            fp.close()
+        raise urllib.error.HTTPError(
+            req.full_url,
+            code,
+            f"Redirects are disabled for loopback worker requests ({code} -> {newurl})",
+            headers,
+            None,
+        )
+
+
 class ClaudeMemClient:
     def __init__(
         self,
@@ -174,7 +205,10 @@ class ClaudeMemClient:
         self.worker_url = validate_worker_url(worker_url or env_url)
         self.token = (token if token is not None else os.environ.get("CLAUDE_MEM_TOKEN", "")).strip() or None
         self.timeout = float(timeout)
-        self._opener = urllib.request.build_opener()
+        self._opener = urllib.request.build_opener(
+            urllib.request.ProxyHandler({}),
+            _NoRedirectHandler(),
+        )
 
     def _request_json(
         self,
@@ -205,7 +239,10 @@ class ClaudeMemClient:
         try:
             with self._opener.open(req, timeout=self.timeout) as resp:
                 status = getattr(resp, "status", 200)
-                raw = resp.read().decode("utf-8", errors="replace")
+                raw_bytes = resp.read(MAX_RESPONSE_BYTES + 1)
+                if len(raw_bytes) > MAX_RESPONSE_BYTES:
+                    return False, {}, status, "Worker response exceeded maximum size"
+                raw = raw_bytes.decode("utf-8", errors="replace")
                 if not (200 <= status < 300):
                     return False, {}, status, f"HTTP {status}"
                 if not raw.strip():
@@ -215,7 +252,13 @@ class ClaudeMemClient:
             code, reason = exc.code, exc.reason
             exc.close()
             return False, {}, code, f"HTTP {code}: {reason}"
-        except (urllib.error.URLError, TimeoutError, OSError, json.JSONDecodeError) as exc:
+        except (
+            http.client.IncompleteRead,
+            urllib.error.URLError,
+            TimeoutError,
+            OSError,
+            json.JSONDecodeError,
+        ) as exc:
             return False, {}, None, str(exc)
 
     def health(self) -> dict[str, Any]:
@@ -336,10 +379,22 @@ class ClaudeMemClient:
             }
 
         text = ""
+        is_error = False
         if isinstance(data, dict):
+            is_error = bool(data.get("isError"))
             content = data.get("content")
             if isinstance(content, list) and content and isinstance(content[0], dict):
                 text = str(content[0].get("text") or "")
+        if is_error:
+            return {
+                "ok": False,
+                "offline": False,
+                "project": proj,
+                "text": text,
+                "ids": [],
+                "status": status,
+                "error": text or "Worker timeline returned an error",
+            }
         return {
             "ok": True,
             "offline": False,
@@ -423,6 +478,8 @@ class ClaudeMemClient:
                 ids.append(oid)
 
         timeline_text = ""
+        errors: list[str] = []
+        any_offline = False
         if ids:
             tl = self.timeline(
                 project=proj,
@@ -430,10 +487,14 @@ class ClaudeMemClient:
                 depth_before=depth_before,
                 depth_after=depth_after,
             )
-            timeline_text = tl.get("text", "")
-            for oid in tl.get("ids", []):
-                if oid not in ids and len(ids) < max(1, int(limit)):
-                    ids.append(oid)
+            if tl.get("ok"):
+                timeline_text = tl.get("text", "")
+                for oid in tl.get("ids", []):
+                    if oid not in ids and len(ids) < max(1, int(limit)):
+                        ids.append(oid)
+            else:
+                any_offline = any_offline or bool(tl.get("offline"))
+                errors.append(f"timeline: {tl.get('error') or 'failed'}")
 
         batch = self.get_observations(
             project=proj,
@@ -441,15 +502,23 @@ class ClaudeMemClient:
             limit=max(1, int(limit)),
         )
         observations = batch.get("observations", [])
-        return {
-            "ok": True,
-            "offline": bool(batch.get("offline")),
+        if not batch.get("ok"):
+            any_offline = any_offline or bool(batch.get("offline"))
+            errors.append(f"observations: {batch.get('error') or 'failed'}")
+
+        result: dict[str, Any] = {
+            "ok": len(errors) == 0,
+            "partial": bool(errors) and bool(observations),
+            "offline": any_offline,
             "project": proj,
             "query": query.strip(),
             "observations": observations,
             "timeline": timeline_text,
             "contextBlock": format_context_block(proj, observations),
         }
+        if errors:
+            result["error"] = "; ".join(errors)
+        return result
 
     def save_memory(
         self,
@@ -492,6 +561,16 @@ class ClaudeMemClient:
                 "project": proj,
                 "status": status,
                 "error": err,
+            }
+        if isinstance(data, dict) and (data.get("success") is False or data.get("saved") is False):
+            return {
+                "ok": False,
+                "offline": False,
+                "saved": False,
+                "project": proj,
+                "status": status,
+                "response": data,
+                "error": str(data.get("reason") or data.get("error") or "Worker refused save"),
             }
         return {
             "ok": True,

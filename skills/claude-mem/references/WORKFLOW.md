@@ -43,3 +43,7 @@ Requirements: `Node ^20.19.0 || >=22.12.0` and `Bun >=1.2.16`.
 COG defaults strictly to local storage. Only if you explicitly want hosted cross-machine sync via OAuth 2.1 PKCE + RFC 7591 dynamic client registration (`https://cmem.ai/oauth/register`, no static API keys):
 
 - Endpoint: `https://cmem.ai/api/mcp`
+
+## Separate Storage Lifecycle
+
+Confirmed `save` operations write into the Claude-Mem worker's local SQLite store (`~/.claude-mem/claude-mem.db`) outside the COG Markdown vault. Editing, archiving, or deleting Markdown files in your COG vault (or running `memory-hygiene`) does not alter or delete worker records; inspect, edit, or delete worker observations directly through the Claude-Mem worker UI/API when needed.

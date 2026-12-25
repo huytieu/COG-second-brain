@@ -70,7 +70,7 @@ Frontmatter is the name plus description, loaded every session. Body is the SKIL
 | daily-journal | 119 | 1,149 | 1,268 | 0 | 0 |
 | memory-hygiene | 58 | 1,140 | 1,198 | 0 | 0 |
 | voice-baseline | 99 | 851 | 950 | 1 | 2,003 |
-| claude-mem | 33 | 710 | 743 | 3 | 6,764 |
+| claude-mem | 33 | 710 | 743 | 3 | 7,651 |
 | harvest | 62 | 558 | 620 | 0 | 0 |
 | retro | 53 | 509 | 562 | 1 | 216 |
 | **Total (50 skills)** | **3,484** | **146,763** | | | |

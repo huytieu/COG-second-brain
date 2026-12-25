@@ -1,7 +1,6 @@
 # Trigger eval: claude-mem
 
-Last run: 2026-12-25
-Catalog size when run: 50
+Last run: not yet run
 
 How to run: give a fresh context the name and description of every skill (nothing else) and one phrase at a time. Ask which skill it would use, or "none". Record the answer.
 

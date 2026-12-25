@@ -1,14 +1,18 @@
 #!/usr/bin/env python3
 from __future__ import annotations
 
+import http.client
 import json
+import os
 import subprocess
 import sys
 import threading
+import time
 import unittest
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Any
+from unittest import mock
 from urllib.parse import parse_qs, urlsplit
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
@@ -45,6 +49,11 @@ class MockWorkerState:
         self.batch_shape: str = "dict"
         self.empty_index_search: bool = False
         self.status_override: int | None = None
+        self.timeline_is_error: bool = False
+        self.timeline_with_prompt: bool = False
+        self.redirect_location: str | None = None
+        self.refuse_save: bool = False
+        self.batch_fail: bool = False
 
 
 def make_handler(state: MockWorkerState):
@@ -76,6 +85,12 @@ def make_handler(state: MockWorkerState):
         def do_GET(self) -> None:  # noqa: N802
             split = urlsplit(self.path)
             self._record("GET")
+            if state.redirect_location is not None:
+                self.send_response(302)
+                self.send_header("Location", state.redirect_location)
+                self.send_header("Content-Length", "0")
+                self.end_headers()
+                return
             if state.status_override is not None:
                 self._send_json(state.status_override, {"error": "forced"})
                 return
@@ -107,13 +122,27 @@ def make_handler(state: MockWorkerState):
                 )
                 return
             if split.path == "/api/timeline":
+                if state.timeline_is_error:
+                    self._send_json(
+                        200,
+                        {
+                            "isError": True,
+                            "content": [{"type": "text", "text": "Observation #999 not found"}],
+                        },
+                    )
+                    return
+                tl_text = (
+                    "User Prompt #1\n| #201 | Vault routing |\n| #203 | Context budget |"
+                    if state.timeline_with_prompt
+                    else "Timeline: #201 -> #203 (vault routing and budget)"
+                )
                 self._send_json(
                     200,
                     {
                         "content": [
                             {
                                 "type": "text",
-                                "text": "Timeline: #201 -> #203 (vault routing and budget)",
+                                "text": tl_text,
                             }
                         ]
                     },
@@ -140,6 +169,9 @@ def make_handler(state: MockWorkerState):
                 )
                 return
             if split.path == "/api/observations/batch":
+                if state.batch_fail:
+                    self._send_json(503, {"error": "batch unavailable"})
+                    return
                 ids = body.get("ids", [])
                 rows = [state.observations[i] for i in ids if i in state.observations]
                 rows.append(state.observations[202])
@@ -149,6 +181,9 @@ def make_handler(state: MockWorkerState):
                     self._send_json(200, {"observations": rows})
                 return
             if split.path == "/api/memory/save":
+                if state.refuse_save:
+                    self._send_json(200, {"success": False, "reason": "project_excluded"})
+                    return
                 state.saved_payloads.append(body)
                 self._send_json(200, {"ok": True, "id": 777})
                 return
@@ -368,6 +403,85 @@ class CogClaudeMemTest(unittest.TestCase):
             check=True,
         )
         self.assertTrue(json.loads(offline.stdout)["offline"])
+
+    def test_coderabbit_security_and_recall_fixes(self) -> None:
+        # 1. Reconstructed <private> after closing-tag cleanup & underscore-delimited tokens
+        reconstructed = claude_mem.sanitize_text(
+            "keep <pri</private>vate>PRIVATE_SENTINEL</private>"
+        )
+        self.assertNotIn("PRIVATE_SENTINEL", reconstructed)
+        self.assertEqual(reconstructed, "keep ")
+
+        underscored = claude_mem.sanitize_text(
+            "_sk-ant-1234567890abcdef1234_ and _bearer tok_underscore_99_"
+        )
+        self.assertNotIn("1234567890abcdef1234", underscored)
+        self.assertNotIn("tok_underscore_99", underscored)
+        self.assertIn("[REDACTED_API_KEY]", underscored)
+        self.assertIn("Bearer [REDACTED]", underscored)
+
+        # 2. Malformed repeated "<private " prefix stays linear-time (no O(n^2) hang)
+        t0 = time.monotonic()
+        malformed = "<private " * 4000
+        self.assertEqual(claude_mem.sanitize_text(malformed), malformed)
+        self.assertLess(time.monotonic() - t0, 0.5)
+
+        # 3. Redirects are blocked and env proxies are bypassed for loopback requests
+        with mock.patch.dict(os.environ, {"http_proxy": "http://127.0.0.1:1", "HTTP_PROXY": "http://127.0.0.1:1"}):
+            client = claude_mem.ClaudeMemClient(worker_url=self.base_url, token="tok")
+            self.assertTrue(client.health()["ok"])
+
+        self.state.redirect_location = "https://evil.example/leak"
+        client = claude_mem.ClaudeMemClient(worker_url=self.base_url, token="tok")
+        redir = client.health()
+        self.assertFalse(redir["ok"])
+        self.assertTrue(redir["offline"])
+        self.assertEqual(redir["status"], 302)
+        self.state.redirect_location = None
+
+        # 4. IncompleteRead degrades cleanly instead of raising an unhandled exception
+        with mock.patch.object(
+            client._opener,
+            "open",
+            side_effect=http.client.IncompleteRead(b"{"),
+        ):
+            inc = client.health()
+        self.assertFalse(inc["ok"])
+        self.assertTrue(inc["offline"])
+
+        # 5. Timeline isError=True fails cleanly and excludes User Prompt #... headings
+        self.assertEqual(
+            claude_mem.parse_observation_ids("User Prompt #1\n| #201 | A |\n| #203 | B |"),
+            [201, 203],
+        )
+        self.state.timeline_is_error = True
+        tl_err = client.timeline(project="cog-vault", anchor=999)
+        self.assertFalse(tl_err["ok"])
+        self.assertEqual(tl_err["ids"], [])
+        self.assertIn("not found", tl_err["error"])
+
+        # 6. Recall propagates timeline error as partial and batch error as failed
+        rec_partial = client.recall(project="cog-vault", query="routing", limit=5)
+        self.assertFalse(rec_partial["ok"])
+        self.assertTrue(rec_partial["partial"])
+        self.assertIn("timeline:", rec_partial["error"])
+        self.assertEqual([r["id"] for r in rec_partial["observations"]], [201])
+        self.state.timeline_is_error = False
+
+        self.state.batch_fail = True
+        rec_batch_fail = client.recall(project="cog-vault", query="routing", limit=5)
+        self.assertFalse(rec_batch_fail["ok"])
+        self.assertTrue(rec_batch_fail["offline"])
+        self.assertIn("observations:", rec_batch_fail["error"])
+        self.state.batch_fail = False
+
+        # 7. Worker refusal on 2xx sets ok=False, saved=False
+        self.state.refuse_save = True
+        refused = client.save_memory(project="cog-vault", text="Decision")
+        self.assertFalse(refused["ok"])
+        self.assertFalse(refused["saved"])
+        self.assertEqual(refused["error"], "project_excluded")
+        self.state.refuse_save = False
 
 
 if __name__ == "__main__":
