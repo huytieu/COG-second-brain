@@ -1,8 +1,8 @@
 {
   "name": "cog-second-brain",
   "displayName": "COG: Agentic Second Brain",
-  "version": "3.23.0",
-  "description": "Self-evolving second brain powered by AI agents, Obsidian markdown, and Git. 49 skills, 10 agents (6 workers + 4 verification agents), people CRM with tiered enrichment. Closed-loop harness release: V-model verification lifecycle with criterion-traced evidence, risk lanes, multi-session ultragoals with a north-star acceptance gate, craft skills for writing and visuals, and paired anti-slop design skills for marketing and product UI. Works with Claude Code, Cursor, Kiro, Gemini CLI, and Codex.",
+  "version": "3.24.0",
+  "description": "Self-evolving second brain powered by AI agents, Obsidian markdown, and Git. 50 skills, 10 agents (6 workers + 4 verification agents), people CRM with tiered enrichment. Closed-loop harness release: V-model verification lifecycle with criterion-traced evidence, risk lanes, multi-session ultragoals with a north-star acceptance gate, craft skills for writing and visuals, and paired anti-slop design skills for marketing and product UI. Works with Claude Code, Cursor, Kiro, Gemini CLI, and Codex.",
   "author": {
     "name": "Huy Tieu",
     "email": "tqhuy1991@gmail.com",
@@ -285,6 +285,11 @@
       "name": "lizard",
       "path": ".claude/skills/lizard/SKILL.md",
       "description": "Fold ideas from a repo, article, or skill into your COG setup, judging each as adopt, adapt, decide, exists, or reject"
+    },
+    {
+      "name": "claude-mem",
+      "path": ".claude/skills/claude-mem/SKILL.md",
+      "description": "Local-first persistent cross-session recall and opt-in memory saving via Claude-Mem's loopback worker or local MCP server"
     }
   ],
   "agents": [

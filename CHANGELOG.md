@@ -2,6 +2,12 @@
 
 All notable changes to COG (Cognition + Obsidian + Git) will be documented in this file.
 
+## [3.24.0] - 2026-12-25
+
+### Added
+- `.claude/skills/claude-mem/`: local-first cross-session memory recall and opt-in durable save skill (`SKILL.md`, `triggers-eval.md`, `references/WORKFLOW.md`, and Python 3 stdlib client `scripts/claude_mem.py`) talking only to the loopback Claude-Mem worker (`http://127.0.0.1:37777`) with 3-step progressive disclosure, strict project isolation, and pre-save `<private>`/secret redaction.
+- `.agents/skills/claude-mem/SKILL.md`, `AGENTS.md` `/claude-mem` entry, `tests/test-claude-mem.py`, and regenerated `skills/` mirror across the 50-skill pack.
+
 ## [3.23.0] - 2026-12-22
 
 COG now has small plugins built for the Claude directory and the ChatGPT and Codex directory. They need no clone, no vault layout and no scripts. The 49-skill pack is unchanged.

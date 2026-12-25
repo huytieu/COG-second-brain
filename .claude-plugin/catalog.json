@@ -244,6 +244,11 @@
       "name": "lizard",
       "path": ".claude/skills/lizard/SKILL.md",
       "description": "Fold ideas from a repo, article, or skill into your COG setup, judging each as adopt, adapt, decide, exists, or reject"
+    },
+    {
+      "name": "claude-mem",
+      "path": ".claude/skills/claude-mem/SKILL.md",
+      "description": "Local-first persistent cross-session recall and opt-in memory saving via Claude-Mem's loopback worker or local MCP server"
     }
   ],
   "metadata": {
@@ -273,7 +278,7 @@
     "requirements": {
       "obsidian": "Recommended for markdown file management",
       "git": "Optional but recommended for version control and safe updates",
-      "claudeCode": "Recommended for the full 49-skill native experience",
+      "claudeCode": "Recommended for the full 50-skill native experience",
       "kiro": "Optional - ships 7 native core powers",
       "geminiCli": "Optional - ships 7 native core commands",
       "agentsMd": "Universal fallback surface for Codex and other markdown-reading agents"
@@ -285,7 +290,7 @@
       "validation": "Run ./scripts/validate-agent-surface.sh before publishing or after framework updates"
     },
     "directoryStructure": {
-      ".claude/skills": "49 Claude Code skills (full surface)",
+      ".claude/skills": "50 Claude Code skills (full surface)",
       ".claude/agents": "10 agent definitions - 6 workers plus 4 verification agents",
       ".claude/roles": "7 role packs for personalized skill and integration recommendations",
       ".kiro/powers": "7 Kiro powers (core workflows)",
@@ -308,17 +313,17 @@
     },
     "skillArchitecture": {
       "type": "agent-skills",
-      "skills": 49,
+      "skills": 50,
       "workerAgents": 10,
       "rolePacks": 7,
       "invocation": "model-invoked",
       "progressiveDisclosure": true,
       "nativeSurfaces": {
-        "claudeCode": 49,
-        "antigravity": 49,
+        "claudeCode": 50,
+        "antigravity": 50,
         "kiro": 7,
         "geminiCli": 7,
-        "agentsMd": 49
+        "agentsMd": 50
       },
       "description": "Self-contained skills with worker delegation and a verification layer, full Claude Code and Antigravity surfaces, core native Kiro/Gemini surfaces, and AGENTS.md as the universal fallback"
     }

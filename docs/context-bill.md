@@ -10,12 +10,12 @@ An agent loads these at session start. Rows are sorted by estimated tokens, high
 
 | Item | Kind | Tokens |
 | --- | --- | ---: |
-| AGENTS.md | instruction file | 6,391 |
+| AGENTS.md | instruction file | 6,467 |
 | CLAUDE.md | instruction file | 5,050 |
-| Skill catalog (49 names and descriptions) | frontmatter | 3,451 |
+| Skill catalog (50 names and descriptions) | frontmatter | 3,484 |
 | .cursorrules | instruction file | 1,003 |
 | GEMINI.md | instruction file | 667 |
-| **Total** | | **16,562** |
+| **Total** | | **16,671** |
 
 ## Skills
 
@@ -70,6 +70,7 @@ Frontmatter is the name plus description, loaded every session. Body is the SKIL
 | daily-journal | 119 | 1,149 | 1,268 | 0 | 0 |
 | memory-hygiene | 58 | 1,140 | 1,198 | 0 | 0 |
 | voice-baseline | 99 | 851 | 950 | 1 | 2,003 |
+| claude-mem | 33 | 710 | 743 | 3 | 6,764 |
 | harvest | 62 | 558 | 620 | 0 | 0 |
 | retro | 53 | 509 | 562 | 1 | 216 |
-| **Total (49 skills)** | **3,451** | **146,053** | | | |
+| **Total (50 skills)** | **3,484** | **146,763** | | | |
