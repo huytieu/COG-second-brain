@@ -26,14 +26,10 @@ DEFAULT_TIMEOUT_SECONDS = 5.0
 MAX_PRIVATE_PASSES = 64
 MAX_RESPONSE_BYTES = 4 * 1024 * 1024
 
-# Restrict tag attributes with [^<>]* so repeated malformed "<private " prefixes
-# stop at the next "<" in O(1) instead of scanning quadratically to EOF.
-_PRIVATE_INNER_RE = re.compile(
-    r"<private(?:\s[^<>]*)?>(?:(?!</?private\b).)*?</private>",
-    re.IGNORECASE | re.DOTALL,
-)
-_PRIVATE_UNCLOSED_RE = re.compile(r"<private(?:\s[^<>]*)?>.*$", re.IGNORECASE | re.DOTALL)
-_PRIVATE_CLOSE_RE = re.compile(r"</private>", re.IGNORECASE)
+# Bound attribute scanning per <private opener to O(1) while allowing quoted "<" / ">".
+_PRIVATE_OPEN_CANDIDATE_RE = re.compile(r"<private(?=\s|>)", re.IGNORECASE)
+_PRIVATE_CLOSE_RE = re.compile(r"</private(?:\s[^<>]*)?>", re.IGNORECASE)
+_MAX_PRIVATE_ATTR_SCAN = 4096
 
 _BEARER_RE = re.compile(r"(?i)(?<![A-Za-z0-9])Bearer\s+[A-Za-z0-9._~+/=-]+")
 _PEM_BLOCK_RE = re.compile(
@@ -75,24 +71,96 @@ def validate_worker_url(worker_url: str) -> str:
 def require_project(project: str | None) -> str:
     if not isinstance(project, str) or not project.strip():
         raise ValueError("project must be a non-empty string")
-    return project.strip()
+    cleaned = project.strip()
+    if "\r" in cleaned or "\n" in cleaned:
+        raise ValueError("project must not contain CR or LF characters")
+    return cleaned
+
+
+def _find_private_opener_end(text: str, start: int) -> int:
+    n = len(text)
+    pos = start + 8  # len("<private")
+    if pos >= n:
+        return -1
+    if text[pos] == ">":
+        return pos + 1
+    if not text[pos].isspace():
+        return -1
+    limit = min(n, pos + _MAX_PRIVATE_ATTR_SCAN)
+    quote: str | None = None
+    j = pos + 1
+    while j < limit:
+        ch = text[j]
+        if quote is None:
+            if ch == ">":
+                return j + 1
+            if ch == "<":
+                return -1
+            if ch in ('"', "'"):
+                quote = ch
+        elif ch == quote:
+            quote = None
+        j += 1
+    return -1
+
+
+def _strip_private_tags(text: str) -> str:
+    cleaned = text
+    for _ in range(MAX_PRIVATE_PASSES):
+        ranges: list[tuple[int, int]] = []
+        stack: list[int] = []
+        pos = 0
+        n = len(cleaned)
+        while pos < n:
+            idx = cleaned.find("<", pos)
+            if idx == -1:
+                break
+            low_slice = cleaned[idx : idx + 10].lower()
+            if low_slice.startswith("</private"):
+                close_m = _PRIVATE_CLOSE_RE.match(cleaned, idx)
+                if close_m is not None:
+                    if stack:
+                        open_start = stack.pop()
+                        if not stack:
+                            ranges.append((open_start, close_m.end()))
+                    pos = close_m.end()
+                    continue
+            if low_slice.startswith("<private") and _PRIVATE_OPEN_CANDIDATE_RE.match(cleaned, idx):
+                end_pos = _find_private_opener_end(cleaned, idx)
+                if end_pos != -1:
+                    stack.append(idx)
+                    pos = end_pos
+                    continue
+            pos = idx + 1
+
+        if stack:
+            ranges.append((stack[0], n))
+
+        if ranges:
+            parts: list[str] = []
+            prev = 0
+            for start_i, end_i in ranges:
+                if start_i > prev:
+                    parts.append(cleaned[prev:start_i])
+                prev = max(prev, end_i)
+            if prev < n:
+                parts.append(cleaned[prev:])
+            cleaned = "".join(parts)
+            continue
+
+        # Remove one stray closing tag at a time inside the loop so reconstructed
+        # openers like <pri</private>vate>SECRET</private> match before EOF.
+        updated, count = _PRIVATE_CLOSE_RE.subn("", cleaned, count=1)
+        if count == 0:
+            break
+        cleaned = updated
+    return cleaned
 
 
 def sanitize_text(text: str) -> str:
     if not isinstance(text, str):
         text = str(text)
-    cleaned = text
-    for _ in range(MAX_PRIVATE_PASSES):
-        updated = _PRIVATE_INNER_RE.sub("", cleaned)
-        if updated == cleaned:
-            # Strip stray closing tags inside the loop so reconstructed openers
-            # like <pri</private>vate> are caught before the final unclosed check.
-            updated = _PRIVATE_CLOSE_RE.sub("", cleaned)
-            if updated == cleaned:
-                break
-        cleaned = updated
-    cleaned = _PRIVATE_UNCLOSED_RE.sub("", cleaned)
-    cleaned = _PRIVATE_CLOSE_RE.sub("", cleaned)
+    cleaned = _strip_private_tags(text)
     for pattern, replacement in _SECRET_PATTERNS:
         cleaned = pattern.sub(replacement, cleaned)
     return cleaned
@@ -204,6 +272,8 @@ class ClaudeMemClient:
         env_url = os.environ.get("CLAUDE_MEM_WORKER_URL", DEFAULT_WORKER_URL)
         self.worker_url = validate_worker_url(worker_url or env_url)
         self.token = (token if token is not None else os.environ.get("CLAUDE_MEM_TOKEN", "")).strip() or None
+        if self.token and ("\r" in self.token or "\n" in self.token):
+            raise ValueError("token must not contain CR or LF characters")
         self.timeout = float(timeout)
         self._opener = urllib.request.build_opener(
             urllib.request.ProxyHandler({}),
@@ -217,6 +287,7 @@ class ClaudeMemClient:
         *,
         params: dict[str, Any] | None = None,
         payload: dict[str, Any] | None = None,
+        send_auth: bool = True,
     ) -> tuple[bool, dict[str, Any] | list[Any], int | None, str | None]:
         url = f"{self.worker_url}{path}"
         if params:
@@ -229,7 +300,7 @@ class ClaudeMemClient:
         if payload is not None:
             data = json.dumps(payload, ensure_ascii=False).encode("utf-8")
 
-        headers = build_headers(self.token, has_body=has_body)
+        headers = build_headers(self.token if send_auth else None, has_body=has_body)
         req = urllib.request.Request(url, data=data, headers=headers, method=method)
         for key in list(req.headers):
             low = key.lower()
@@ -239,9 +310,25 @@ class ClaudeMemClient:
         try:
             with self._opener.open(req, timeout=self.timeout) as resp:
                 status = getattr(resp, "status", 200)
+                expected_length: int | None = None
+                content_length_raw = resp.headers.get("Content-Length") if getattr(resp, "headers", None) else None
+                if content_length_raw is not None:
+                    try:
+                        expected_length = int(content_length_raw.strip())
+                    except ValueError:
+                        expected_length = None
+                    if expected_length is not None and expected_length > MAX_RESPONSE_BYTES:
+                        return False, {}, status, "Worker response exceeded maximum size"
                 raw_bytes = resp.read(MAX_RESPONSE_BYTES + 1)
                 if len(raw_bytes) > MAX_RESPONSE_BYTES:
                     return False, {}, status, "Worker response exceeded maximum size"
+                if expected_length is not None and len(raw_bytes) < expected_length:
+                    return (
+                        False,
+                        {},
+                        status,
+                        f"Incomplete response: expected {expected_length} bytes, got {len(raw_bytes)}",
+                    )
                 raw = raw_bytes.decode("utf-8", errors="replace")
                 if not (200 <= status < 300):
                     return False, {}, status, f"HTTP {status}"
@@ -262,7 +349,7 @@ class ClaudeMemClient:
             return False, {}, None, str(exc)
 
     def health(self) -> dict[str, Any]:
-        ok, data, status, err = self._request_json("GET", "/api/health")
+        ok, data, status, err = self._request_json("GET", "/api/health", send_auth=False)
         if not ok:
             return {"ok": False, "offline": True, "status": status, "error": err}
         if isinstance(data, dict):
@@ -288,7 +375,11 @@ class ClaudeMemClient:
         if clean_query:
             params["query"] = clean_query
         if obs_type:
-            params["type"] = obs_type
+            cleaned_type = obs_type.strip()
+            if cleaned_type in {"observations", "sessions", "prompts", "all"}:
+                params["type"] = cleaned_type
+            else:
+                params["obs_type"] = cleaned_type
 
         ok, data, status, err = self._request_json("GET", "/api/search", params=params)
         if not ok:
@@ -313,8 +404,10 @@ class ClaudeMemClient:
 
         semantic_ids: list[int] = []
         semantic_context = ""
+        semantic_error: str | None = None
+        semantic_status: int | None = None
         if use_semantic_fallback and not observations and len(clean_query) >= 3:
-            sem_ok, sem_data, _, _ = self._request_json(
+            sem_ok, sem_data, sem_status, sem_err = self._request_json(
                 "POST",
                 "/api/context/semantic",
                 payload={
@@ -327,8 +420,29 @@ class ClaudeMemClient:
             if sem_ok and isinstance(sem_data, dict):
                 semantic_context = str(sem_data.get("context") or "")
                 semantic_ids = parse_observation_ids(semantic_context)
+            elif not sem_ok:
+                semantic_error = sem_err or "Semantic fallback failed"
+                semantic_status = sem_status
 
-        return {
+        total_results = len(observations) + len(sessions) + len(prompts)
+        if semantic_error is not None and total_results == 0:
+            return {
+                "ok": False,
+                "offline": True,
+                "project": proj,
+                "query": clean_query,
+                "observations": observations,
+                "sessions": sessions,
+                "prompts": prompts,
+                "semanticIds": [],
+                "semanticContext": "",
+                "totalResults": 0,
+                "status": semantic_status,
+                "semanticError": semantic_error,
+                "error": f"semantic: {semantic_error}",
+            }
+
+        result: dict[str, Any] = {
             "ok": True,
             "offline": False,
             "project": proj,
@@ -338,8 +452,12 @@ class ClaudeMemClient:
             "prompts": prompts,
             "semanticIds": semantic_ids,
             "semanticContext": semantic_context,
-            "totalResults": len(observations) + len(sessions) + len(prompts),
+            "totalResults": total_results,
         }
+        if semantic_error is not None:
+            result["semanticError"] = semantic_error
+            result["semanticOffline"] = True
+        return result
 
     def timeline(
         self,
@@ -457,7 +575,7 @@ class ClaudeMemClient:
             limit=limit,
             use_semantic_fallback=True,
         )
-        if search_res.get("offline"):
+        if not search_res.get("ok") or search_res.get("offline"):
             return {
                 "ok": False,
                 "offline": True,
@@ -480,6 +598,9 @@ class ClaudeMemClient:
         timeline_text = ""
         errors: list[str] = []
         any_offline = False
+        if search_res.get("semanticError"):
+            any_offline = True
+            errors.append(f"semantic: {search_res['semanticError']}")
         if ids:
             tl = self.timeline(
                 project=proj,

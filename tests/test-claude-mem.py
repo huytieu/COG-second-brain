@@ -54,6 +54,8 @@ class MockWorkerState:
         self.redirect_location: str | None = None
         self.refuse_save: bool = False
         self.batch_fail: bool = False
+        self.semantic_fail: bool = False
+        self.truncate_content_length: bool = False
 
 
 def make_handler(state: MockWorkerState):
@@ -95,6 +97,15 @@ def make_handler(state: MockWorkerState):
                 self._send_json(state.status_override, {"error": "forced"})
                 return
             if split.path == "/api/health":
+                if state.truncate_content_length:
+                    self.send_response(200)
+                    self.send_header("Content-Type", "application/json")
+                    self.send_header("Content-Length", "3")
+                    self.end_headers()
+                    self.wfile.write(b"{}")
+                    self.wfile.flush()
+                    self.close_connection = True
+                    return
                 self._send_json(200, {"status": "ok", "version": "17.18.1"})
                 return
             if split.path == "/api/search":
@@ -160,6 +171,9 @@ def make_handler(state: MockWorkerState):
                 self._send_json(state.status_override, {"error": "forced"})
                 return
             if split.path == "/api/context/semantic":
+                if state.semantic_fail:
+                    self._send_json(503, {"error": "semantic unavailable"})
+                    return
                 self._send_json(
                     200,
                     {
@@ -221,11 +235,22 @@ class CogClaudeMemTest(unittest.TestCase):
         client = claude_mem.ClaudeMemClient(worker_url=self.base_url, token="local-tok-42")
         health = client.health()
         self.assertTrue(health["ok"])
-        req = self.state.requests[-1]
-        self.assertEqual(req["headers"]["user-agent"], "claude-mem-cog-second-brain/0.1.0")
-        self.assertEqual(req["headers"]["x-claude-mem-token"], "local-tok-42")
-        self.assertEqual(req["headers"]["authorization"], "Bearer local-tok-42")
-        for header_name in req["headers"]:
+        health_req = self.state.requests[-1]
+        self.assertEqual(health_req["headers"]["user-agent"], "claude-mem-cog-second-brain/0.1.0")
+        self.assertNotIn("x-claude-mem-token", health_req["headers"])
+        self.assertNotIn("authorization", health_req["headers"])
+        for header_name in health_req["headers"]:
+            self.assertNotIn(header_name, ("origin", "referer"))
+            self.assertFalse(header_name.startswith("sec-fetch-"))
+
+        res = client.search(project="cog-vault", query="routing", obs_type="bugfix")
+        self.assertTrue(res["ok"])
+        search_req = self.state.requests[-1]
+        self.assertEqual(search_req["headers"]["user-agent"], "claude-mem-cog-second-brain/0.1.0")
+        self.assertEqual(search_req["headers"]["x-claude-mem-token"], "local-tok-42")
+        self.assertEqual(search_req["headers"]["authorization"], "Bearer local-tok-42")
+        self.assertEqual(search_req["query"]["obs_type"], ["bugfix"])
+        for header_name in search_req["headers"]:
             self.assertNotIn(header_name, ("origin", "referer"))
             self.assertFalse(header_name.startswith("sec-fetch-"))
 
@@ -427,7 +452,15 @@ class CogClaudeMemTest(unittest.TestCase):
         self.assertLess(time.monotonic() - t0, 0.5)
 
         # 3. Redirects are blocked and env proxies are bypassed for loopback requests
-        with mock.patch.dict(os.environ, {"http_proxy": "http://127.0.0.1:1", "HTTP_PROXY": "http://127.0.0.1:1"}):
+        with mock.patch.dict(
+            os.environ,
+            {
+                "http_proxy": "http://127.0.0.1:1",
+                "HTTP_PROXY": "http://127.0.0.1:1",
+                "no_proxy": "",
+                "NO_PROXY": "",
+            },
+        ):
             client = claude_mem.ClaudeMemClient(worker_url=self.base_url, token="tok")
             self.assertTrue(client.health()["ok"])
 
@@ -482,6 +515,46 @@ class CogClaudeMemTest(unittest.TestCase):
         self.assertFalse(refused["saved"])
         self.assertEqual(refused["error"], "project_excluded")
         self.state.refuse_save = False
+
+        # 8. Private tags with '<' or '>' inside quoted attributes stay redacted & linear-time
+        attr_lt = claude_mem.sanitize_text(
+            'keep <private reason="x<y">PRIVATE_SENTINEL</private> after'
+        )
+        self.assertEqual(attr_lt, "keep  after")
+        self.assertNotIn("PRIVATE_SENTINEL", attr_lt)
+
+        attr_gt = claude_mem.sanitize_text(
+            "keep <private title='a>b'>PRIVATE_SENTINEL</private> end"
+        )
+        self.assertEqual(attr_gt, "keep  end")
+
+        t1 = time.monotonic()
+        malformed_quotes = '<private "' * 4000
+        self.assertEqual(claude_mem.sanitize_text(malformed_quotes), malformed_quotes)
+        self.assertLess(time.monotonic() - t1, 0.5)
+
+        # 9. Truncated body shorter than declared Content-Length fails cleanly
+        self.state.truncate_content_length = True
+        trunc_health = client.health()
+        self.assertFalse(trunc_health["ok"])
+        self.assertTrue(trunc_health["offline"])
+        self.assertIn("Incomplete response", trunc_health["error"])
+        self.state.truncate_content_length = False
+
+        # 10. Failed semantic fallback sets ok=False/offline=True in search() and recall()
+        self.state.empty_index_search = True
+        self.state.semantic_fail = True
+        sem_search = client.search(project="cog-vault", query="routing")
+        self.assertFalse(sem_search["ok"])
+        self.assertTrue(sem_search["offline"])
+        self.assertIn("semantic:", sem_search["error"])
+
+        sem_recall = client.recall(project="cog-vault", query="routing", limit=5)
+        self.assertFalse(sem_recall["ok"])
+        self.assertTrue(sem_recall["offline"])
+        self.assertIn("semantic:", sem_recall["error"])
+        self.state.semantic_fail = False
+        self.state.empty_index_search = False
 
 
 if __name__ == "__main__":
