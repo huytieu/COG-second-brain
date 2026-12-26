@@ -11,7 +11,7 @@
 ```mermaid
 graph LR
     A[You] -- natural language --> B[AI Agent]
-    B -- runs --> C[49 Skills]
+    B -- runs --> C[50 Skills]
     C -- delegates to --> W[6 Workers]
     C -- verified by --> V[4 Verification Agents]
     C -- reads & writes --> D[.md Files]
@@ -67,13 +67,13 @@ COG ships a **full Claude Code surface**, a **full Antigravity surface**, plus *
 
 | Surface | Current support | Notes |
 |---|---|---|
-| Claude Code | 49 native skills + 10 agents (6 workers + 4 verifiers) | Full first-class surface |
-| Antigravity | 49 skills + 10 agents (pointer-stub format) | Full surface - thin stubs in `.agents/` delegate to the `.claude/` playbooks, which stay authoritative |
-| [Agent Plugins](https://agent-plugins.org) standard | Root `plugin.json` + `skills/` (49 skills) | Spec 1.0.0 conformant; any standard-aware client loads COG as a plugin |
+| Claude Code | 50 native skills + 10 agents (6 workers + 4 verifiers) | Full first-class surface |
+| Antigravity | 50 skills + 10 agents (pointer-stub format) | Full surface - thin stubs in `.agents/` delegate to the `.claude/` playbooks, which stay authoritative |
+| [Agent Plugins](https://agent-plugins.org) standard | Root `plugin.json` + `skills/` (50 skills) | Spec 1.0.0 conformant; any standard-aware client loads COG as a plugin |
 | Cursor | Plugin manifest + rules | `.cursor-plugin/plugin.json` + `.cursorrules` |
 | Kiro | 7 native powers | Core workflows today |
 | Gemini CLI | 7 native commands | Core workflows today |
-| `AGENTS.md` | 49 documented commands | Universal fallback for Codex and other agents |
+| `AGENTS.md` | 50 documented commands | Universal fallback for Codex and other agents |
 
 Before publishing or updating framework files, run `./scripts/validate-agent-surface.sh` to catch drift between manifests, docs, and shipped files. See [docs/AGENT-SUPPORT.md](docs/AGENT-SUPPORT.md) for the detailed support matrix and contributor rules.
 
@@ -91,6 +91,7 @@ Before publishing or updating framework files, run `./scripts/validate-agent-sur
 | **knowledge-consolidation** | Build frameworks from scattered notes | "Consolidate my knowledge" |
 | **update-cog** | Update framework files without touching your content | "Update COG" |
 | **memory-hygiene** | Trust sweep of persistent memory - re-verify claims against the live environment, stamp `last_verified` + confidence | "Audit my memories" |
+| **claude-mem** | Local-first cross-session recall (`search` -> `timeline` -> `observations`) and opt-in save via loopback Claude-Mem worker | "Search my session memory" |
 | **digest** | Pre-pack a long Markdown file and summarize it in layers, one note per section, with quotes a script can verify | "Digest this document" |
 
 ### Vault Maintenance Skills
@@ -269,7 +270,7 @@ graph TD
 
 ```
 COG-second-brain/
-├── .claude/skills/          # Claude Code skills (49)
+├── .claude/skills/          # Claude Code skills (50)
 ├── .claude/agents/          # Worker and verifier agent definitions (10)
 ├── .claude/roles/           # Role packs (7) - personalized recommendations
 ├── .agents/                 # Antigravity (agy CLI + IDE) - pointer stubs to .claude/
