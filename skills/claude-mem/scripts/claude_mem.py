@@ -30,6 +30,7 @@ MAX_RESPONSE_BYTES = 4 * 1024 * 1024
 _PRIVATE_OPEN_CANDIDATE_RE = re.compile(r"<private(?=\s|>)", re.IGNORECASE)
 _PRIVATE_CLOSE_RE = re.compile(r"</private(?:\s[^<>]*)?>", re.IGNORECASE)
 _MAX_PRIVATE_ATTR_SCAN = 4096
+_OPENER_SCAN_LIMIT_REACHED = -2
 
 _BEARER_RE = re.compile(r"(?i)(?<![A-Za-z0-9])Bearer\s+[A-Za-z0-9._~+/=-]+")
 _PEM_BLOCK_RE = re.compile(
@@ -86,7 +87,8 @@ def _find_private_opener_end(text: str, start: int) -> int:
         return pos + 1
     if not text[pos].isspace():
         return -1
-    limit = min(n, pos + _MAX_PRIVATE_ATTR_SCAN)
+    scan_cap = pos + _MAX_PRIVATE_ATTR_SCAN
+    limit = min(n, scan_cap)
     quote: str | None = None
     j = pos + 1
     while j < limit:
@@ -101,6 +103,8 @@ def _find_private_opener_end(text: str, start: int) -> int:
         elif ch == quote:
             quote = None
         j += 1
+    if j >= scan_cap:
+        return _OPENER_SCAN_LIMIT_REACHED
     return -1
 
 
@@ -127,6 +131,9 @@ def _strip_private_tags(text: str) -> str:
                     continue
             if low_slice.startswith("<private") and _PRIVATE_OPEN_CANDIDATE_RE.match(cleaned, idx):
                 end_pos = _find_private_opener_end(cleaned, idx)
+                if end_pos == _OPENER_SCAN_LIMIT_REACHED:
+                    stack.append(idx)
+                    break
                 if end_pos != -1:
                     stack.append(idx)
                     pos = end_pos
@@ -154,6 +161,8 @@ def _strip_private_tags(text: str) -> str:
         if count == 0:
             break
         cleaned = updated
+    else:
+        raise ValueError("Private-tag redaction exceeded maximum normalization passes")
     return cleaned
 
 
@@ -345,6 +354,7 @@ class ClaudeMemClient:
             TimeoutError,
             OSError,
             json.JSONDecodeError,
+            RecursionError,
         ) as exc:
             return False, {}, None, str(exc)
 

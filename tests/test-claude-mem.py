@@ -556,6 +556,35 @@ class CogClaudeMemTest(unittest.TestCase):
         self.state.semantic_fail = False
         self.state.empty_index_search = False
 
+        # 11. Oversized <private attributes fail closed (truncate from candidate opener)
+        oversized = 'keep <private reason="' + ("a" * 4096) + '">PRIVATE_SENTINEL</private>'
+        self.assertEqual(claude_mem.sanitize_text(oversized), "keep ")
+        self.assertNotIn("PRIVATE_SENTINEL", claude_mem.sanitize_text(oversized))
+        oversized_save = client.save_memory(
+            project="cog-vault",
+            text=oversized,
+            title=oversized,
+            metadata={oversized: oversized},
+        )
+        self.assertTrue(oversized_save["saved"])
+        self.assertNotIn("PRIVATE_SENTINEL", json.dumps(self.state.saved_payloads[-1]))
+        before_saves = len(self.state.saved_payloads)
+        with self.assertRaises(ValueError):
+            client.save_memory(
+                project="cog-vault",
+                text='<private reason="' + ("a" * 4096) + '">PRIVATE_SENTINEL</private>',
+            )
+        self.assertEqual(len(self.state.saved_payloads), before_saves)
+
+        # 12. Exhausted private-tag normalization pass limit fails closed with ValueError
+        exhaust = "keep " + ("</private>" * 63) + "<pri</private>vate>PRIVATE_SENTINEL</private>"
+        with self.assertRaises(ValueError):
+            claude_mem.sanitize_text(exhaust)
+        before_saves = len(self.state.saved_payloads)
+        with self.assertRaises(ValueError):
+            client.save_memory(project="cog-vault", text=exhaust)
+        self.assertEqual(len(self.state.saved_payloads), before_saves)
+
 
 if __name__ == "__main__":
     unittest.main()
