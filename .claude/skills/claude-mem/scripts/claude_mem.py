@@ -31,6 +31,7 @@ _PRIVATE_OPEN_CANDIDATE_RE = re.compile(r"<private(?=\s|>)", re.IGNORECASE)
 _PRIVATE_CLOSE_RE = re.compile(r"</private(?:\s[^<>]*)?>", re.IGNORECASE)
 _MAX_PRIVATE_ATTR_SCAN = 4096
 _OPENER_SCAN_LIMIT_REACHED = -2
+_OPENER_UNCLOSED_EOF = -3
 
 _BEARER_RE = re.compile(r"(?i)(?<![A-Za-z0-9])Bearer\s+[A-Za-z0-9._~+/=-]+")
 _PEM_BLOCK_RE = re.compile(
@@ -90,6 +91,7 @@ def _find_private_opener_end(text: str, start: int) -> int:
     scan_cap = pos + _MAX_PRIVATE_ATTR_SCAN
     limit = min(n, scan_cap)
     quote: str | None = None
+    saw_gt_in_quote = False
     j = pos + 1
     while j < limit:
         ch = text[j]
@@ -100,16 +102,22 @@ def _find_private_opener_end(text: str, start: int) -> int:
                 return -1
             if ch in ('"', "'"):
                 quote = ch
-        elif ch == quote:
-            quote = None
+        else:
+            if ch == ">":
+                saw_gt_in_quote = True
+            elif ch == quote:
+                quote = None
         j += 1
     if j >= scan_cap:
         return _OPENER_SCAN_LIMIT_REACHED
+    if quote is not None and saw_gt_in_quote:
+        return _OPENER_UNCLOSED_EOF
     return -1
 
 
-def _strip_private_tags(text: str) -> str:
+def _strip_private_tags_with_status(text: str) -> tuple[str, bool]:
     cleaned = text
+    scan_cap_truncated = False
     for _ in range(MAX_PRIVATE_PASSES):
         ranges: list[tuple[int, int]] = []
         stack: list[int] = []
@@ -132,6 +140,10 @@ def _strip_private_tags(text: str) -> str:
             if low_slice.startswith("<private") and _PRIVATE_OPEN_CANDIDATE_RE.match(cleaned, idx):
                 end_pos = _find_private_opener_end(cleaned, idx)
                 if end_pos == _OPENER_SCAN_LIMIT_REACHED:
+                    scan_cap_truncated = True
+                    stack.append(idx)
+                    break
+                if end_pos == _OPENER_UNCLOSED_EOF:
                     stack.append(idx)
                     break
                 if end_pos != -1:
@@ -163,31 +175,57 @@ def _strip_private_tags(text: str) -> str:
         cleaned = updated
     else:
         raise ValueError("Private-tag redaction exceeded maximum normalization passes")
+    return cleaned, scan_cap_truncated
+
+
+def _strip_private_tags(text: str) -> str:
+    cleaned, _ = _strip_private_tags_with_status(text)
     return cleaned
+
+
+def _sanitize_text_checked(text: str) -> tuple[str, bool]:
+    if not isinstance(text, str):
+        text = str(text)
+    cleaned, scan_cap_truncated = _strip_private_tags_with_status(text)
+    for pattern, replacement in _SECRET_PATTERNS:
+        cleaned = pattern.sub(replacement, cleaned)
+    return cleaned, scan_cap_truncated
 
 
 def sanitize_text(text: str) -> str:
-    if not isinstance(text, str):
-        text = str(text)
-    cleaned = _strip_private_tags(text)
-    for pattern, replacement in _SECRET_PATTERNS:
-        cleaned = pattern.sub(replacement, cleaned)
+    cleaned, _ = _sanitize_text_checked(text)
     return cleaned
 
 
-def sanitize_value(value: Any) -> Any:
+def _sanitize_value_checked(value: Any) -> tuple[Any, bool]:
     if isinstance(value, str):
-        return sanitize_text(value)
+        return _sanitize_text_checked(value)
     if isinstance(value, dict):
-        return {
-            (sanitize_text(k) if isinstance(k, str) else k): sanitize_value(v)
-            for k, v in value.items()
-        }
-    if isinstance(value, list):
-        return [sanitize_value(item) for item in value]
-    if isinstance(value, tuple):
-        return [sanitize_value(item) for item in value]
-    return value
+        out: dict[Any, Any] = {}
+        any_trunc = False
+        for k, v in value.items():
+            if isinstance(k, str):
+                clean_k, k_trunc = _sanitize_text_checked(k)
+            else:
+                clean_k, k_trunc = k, False
+            clean_v, v_trunc = _sanitize_value_checked(v)
+            any_trunc = any_trunc or k_trunc or v_trunc
+            out[clean_k] = clean_v
+        return out, any_trunc
+    if isinstance(value, (list, tuple)):
+        items: list[Any] = []
+        any_trunc = False
+        for item in value:
+            clean_item, item_trunc = _sanitize_value_checked(item)
+            any_trunc = any_trunc or item_trunc
+            items.append(clean_item)
+        return items, any_trunc
+    return value, False
+
+
+def sanitize_value(value: Any) -> Any:
+    cleaned, _ = _sanitize_value_checked(value)
+    return cleaned
 
 
 def build_headers(token: str | None = None, *, has_body: bool = False) -> dict[str, str]:
@@ -354,6 +392,7 @@ class ClaudeMemClient:
             TimeoutError,
             OSError,
             json.JSONDecodeError,
+            ValueError,
             RecursionError,
         ) as exc:
             return False, {}, None, str(exc)
@@ -664,22 +703,40 @@ class ClaudeMemClient:
         if not isinstance(text, str) or not text.strip():
             raise ValueError("text must be a non-empty string")
 
-        clean_text = sanitize_text(text).strip()
+        raw_clean_text, text_trunc = _sanitize_text_checked(text)
+        clean_text = raw_clean_text.strip()
         if not clean_text:
             raise ValueError("text is empty after private/secret redaction")
 
+        any_trunc = text_trunc
         payload: dict[str, Any] = {
             "project": proj,
             "text": clean_text,
         }
         if title is not None and title.strip():
-            clean_title = sanitize_text(title).strip()
+            raw_clean_title, title_trunc = _sanitize_text_checked(title)
+            any_trunc = any_trunc or title_trunc
+            clean_title = raw_clean_title.strip()
             if clean_title:
                 payload["title"] = clean_title
         if metadata is not None:
             if not isinstance(metadata, dict):
                 raise ValueError("metadata must be a JSON object")
-            payload["metadata"] = sanitize_value(metadata)
+            clean_meta, meta_trunc = _sanitize_value_checked(metadata)
+            any_trunc = any_trunc or meta_trunc
+            payload["metadata"] = clean_meta
+        if any_trunc:
+            return {
+                "ok": False,
+                "offline": False,
+                "saved": False,
+                "truncated": True,
+                "project": proj,
+                "error": (
+                    "Refusing ambiguous save: oversized <private> opener exceeded scan limit "
+                    "and truncated trailing content; review and confirm reduced text before saving."
+                ),
+            }
         if cwd is not None and cwd.strip():
             payload["cwd"] = cwd.strip()
 

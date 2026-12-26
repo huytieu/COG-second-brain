@@ -56,6 +56,7 @@ class MockWorkerState:
         self.batch_fail: bool = False
         self.semantic_fail: bool = False
         self.truncate_content_length: bool = False
+        self.huge_int_health: bool = False
 
 
 def make_handler(state: MockWorkerState):
@@ -97,6 +98,14 @@ def make_handler(state: MockWorkerState):
                 self._send_json(state.status_override, {"error": "forced"})
                 return
             if split.path == "/api/health":
+                if state.huge_int_health:
+                    raw = b'{"big": ' + (b"9" * 5000) + b"}"
+                    self.send_response(200)
+                    self.send_header("Content-Type", "application/json")
+                    self.send_header("Content-Length", str(len(raw)))
+                    self.end_headers()
+                    self.wfile.write(raw)
+                    return
                 if state.truncate_content_length:
                     self.send_response(200)
                     self.send_header("Content-Type", "application/json")
@@ -556,25 +565,34 @@ class CogClaudeMemTest(unittest.TestCase):
         self.state.semantic_fail = False
         self.state.empty_index_search = False
 
-        # 11. Oversized <private attributes fail closed (truncate from candidate opener)
+        # 11. Oversized <private attributes fail closed on sanitize_text and refuse ambiguous save_memory
         oversized = 'keep <private reason="' + ("a" * 4096) + '">PRIVATE_SENTINEL</private>'
         self.assertEqual(claude_mem.sanitize_text(oversized), "keep ")
         self.assertNotIn("PRIVATE_SENTINEL", claude_mem.sanitize_text(oversized))
+        before_saves = len(self.state.saved_payloads)
         oversized_save = client.save_memory(
             project="cog-vault",
             text=oversized,
             title=oversized,
             metadata={oversized: oversized},
         )
-        self.assertTrue(oversized_save["saved"])
-        self.assertNotIn("PRIVATE_SENTINEL", json.dumps(self.state.saved_payloads[-1]))
-        before_saves = len(self.state.saved_payloads)
+        self.assertFalse(oversized_save["saved"])
+        self.assertTrue(oversized_save["truncated"])
+        self.assertIn("scan limit", oversized_save["error"])
+        self.assertEqual(len(self.state.saved_payloads), before_saves)
         with self.assertRaises(ValueError):
             client.save_memory(
                 project="cog-vault",
                 text='<private reason="' + ("a" * 4096) + '">PRIVATE_SENTINEL</private>',
             )
         self.assertEqual(len(self.state.saved_payloads), before_saves)
+
+        self.assertEqual(claude_mem.sanitize_text('<private x="unclosed>SECRET'), "")
+        self.assertEqual(claude_mem.sanitize_text('keep <private x="unclosed>SECRET'), "keep ")
+        self.state.huge_int_health = True
+        huge_health = client.health()
+        self.assertFalse(huge_health["ok"])
+        self.state.huge_int_health = False
 
         # 12. Exhausted private-tag normalization pass limit fails closed with ValueError
         exhaust = "keep " + ("</private>" * 63) + "<pri</private>vate>PRIVATE_SENTINEL</private>"
