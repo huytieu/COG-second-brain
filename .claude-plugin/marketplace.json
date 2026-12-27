@@ -11,8 +11,8 @@
     {
       "name": "cog-second-brain",
       "source": "./",
-      "description": "Self-evolving second brain with 49 AI agent skills, 10 agents, and people CRM.",
-      "version": "3.23.0",
+      "description": "Self-evolving second brain with 50 AI agent skills, 10 agents, and people CRM.",
+      "version": "3.24.0",
       "category": "productivity",
       "tags": [
         "knowledge-management",

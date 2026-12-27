@@ -91,6 +91,9 @@ jobs:
       - name: Test Wispr Flow importer
         run: python3 .claude/skills/braindump/scripts/test_import_wispr_notes.py
 
+      - name: Test Claude-Mem skill client
+        run: python3 tests/test-claude-mem.py
+
       - name: Check skill and agent references
         run: python3 scripts/check-skill-refs.py --strict
 

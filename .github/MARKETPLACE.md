@@ -24,16 +24,16 @@ COG ships marketplace metadata in multiple formats:
 | File | Platform | Purpose |
 |---|---|---|
 | `plugin.json` | Agent Plugins standard | Root spec 1.0.0 manifest |
-| `skills/` | Agent Plugins standard | Generated mirror of all 49 Claude skills |
+| `skills/` | Agent Plugins standard | Generated mirror of all 50 Claude skills |
 | `.claude-plugin/plugin.json` | Claude Code plugin | Manifest that Claude Code reads |
 | `.claude-plugin/marketplace.json` | Claude Code marketplace | `claude plugin marketplace add huytieu/COG-second-brain` |
-| `.claude-plugin/catalog.json` | COG validator | 49-skill packaged manifest |
-| `.cursor-plugin/plugin.json` | cursor.directory | 49 skills + 10 agents |
+| `.claude-plugin/catalog.json` | COG validator | 50-skill packaged manifest |
+| `.cursor-plugin/plugin.json` | cursor.directory | 50 skills + 10 agents |
 | `.cursorrules` | Cursor | Cursor operating guidance |
 | `marketplace-entry.json` | General marketplaces | Lightweight catalog entry |
-| `AGENTS.md` | Universal | 49-command reference for markdown-reading agents |
+| `AGENTS.md` | Universal | 50-command reference for markdown-reading agents |
 
-Current packaged version: **3.23.0**
+Current packaged version: **3.24.0**
 
 ## Surface Model
 
@@ -41,11 +41,11 @@ COG is a multi-agent package with several distribution surfaces:
 
 | Surface | Coverage |
 |---|---:|
-| Claude Code (`.claude/`) | 49 native skills + 10 agents |
-| Antigravity (`.agents/`) | 49 skill stubs + 10 agent stubs |
-| Cursor (`.cursor-plugin/` + `.cursorrules`) | 49 skills + 10 agents |
-| Agent Plugins (`plugin.json` + `skills/`) | 49 skills |
-| Universal docs (`AGENTS.md`) | 49 documented commands |
+| Claude Code (`.claude/`) | 50 native skills + 10 agents |
+| Antigravity (`.agents/`) | 50 skill stubs + 10 agent stubs |
+| Cursor (`.cursor-plugin/` + `.cursorrules`) | 50 skills + 10 agents |
+| Agent Plugins (`plugin.json` + `skills/`) | 50 skills |
+| Universal docs (`AGENTS.md`) | 50 documented commands |
 | Kiro (`.kiro/powers/`) | 7 core powers |
 | Gemini CLI (`.gemini/commands/`) | 7 core commands |
 

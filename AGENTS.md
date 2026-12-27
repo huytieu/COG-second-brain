@@ -94,6 +94,11 @@ Triggers: `/update-cog`, "update COG", "check for updates", "get latest COG vers
 Periodic trust sweep of persistent memory and durable knowledge notes - re-verifies environment-dependent claims against the live environment, stamps `last_verified` + `confidence`, and proposes archiving drifted entries.
 Triggers: `/memory-hygiene`, "audit my memories", "check for stale memories", After a memory misfires (a recalled fact turned out wrong)
 
+### /claude-mem
+
+Local-first cross-session recall (`search` -> `timeline` -> `observations`) and opt-in durable save via the loopback Claude-Mem worker (`http://127.0.0.1:37777`).
+Triggers: `/claude-mem`, "recall what we decided about X", "search my session memory", "save this decision to claude-mem"
+
 ### /dream
 
 Maintenance pass for the vault: lints notes, files inbox captures, adds back-links, consolidates, finds patterns, checks quotes, reports orphans, and writes one morning note where every change has an id you can keep or undo.

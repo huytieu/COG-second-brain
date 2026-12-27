@@ -257,7 +257,7 @@ The numbered folders below live under `vault_path` (see § Vault Location). The 
 - `COMPETITIVE-WATCHLIST.md` - Companies/people being tracked
 
 ### Framework files (updated via `cog-update.sh` or `/update-cog`)
-- `.claude/skills/`: Claude Code skills (49 skills)
+- `.claude/skills/`: Claude Code skills (50 skills)
 - `.claude/agents/` - Worker and verifier agent definitions (10 agents)
 - `.claude/roles/` - Role packs for personalized recommendations
 - `.claude/lib/` - Harness helper scripts (`checkpoint.sh`, `lane-classify.sh`)
