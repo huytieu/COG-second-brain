@@ -570,15 +570,16 @@ class CogClaudeMemTest(unittest.TestCase):
         self.assertEqual(claude_mem.sanitize_text(oversized), "keep ")
         self.assertNotIn("PRIVATE_SENTINEL", claude_mem.sanitize_text(oversized))
         before_saves = len(self.state.saved_payloads)
-        oversized_save = client.save_memory(
-            project="cog-vault",
-            text=oversized,
-            title=oversized,
-            metadata={oversized: oversized},
-        )
-        self.assertFalse(oversized_save["saved"])
-        self.assertTrue(oversized_save["truncated"])
-        self.assertIn("scan limit", oversized_save["error"])
+        for kwargs in (
+            {"text": oversized},
+            {"text": "safe note", "title": oversized},
+            {"text": "safe note", "metadata": {oversized: "ok"}},
+            {"text": "safe note", "metadata": {"note": oversized}},
+        ):
+            oversized_save = client.save_memory(project="cog-vault", **kwargs)
+            self.assertFalse(oversized_save["saved"])
+            self.assertTrue(oversized_save["truncated"])
+            self.assertIn("scan limit", oversized_save["error"])
         self.assertEqual(len(self.state.saved_payloads), before_saves)
         with self.assertRaises(ValueError):
             client.save_memory(
@@ -590,8 +591,18 @@ class CogClaudeMemTest(unittest.TestCase):
         self.assertEqual(claude_mem.sanitize_text('<private x="unclosed>SECRET'), "")
         self.assertEqual(claude_mem.sanitize_text('keep <private x="unclosed>SECRET'), "keep ")
         self.state.huge_int_health = True
-        huge_health = client.health()
-        self.assertFalse(huge_health["ok"])
+        if hasattr(sys, "set_int_max_str_digits") and hasattr(sys, "get_int_max_str_digits"):
+            prev_limit = sys.get_int_max_str_digits()
+            try:
+                sys.set_int_max_str_digits(4300)
+                huge_health = client.health()
+                self.assertFalse(huge_health["ok"])
+            finally:
+                sys.set_int_max_str_digits(prev_limit)
+        else:
+            with mock.patch("claude_mem.json.loads", side_effect=ValueError("Exceeds the limit")):
+                huge_health = client.health()
+                self.assertFalse(huge_health["ok"])
         self.state.huge_int_health = False
 
         # 12. Exhausted private-tag normalization pass limit fails closed with ValueError
